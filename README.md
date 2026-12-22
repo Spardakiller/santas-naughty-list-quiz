@@ -75,8 +75,9 @@ When a prank lands, `elfBanner` in `theme/bigscreen.js` hangs a purple sign abov
 
 ## Mystery interruptions, the blur and the round intros
 - **Mystery interruption:** once a round (every round except Sleigh Dash) a horn sounds, everyone gets a 10-second countdown (`MYSTERY`), then the challenge from `dares` appears. The host sees it early. The saved state is `burst` with a `showAt` time.
-- **Elf Emoji blur:** `haze` in `app.js`. It is timed for a 50-second clock and keeps its shape if the clock changes.
+- **Elf Emoji blur:** `haze` in `app.js`. It is timed for a 60-second clock and keeps its shape if the clock changes.
 - **Round intros:** `CHEEK` in `app.js`, one recording per line in `assets/voice`.
 
 ## Branches
 Work goes on `dev`, with a commit message that tells Netlify to skip it. `main` is the live site, and only changes when the host says "push live".
+- **Clocks:** every question gets at least `MIN_SECS` (60). Only the clock or the host ends one, never everybody answering.

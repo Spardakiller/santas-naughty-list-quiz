@@ -44,3 +44,5 @@ button.danger{align-self:flex-start;--b:#e01e3c;--lo:#5e0716}
 .busy>div>.card.head{display:flex;flex-flow:row wrap;align-items:baseline;gap:2px 16px;padding-block:10px}.busy .head h1{order:-1;font-size:1.5em}.busy .ans{padding-block:8px}.busy .head p:last-child{font-weight:700}.busy .case .av{width:52px;height:52px}
 @media(max-width:600px){.watch thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.watch tbody tr{display:block;border-top:2px solid rgba(255,255,255,.16);padding:6px 0}.watch tbody :is(th,td),.watch .d{display:block;width:auto;border:0;padding:4px 8px}}
 .mynote{display:flex;flex-wrap:wrap;gap:4px 14px;border-radius:14px;padding:10px 14px;margin:10px 0;color:#fff;background:rgba(6,10,44,.6)}.mynote.y{background:#0c6a40}.mynote.n{background:#8c1230}
+
+.allin{color:#2b1a2e;background:#ffd45e;border-radius:14px;padding:9px 16px;font-weight:700;margin:4px 0 0}
