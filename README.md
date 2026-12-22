@@ -28,3 +28,9 @@ Netlify publishes the `public` folder every time `main` changes. The live game i
 **To change the host's photo:** replace `public/assets/sir-adam.jpg` (square, face in the middle). The tall portrait on the TV is `public/assets/sir-adam-full.jpg`. Keep the same file names.
 
 At the end of the night, press **Delete photos and answers** on the host page.
+
+## The host's Admin tab
+Players, Questions and Player actions live under **Admin** (`theme/admin.css`). The words in Player actions are the `ACTIONS` list in `app.js`, and the pictures are `ACT_ART` in `art.js`. If a rule changes, change the guide too.
+
+## Pictures in Unwrap the Picture
+They are in `public/assets/pics`. `PICS` in `art.js` links each one and lists its giveaway squares, which are unwrapped last.
