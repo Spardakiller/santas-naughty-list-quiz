@@ -521,7 +521,10 @@ const qr = z => S.config.joinUrl ? '<div class="qr" data-qr="' + esc(S.config.jo
 
 /* ---------- the teaser page: what people see from the shared link until the host opens the doors ---------- */
 const NOTYET = ['Not yet! Santa is still in his pants.', 'I said not yet! Patience, you cheeky sprout.', 'Still no. The elves are hiding the good biscuits.', 'Keep pressing. It is doing nothing, but it is funny.', 'That is it. You are going on the list.', 'The naughty one. Obviously.', 'Fine, have a round of applause for trying. Still no.'];
-const TEASE = [['picture', 'Something ridiculous is hiding under the paper. It might be you.'], ['emoji', 'The elves only speak emoji. Can you?'], ['naughty', 'Crimes have been committed. Santa has evidence. Look innocent.'], ['fib', 'Tell enormous lies to the people you love.'], ['doodle', 'You will draw. They will laugh. You will blame the pen.']];
+const TEASE = [['picture', 'Something ridiculous is hiding under the paper. It might be you.'], ['emoji', 'The elves only speak emoji. Can you?'], ['naughty', 'Crimes have been committed. Santa has evidence. Look innocent.'], ['fib', 'Tell enormous lies to the people you love.'], ['doodle', 'You will draw. They will laugh. You will blame the pen.'], ['lightning', 'True or false, at a ridiculous speed. Thinking is not advised.']];
+// Visitors can't see the quiz itself, so the host page publishes which rounds are on (publishRounds) and this page follows it.
+const teased = () => { const on = S.config.rounds; return Array.isArray(on) && on.length ? on.map(t => TEASE.find(x => x[0] === t)).filter(Boolean) : TEASE; };
+const COUNTS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'], howMany = (n, w) => (COUNTS[n] || n) + ' ' + w + (n === 1 ? '' : 's');
 const doors = () => !!S.config.open;
 // doors shut = visitors only ever see the teaser, even while the host is rehearsing with test players
 const backstage = new URLSearchParams(location.search).has('backstage'); // the private rehearsal link on the host page lets one phone in while the doors are shut
@@ -529,13 +532,13 @@ const showing = () => !S.players[me.id] && !(backstage && !doors()) && (!doors()
 function untilShow() { const t = S.config.showAt ? new Date(S.config.showAt).getTime() - now() : 0; if (!(t > 0)) return ''; const m = Math.floor(t / 60000); return [[Math.floor(m / 1440), 'day'], [Math.floor(m / 60) % 24, 'hour'], [m % 60, 'min'], [Math.floor(t / 1000) % 60, 'sec']].map(x => '<span><b>' + x[0] + '</b>' + x[1] + (x[0] === 1 ? '' : 's') + '</span>').join(''); }
 function teaser() {
   const o = doors(), v = ui.meter == null ? null : VERDICTS[ui.meter], op = ui.opened || [], join = o ? '<button class="go joinbig live" data-act="goJoin">The doors are open! Join now</button>' : '<button class="go joinbig' + (ui.nope ? ' no' + ui.nope % 2 : '') + '" data-act="nope">Join the show</button><p class="nope" role="status">' + (ui.nope ? NOTYET[(ui.nope - 1) % NOTYET.length] : 'The doors aren\u2019t open yet. Don\u2019t even think about pressing it.') + '</p>';
-  return '<div class="hero">' + title() + '<p class="tag">One quiz. Five rounds. Nobody\u2019s secrets are safe.</p>' + (untilShow() && !o ? '<div class="until" id="until" role="timer" aria-label="Time until the show">' + untilShow() + '</div>' : '') + '<div class="peek">' + SANTA + '</div></div><div class="marquee joinm"><div class="card joinc">' + join + '</div></div>' +
-    '<div class="card"><h2>Five presents. Five rounds.</h2><p>Go on, have a little look. Tap one to unwrap it.</p><div class="gifts">' + TEASE.map((x, i) => '<button class="gbox g' + i + (op.includes(i) ? ' open' : '') + '" data-act="unwrap" data-k="' + i + '" aria-expanded="' + op.includes(i) + '">' + (op.includes(i) ? icon(x[0]) + '<span><b>' + esc(RNAME[x[0]]) + '</b>' + x[1] + '</span>' : '<svg viewBox="0 0 120 120" aria-hidden="true">' + gift(20, 112, 80, 66, ['#c81d38', '#0f7048', '#6a34b0', '#1d5fae', '#0b6b75'][i], '#ffc83d') + '</svg><span><b>Round ' + (i + 1) + '</b>Tap to unwrap</span>') + '</button>').join('') + '</div></div>' +
+  return '<div class="hero">' + title() + '<p class="tag">One quiz. ' + howMany(teased().length, 'round') + '. Nobody\u2019s secrets are safe.</p>' + (untilShow() && !o ? '<div class="until" id="until" role="timer" aria-label="Time until the show">' + untilShow() + '</div>' : '') + '<div class="peek">' + SANTA + '</div></div><div class="marquee joinm"><div class="card joinc">' + join + '</div></div>' +
+    '<div class="card"><h2>' + howMany(teased().length, 'present') + '. ' + howMany(teased().length, 'round') + '.</h2><p>Go on, have a little look. Tap one to unwrap it.</p><div class="gifts n' + teased().length + '">' + teased().map((x, i) => '<button class="gbox g' + i + (op.includes(i) ? ' open' : '') + '" data-act="unwrap" data-k="' + i + '" aria-expanded="' + op.includes(i) + '">' + (op.includes(i) ? icon(x[0]) + '<span><b>' + esc(RNAME[x[0]]) + '</b>' + x[1] + '</span>' : '<svg viewBox="0 0 120 120" aria-hidden="true">' + gift(20, 112, 80, 66, ['#c81d38', '#0f7048', '#6a34b0', '#1d5fae', '#0b6b75', '#b3541e'][i % 6], '#ffc83d') + '</svg><span><b>Round ' + (i + 1) + '</b>Tap to unwrap</span>') + '</button>').join('') + '</div></div>' +
     '<div class="card meterc' + (Gauge.busy ? ' testing' : '') + '"><h2>The Naughty-o-meter</h2>' + gauge(v, Gauge.busy) + '<button data-act="meter"' + (Gauge.busy ? ' disabled' : '') + '>' + (v ? 'Test me again' : 'Test me') + '</button></div>' +
     '<div class="card hostc">' + medal(S.config.hostPic && S.pics.host ? esc(S.pics.host.d) : SIR_ADAM, ui.quip) + '<div><h2>' + esc(hostName()) + '</h2><p>Quizmaster. Mince pie champion. Always right, even when he isn\u2019t.</p></div></div>' +
     steps('Get ready', [['buzz', 'Charge your phone', 'It\u2019s your buzzer now.'], ['selfie', 'Practise your silliest face', 'There will be a selfie. It will be huge.'], ['gift', 'Remember your worst present', 'Ever. Tell nobody. Especially whoever gave it to you.']], ui.stepsSeen) + '<p class="stuck">There\u2019s nothing to download. Come back to this page when ' + esc(hostName()) + ' says so.</p>';
 }
-const RNAME = { picture: 'Unwrap the Picture', emoji: 'Elf Emoji', naughty: 'The Naughty List', fib: 'Festive Fibs', doodle: 'Doodle Disaster' };
+const RNAME = { picture: 'Unwrap the Picture', emoji: 'Elf Emoji', naughty: 'The Naughty List', fib: 'Festive Fibs', doodle: 'Doodle Disaster', lightning: 'Sleigh Dash' };
 
 /* ---------- phones ---------- */
 function joinForm() {
@@ -1002,10 +1005,15 @@ function tickDom() {
   if (c && c.type === 'picture' && s.status === 'open') { const off = new Set(paperOrder(c).slice(0, peeled())); document.querySelectorAll('.tiles i').forEach(i => i.classList.toggle('off', off.has(Number(i.dataset.t)))); }
   if (sec !== lastSec) { lastSec = sec; if (ui.view === 'tv' && sec > 0 && sec <= 5 && !s.paused) Sound.play('tick'); }
 }
+function publishRounds() {
+  if (!me.isHost || ui.view !== 'host' || !S.quiz || !S.loaded.config) return; const on = live().map(r => r.type);
+  if (JSON.stringify(on) !== JSON.stringify(S.config.rounds)) { S.config = Object.assign({}, S.config, { rounds: on }); store.set('game/config', S.config).catch(() => {}); }
+}
 function tick() {
   if (clip) clip.muted = Sound.muted; if (!ui.ready) return; tickDom(); if (tickKey() !== lastKey) render(); const s = st0(), c = s.cur;
   if (ui.sel && c && ui.sel.q === c.id && eff() === 'closed' && s.status !== 'reveal' && !locked() && S.players[me.id]) { const i = ui.sel.i; ui.sel = null; submit(c.id, { v: i, f: 0 }); } // picked but not locked still counts
   if (ui.view === 'tv' && ui.tvOn) Sound.music(!S.config.quiet && !s.paused && ['open', 'write', 'burst', 'intro'].includes(eff()), !['intro', 'burst'].includes(s.status) && remaining() < 8000);
+  publishRounds();
   if (!me.isHost || ui.view !== 'host' || closing || s.paused) return;
   // The clock running out ends a question. Everybody answering doesn't: the host decides when to move on, and allIn tells them when they can.
   if (s.status === 'open' && c && remaining() <= 0 && now() - s.endsAt > 500) H.close();
@@ -1034,7 +1042,7 @@ async function hostReady() {
   // Every question gets at least a minute. Quizzes saved before that rule still hold the shorter clocks.
   const qz = S.quiz || store.cache.get('host/quiz'); if (qz && qz.rounds.some(r => (r.secs || 0) < MIN_SECS)) { const q = clone(qz); q.rounds.forEach(r => { r.secs = Math.max(MIN_SECS, r.secs || 0); }); S.quiz = q; store.set('host/quiz', q).catch(saveErr); }
   if (!store.cache.has('game/state')) setState({ status: 'lobby', epoch: now() });
-  const c = store.cache.get('game/config') || {}; if (!c.joinUrl) { S.config = Object.assign({}, c, { joinUrl: auto }); await store.set('game/config', S.config).catch(saveErr); } if (S.quiz) ideas();
+  const c = store.cache.get('game/config') || {}; if (!c.joinUrl) { S.config = Object.assign({}, c, { joinUrl: auto }); await store.set('game/config', S.config).catch(saveErr); } else S.config = clone(c); /* on a page load S.config is still empty here, and ideas() saves all of it, so start from what is stored */ if (S.quiz) ideas();
 }
 async function boot() {
   window.addEventListener('message', ev => { const d = $('#trybox'); if (d && ev.origin === location.origin && ev.data && ev.data.tryClose) d.close(); });
