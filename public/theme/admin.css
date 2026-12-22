@@ -21,3 +21,4 @@
 .tryrow{display:flex;gap:20px;align-items:center;margin-top:6px}.tryrow .go{flex:none;width:auto;padding-inline:28px}.tryrow p{margin:0;flex:1;min-width:0}
 #trybox{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#231a3a}#trybox iframe{display:block;width:100%;height:100%;border:0}
 @media(max-width:600px){.tryrow{flex-direction:column;align-items:stretch}.tryrow p{flex:none}}
+.act .how{grid-column:1/-1;margin:12px 0 0}.elfg dl div{grid-template-columns:124px 1fr}@media(max-width:480px){.elfg dl div{grid-template-columns:1fr}}
