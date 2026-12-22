@@ -14,7 +14,7 @@
 /* The secret missions guide */
 .act h2{margin-top:0}.mis{display:flex;flex-direction:column;gap:8px;align-content:start}.mis h3{font:700 1.2em/1.25 var(--display);margin:0}
 .mis dl{margin:0;display:grid;gap:6px}.mis dl div{display:grid;grid-template-columns:104px 1fr;gap:14px}.mis dt{font-weight:700}.mis dd{margin:0}
-.mis .gone{align-self:flex-start;margin:auto 0 0;background:#dfe5f5;border-radius:10px;padding:5px 11px;font-weight:700}
+.mis .tags{display:flex;flex-wrap:wrap;gap:8px;margin:auto 0 0}.mis .tags span{background:#dfe5f5;border-radius:10px;padding:5px 11px;font-weight:700}.mis .tags .easy{background:#c8f0da;color:#063d23}
 .sec.live span small{display:block;font-weight:400;margin-top:3px}.sec.live em{font-style:normal;font-weight:700;white-space:nowrap;background:#eaf0fb;border-radius:10px;padding:5px 11px}.sec.live em.ok{background:#0f6a40;color:#fff}
 @media(max-width:480px){.mis dl div{grid-template-columns:1fr;gap:0}}
 .sec.live li{animation:none!important;opacity:1;transform:none}@media(max-width:480px){.sec.live li{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.sec.live li>*{flex:none!important}}

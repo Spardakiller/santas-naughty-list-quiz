@@ -54,10 +54,20 @@ const ELF1 = ['Sparkle', 'Jingle', 'Tinsel', 'Wobbly', 'Snowy', 'Figgy', 'Twinkl
 // Same name in, same elf out, but no two players share a surname.
 function elfName(id) { const used = new Set(); let out = ''; order().some(x => { let h = 7; for (const c of pname(x) + x) h = (h * 33 + c.charCodeAt(0)) >>> 0; let k = h % 16; while (used.has(k)) k = (k + 1) % 16; used.add(k); out = ELF1[(h >>> 5) % 16] + ' ' + ELF2[k]; return x === id; }); return out; }
 
+/* ---------- dealing the secret missions ---------- */
+// Children go first and only get easy ones. Grown-ups get the rest, and only dip into the easy ones if theirs run out.
+// Nobody shares a mission in the same round, and nothing comes round again until its pile is empty.
+function dealMissions(ids, used) {
+  const all = S.quiz.missions || [], kids = order().some(kid), easy = all.filter(isEasy), hard = all.filter(m => !isEasy(m)), out = {}, taken = [];
+  const draw = piles => { const free = l => l.filter(m => !taken.includes(m)); for (const l of piles.map(l => free(l).filter(m => !used.includes(m))).concat(piles.map(free))) if (l.length) return pick(l); return ''; };
+  ids.filter(kid).concat(ids.filter(id => !kid(id))).forEach(id => { const m = draw(!kids ? [all] : kid(id) ? [easy.length > taken.length ? easy : all] : [hard, easy]); out[id] = m; if (m) taken.push(m); });
+  return out;
+}
+
 /* ---------- scoring ---------- */
 const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^(the|their|a|an|on|in)(?=.{4})/, '');
 const isRight = (q, a) => !!a && a.v !== undefined && a.v === q.answer;
-const speed = (id, a) => Math.round(100 * Math.min(1, Math.max(kid(id) ? .5 : 0, a.f || 0)));
+const speed = (id, a) => Math.round(100 * Math.min(1, Math.max(0, a.f || 0)));
 /* Points for one question, before the joker. Also says who got it wrong, because the secret elf is paid for that. */
 function scoreQ(rd, q) {
   const pts = {}; let wrong = [];
@@ -207,7 +217,7 @@ const readyBtn = () => { const on = isReady(me.id); return '<button class="go re
 function setState(p) { S.state = Object.assign({}, st0(), p, { at: now() }); store.set('game/state', S.state).catch(saveErr); render(); }
 function saveScores(sc) { S.scores = sc; store.set('game/scores', sc).catch(saveErr); }
 const gset = p => { S.gen = Object.assign({}, S.gen, p); store.set('host/gen', S.gen).catch(saveErr); };
-function qPub(rd, q, i) { return { id: q.id, type: rd.type, n: i + 1, of: phases(rd), prompt: q.prompt || '', options: q.options || null, who: q.who || null, emoji: q.emoji || '', art: q.art || '', hasPic: !!q.pic, picId: q.picId || q.id, selfie: !!q.selfie, crime: q.crime || '', clue: q.clue || '', kind: q.kind || '', drawer: rd.type === 'doodle' ? q.author : null, items: q.items || null, jr: q.options && !q.who ? shuffled(q.options.map((x, k) => k).filter(k => k !== q.answer)).slice(0, q.options.length > 4 ? 2 : 1) : null }; }
+function qPub(rd, q, i) { return { id: q.id, type: rd.type, n: i + 1, of: phases(rd), prompt: q.prompt || '', options: q.options || null, who: q.who || null, emoji: q.emoji || '', art: q.art || '', hasPic: !!q.pic, picId: q.picId || q.id, selfie: !!q.selfie, crime: q.crime || '', clue: q.clue || '', kind: q.kind || '', drawer: rd.type === 'doodle' ? q.author : null, items: q.items || null }; }
 function genNaughty(rd) {
   const kinds = shuffled(Object.keys(EVIDENCE));
   // First give everybody one turn, alternating the kind of evidence, then fill up with the rest.
@@ -239,11 +249,11 @@ const H = {
     S.gen = { rid: rd.id, e, qs: [], fib: {}, used, pw, pws: pws.concat(pw), pranks: [], dares: (S.gen && S.gen.e === e && S.gen.dares) || [] }; if (rd.type === 'naughty') S.gen.qs = genNaughty(rd); if (rd.type === 'picture') S.gen.qs = genPicture(rd); if (rd.type === 'doodle') S.gen.qs = genDoodle(rd);
     // One secret elf per round. Never the same person twice running, so nobody can work it out for certain.
     const pool = ids.filter(id => id !== lastElf), elf = ids.length > 2 ? (r === 0 && ids.includes(NN.firstElf) ? NN.firstElf : pick(pool)) : null; // the practice version makes you the elf first, so you can try it
-    let deck = shuffled((S.quiz.missions || []).filter(m => !used.includes(m))); if (deck.length < ids.length) { deck = shuffled(S.quiz.missions || []); used.length = 0; }
-    // Up to two missions a round are personal: get someone to say the thing they always say.
+    // Up to two missions a round are personal: get someone to say the thing they always say. Children don't get these, because they are harder.
     const personal = shuffled(ids).map(t => [t, ((S.signup[t] || {}).phrase || '').trim()]).filter(x => x[1]).map(x => [x[0], 'Get ' + pname(x[0]) + ' to say "' + x[1] + '"']).filter(x => !used.includes(x[1])).slice(0, 2);
-    const special = {}; personal.forEach(x => { const to = shuffled(ids).find(id => id !== elf && id !== x[0] && !special[id]); if (to) special[to] = x[1]; });
-    ids.forEach((id, i) => { const m = id === elf ? '' : special[id] || deck[i] || ''; if (m) used.push(m); put(id, { e, r, elf: id === elf, pw: id === elf ? pw : '', mission: m, mine: S.gen.qs.filter(q => q.author === id).map(q => q.id), words: rd.type === 'doodle' ? Object.fromEntries(S.gen.qs.filter(q => q.author === id).map(q => [q.id, q.options[q.answer]])) : {} }); });
+    const special = {}; personal.forEach(x => { const to = shuffled(ids).find(id => id !== elf && id !== x[0] && !special[id] && !kid(id)); if (to) special[to] = x[1]; });
+    const deal = dealMissions(ids.filter(id => id !== elf && !special[id]), used);
+    ids.forEach(id => { const m = id === elf ? '' : special[id] || deal[id] || ''; if (m) used.push(m); put(id, { e, r, elf: id === elf, pw: id === elf ? pw : '', mission: m, mine: S.gen.qs.filter(q => q.author === id).map(q => q.id), words: rd.type === 'doodle' ? Object.fromEntries(S.gen.qs.filter(q => q.author === id).map(q => [q.id, q.options[q.answer]])) : {} }); });
     // One question a round is golden (double points), and Santa butts in once with something daft to do.
     const n = phases(getRound(r)); gset({ elf, gold: n > 1 ? 1 + Math.floor(Math.random() * (n - 1)) : -1, burstAt: n > 1 ? Math.floor(n / 2) - 1 : -1, dares: (S.gen.dares || []).length ? S.gen.dares : [] });
     const sc = clone(S.scores); sc.prev = totals(); saveScores(sc);
@@ -450,10 +460,9 @@ const crime = c => '<div class="crime"><p class="said">' + esc(c.crime) + '</p><
 function options(c, mode, rev) {
   const a = mode === 'play' ? ansOf(me.id, c.id) : null, lock = !!(a && a.v !== undefined), own = mode === 'play' && c.type === 'fib' ? (secOf(me.id) || {}).own : -1, sel = lock ? a.v : ui.sel && ui.sel.q === c.id ? ui.sel.i : null;
   return '<div class="opts n' + c.options.length + (c.who ? ' faces' : '') + '">' + c.options.map((o, i) => {
-    const gone = mode === 'play' && !rev && kid(me.id) && (c.jr || []).includes(i);
-    let k = 'opt c' + (i % 6) + (sel === i && mode === 'play' ? ' sel' : '') + (rev ? (i === rev.idx ? ' right' : ' dim') : '') + (gone ? ' gone' : '');
-    const inner = '<span class="mk">' + (c.who ? av(c.who[i]) : sym(i % 6)) + '</span><span class="tx">' + esc(mode === 'play' && !rev ? said(o) : o) + (own === i ? ' <small>(your fib)</small>' : gone ? ' <small>(not this one)</small>' : '') + '</span>' + (rev && rev.picks && mode !== 'play' ? '<span class="pk">' + rev.picks[i].map(id => av(id)).join('') + '</span>' : '') + (rev && rev.auth && rev.auth[i].length ? '<span class="by">Fib by ' + rev.auth[i].map(id => esc(pname(id))).join(' and ') + '</span>' : '') + (rev && i === rev.idx && c.type === 'fib' ? '<span class="by">The truth!</span>' : '');
-    return mode === 'play' && !rev ? '<button class="' + k + '" data-act="pick" data-i="' + i + '" aria-pressed="' + (sel === i) + '"' + (lock || eff() !== 'open' || own === i || gone ? ' disabled' : '') + '>' + inner + '</button>' : '<div class="' + k + '">' + inner + '</div>';
+    let k = 'opt c' + (i % 6) + (sel === i && mode === 'play' ? ' sel' : '') + (rev ? (i === rev.idx ? ' right' : ' dim') : '');
+    const inner = '<span class="mk">' + (c.who ? av(c.who[i]) : sym(i % 6)) + '</span><span class="tx">' + esc(mode === 'play' && !rev ? said(o) : o) + (own === i ? ' <small>(your fib)</small>' : '') + '</span>' + (rev && rev.picks && mode !== 'play' ? '<span class="pk">' + rev.picks[i].map(id => av(id)).join('') + '</span>' : '') + (rev && rev.auth && rev.auth[i].length ? '<span class="by">Fib by ' + rev.auth[i].map(id => esc(pname(id))).join(' and ') + '</span>' : '') + (rev && i === rev.idx && c.type === 'fib' ? '<span class="by">The truth!</span>' : '');
+    return mode === 'play' && !rev ? '<button class="' + k + '" data-act="pick" data-i="' + i + '" aria-pressed="' + (sel === i) + '"' + (lock || eff() !== 'open' || own === i ? ' disabled' : '') + '>' + inner + '</button>' : '<div class="' + k + '">' + inner + '</div>';
   }).join('') + '</div>';
 }
 function scoreList(gain) { return '<ol class="lb">' + board().map(r => '<li class="' + (r.id === me.id ? 'me' : '') + '"><b class="rk">' + r.rank + '</b>' + who(r.id) + ((S.scores.streak[r.id] || 0) >= 3 ? '<span class="hot" title="On a streak">🔥</span>' : '') + (gain && r.g ? '<span class="gain">' + (r.g > 0 ? '+' : '') + fmt(r.g) + '</span>' : '') + '<b class="tot">' + fmt(r.t) + '</b></li>').join('') + '</ol>'; }
@@ -487,7 +496,7 @@ function joinForm() {
   return '<div class="card"><h1>Join the show</h1><label for="jname">Your name<input id="jname" maxlength="12" autocomplete="off" value="' + esc(p.name || '') + '"></label>' +
     '<div class="selfie">' + (ui.join.pic || photo(me.id) ? '<span class="av snap"><img src="' + (ui.join.pic || photo(me.id)) + '" alt="Your selfie">' + HAT + '</span>' : '<span class="av snap none">' + HAT + '</span>') + '<div><b>Your selfie</b><p class="hint">Pull your best face. It goes on the TV, in a hat.</p><label class="filebtn" for="jselfie">' + (ui.join.pic || photo(me.id) ? 'Take another' : 'Take a selfie') + '<input id="jselfie" type="file" accept="image/*" capture="user" data-selfie="1"></label></div></div>' +
     '<fieldset><legend>Pick a character too</legend><div class="chars">' + Object.keys(CHARS).map(k => '<button data-act="jav" data-k="' + k + '" class="ch' + (ui.join.av === k ? ' on' : '') + '" aria-pressed="' + (ui.join.av === k) + '" aria-label="' + CHARS[k][0] + (taken.has(k) ? ', taken' : '') + '"' + (taken.has(k) ? ' disabled' : '') + ' style="background:' + CHARS[k][1] + '"><svg viewBox="0 0 100 100" aria-hidden="true">' + CHARS[k][2] + '</svg></button>').join('') + '</div></fieldset>' +
-    '<fieldset><legend>Who are you?</legend><div class="seg"><button data-act="jkid" data-k="0" class="' + (ui.join.kid ? '' : 'on') + '" aria-pressed="' + !ui.join.kid + '">Grown-up</button><button data-act="jkid" data-k="1" class="' + (ui.join.kid ? 'on' : '') + '" aria-pressed="' + !!ui.join.kid + '">Child</button></div><p class="hint">Children get a bit of elf help with the questions.</p></fieldset></div>' +
+    '<fieldset><legend>Who are you?</legend><div class="seg"><button data-act="jkid" data-k="0" class="' + (ui.join.kid ? '' : 'on') + '" aria-pressed="' + !ui.join.kid + '">Grown-up</button><button data-act="jkid" data-k="1" class="' + (ui.join.kid ? 'on' : '') + '" aria-pressed="' + !!ui.join.kid + '">Child</button></div><p class="hint">Children get the easier secret missions. Everything else is the same for everyone.</p></fieldset></div>' +
     '<div class="card secret"><h2>Top secret</h2><p>Don\'t show anyone. This will be used against you later.</p>' + ASKS.map((q, i) => '<label for="j' + q[0] + '">' + q[1] + (i > 1 ? ' <small>(skip it if you are stuck)</small>' : '') + '<input id="j' + q[0] + '" maxlength="60" autocomplete="off" placeholder="' + q[2] + '" value="' + esc(g[q[0]] || '') + '"></label>').join('') + '</div><button class="go" data-act="join">' + (p.name ? 'Save' : 'Join the show') + '</button>';
 }
 function secretCard() {
@@ -739,39 +748,40 @@ function actionsGuide() {
 }
 
 /* ---------- the guide to every secret mission ----------
-   [mission, what they are up to, when it counts]. The first part must match the wording in questions.json.
+   [mission, what they are up to, when it counts, 1 if it is easy enough for a child]. The first part must match the wording in questions.json.
    A mission the host has added or reworded isn't in here, so it shows under "Your own missions". */
 const MISSIONS = [
   ['They need you for these', 'Play along if you like, but don’t give them away.', [
-    ['Call the quizmaster \'Your Majesty\' without being told off.', 'They slip a royal title in when they talk to you.', 'They say it to you and nobody tells them off, including you.'],
-    ['Get the quizmaster to repeat something three times.', 'They keep saying “What?” or “Pardon?” until you have said the same thing three times.', 'You have said it three times. Going a bit deaf is allowed.']]],
+    ['Call the quizmaster \'Your Majesty\' without being told off.', 'They slip a royal title in when they talk to you. Act as if it’s normal.', 'None of the other players tells them off or asks why they said it.', 1],
+['Bring the quizmaster a snack and bow as you hand it over.', 'They turn up with a mince pie, a crisp or whatever is nearest.', 'You get the snack and you get the bow. A drink counts too.', 1]]],
   ['Get someone else to do it', 'The other person has to do it without being told it is a mission.', [
     ['Get another player to say the word \'sprout\'.', 'They steer the chat towards Christmas dinner.', 'Somebody else says “sprout” or “sprouts”. Saying it themselves doesn’t count.'],
-    ['Get two people to high-five you.', 'They celebrate everything and hold a hand up.', 'Two different people high-five them. A Santa says high-five doesn’t count.'],
+    ['Get two people to high-five you.', 'They celebrate everything and hold a hand up.', 'Two different people high-five them. A Santa says high-five doesn’t count.', 1],
     ['Convince someone they have something on their face.', 'They stare, point or offer a tissue.', 'The other person wipes their face or goes to check.'],
-    ['Stare at the ceiling until someone else looks up too.', 'They gaze upwards and say nothing.', 'Somebody else looks up.'],
+    ['Stare at the ceiling until someone else looks up too.', 'They gaze upwards and say nothing.', 'Somebody else looks up.', 1],
     ['Complain about a smell of reindeer until someone agrees.', 'They sniff, pull faces and ask who that was.', 'Somebody says they can smell it too.'],
-    ['Get somebody to sing a bit of a Christmas song.', 'They hum, or get the words wrong on purpose.', 'Somebody else sings a few words. Singing for Santa says doesn’t count.'],
+    ['Get somebody to sing a bit of a Christmas song.', 'They hum, or get the words wrong on purpose.', 'Somebody else sings a few words.'],
     ['Get someone to ask you \'Are you all right?\'', 'They sigh, groan or look tragic.', 'Somebody asks if they are all right. “What’s wrong?” is close enough.'],
     ['Yawn until somebody else yawns.', 'They yawn, a lot.', 'Somebody else yawns, real or not.'],
-    ['Get someone to swap seats or cushions with you.', 'They complain about the draught, the view or a lumpy cushion.', 'They really do swap. Swapping for Santa says doesn’t count.']]],
+    ['Get someone to swap seats or cushions with you.', 'They complain about the draught, the view or a lumpy cushion.', 'They really do swap.']]],
   ['Say something odd', 'Somebody else has to hear it.', [
-    ['Say \'ho ho ho\' in three different silly voices.', 'They do three Santas, such as squeaky, posh and very deep.', 'All three voices sound different. They can be spread over the round.'],
+    ['Say \'ho ho ho\' in three different silly voices.', 'They do three Santas, such as squeaky, posh and very deep.', 'All three voices sound different. They can be spread over the round.', 1],
     ['Pay somebody\'s knees a serious compliment.', 'They tell someone they have lovely knees.', 'They keep a straight face while they say it.'],
-    ['Make a reindeer noise and blame somebody else.', 'They snort or grunt, then point at someone.', 'They do both: the noise and the blaming.'],
+    ['Make a reindeer noise and blame somebody else.', 'They snort or grunt, then point at someone.', 'They do both: the noise and the blaming.', 1],
     ['Work the word \'pantaloons\' into a sentence.', 'They drop an old word for baggy trousers into the chat.', 'It is in a whole sentence. Shouting “pantaloons!” doesn’t count.'],
-    ['Talk like a pirate for one whole question.', 'Lots of “Arrr!” and “me hearties”.', 'They keep it up from the start of a question until the answer is shown.'],
-    ['Whisper \'the elves know\' to somebody.', 'They lean in and whisper it, then carry on as normal.', 'One person hears it.'],
+    ['Talk like a pirate for one whole question.', 'Lots of “Arrr!” and “me hearties”.', 'They keep it up from the start of a question until the answer is shown.', 1],
+    ['Whisper \'the elves know\' to somebody.', 'They lean in and whisper it, then carry on as normal.', 'One person hears it.', 1],
     ['Tell someone a fact about cheese that you have just made up.', 'They share some very doubtful cheese knowledge.', 'They made it up and said it as if it were true.'],
     ['Give another player a brand new nickname and use it twice.', 'They start calling somebody something new.', 'They say the same new name at least twice. Elf names don’t count.']]],
   ['Do something odd', 'They do these themselves, in front of everybody.', [
-    ['Start a round of applause for no reason.', 'They clap when nothing has happened.', 'At least one other person joins in.'],
-    ['Shake hands with a player and hold on for far too long.', 'They shake someone’s hand and don’t let go.', 'It lasts long enough to get awkward. About ten seconds is plenty.'],
-    ['Do a tiny dance every time you lock in an answer.', 'A little wiggle each time they answer.', 'They do it for every answer from when they open the mission. Be kind if they miss one.'],
-    ['Laugh far too hard at something that isn\'t funny.', 'They fall about at something ordinary.', 'It is loud enough for people to look round.'],
-    ['Do a slow, dramatic wink at everybody in the room.', 'They work round the room, one wink at a time.', 'Everybody gets a wink, and that includes you.']]]
+    ['Start a round of applause for no reason.', 'They clap when nothing has happened.', 'At least one other person joins in.', 1],
+    ['Shake hands with a player and hold on for far too long.', 'They shake someone’s hand and don’t let go.', 'It lasts long enough to get awkward. About ten seconds is plenty.', 1],
+    ['Do a tiny dance every time you lock in an answer.', 'A little wiggle each time they answer.', 'They do it for every answer from when they open the mission. Be kind if they miss one.', 1],
+    ['Laugh far too hard at something that isn\'t funny.', 'They fall about at something ordinary.', 'It is loud enough for people to look round.', 1],
+    ['Do a slow, dramatic wink at everybody in the room.', 'They work round the room, one wink at a time.', 'Everybody gets a wink, and that includes you.', 1]]]
 ];
 const missionKey = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, ''), missionInfo = {}; MISSIONS.forEach(g => g[2].forEach(m => { missionInfo[missionKey(m[0])] = m; }));
+const isEasy = t => !!(missionInfo[missionKey(t)] || [])[3];
 const missionHelp = t => { const m = missionInfo[missionKey(t)]; return m ? m[2] : /^Get .+ to say "/.test(t) ? 'They get that person to say it. It is the thing that person always says.' : 'They did what it says. You decide.'; };
 // The Secret Elf, start to finish. The points match scoreQ and H.secrets.
 const ELF_STEPS = [
@@ -786,12 +796,12 @@ function elfGuide() {
 function missionsGuide() {
   const s = st0(), all = S.quiz.missions || [], have = new Set(all.map(missionKey)), used = new Set(((S.gen && S.gen.e === s.epoch && s.status !== 'lobby' && S.gen.used) || []).map(missionKey));
   const mine = all.filter(t => !missionInfo[missionKey(t)]), on = s.rd && !['lobby', 'welcome', 'final'].includes(s.status) && order().some(id => secOf(id));
-  const card = (t, does, counts) => '<article class="card mis"><h3>' + esc(t) + '</h3><dl>' + (does ? '<div><dt>Looks like</dt><dd>' + does + '</dd></div>' : '') + '<div><dt>Counts if</dt><dd>' + counts + '</dd></div></dl>' + (used.has(missionKey(t)) ? '<p class="gone">Already given out</p>' : '') + '</article>';
+  const card = (t, does, counts, easy) => '<article class="card mis"><h3>' + esc(t) + '</h3><dl>' + (does ? '<div><dt>Looks like</dt><dd>' + does + '</dd></div>' : '') + '<div><dt>Counts if</dt><dd>' + counts + '</dd></div></dl>' + (easy || used.has(missionKey(t)) ? '<p class="tags">' + (easy ? '<span class="easy">Good for children</span>' : '') + (used.has(missionKey(t)) ? '<span class="gone">Already given out</span>' : '') + '</p>' : '') + '</article>';
   const group = (t, sub, cards) => cards.length ? '<h2>' + t + '<small>' + sub + '</small></h2>' + cards.join('') : '';
-  return '<div class="card act">' + actArt('mission') + '<div><h2>Secret missions</h2><p>Each round, every player gets a different one on their phone, except the Secret Elf. Only you can see this page.</p></div><dl><div><dt>They do</dt><dd>Read it in secret and do it during the round. When they think they’ve done it, they open My secret on their phone and claim it.</dd></div><div><dt>You do</dt><dd>Keep an eye out, and don’t give anyone away. After the round, everyone who claimed goes on trial on the TV and the others vote. Only you see the votes, and you give the points or refuse them. If someone forgot to claim, you can still allow it on the last missions screen.</dd></div><div><dt>Worth</dt><dd>50 points</dd></div></dl></div>' +
+  return '<div class="card act">' + actArt('mission') + '<div><h2>Secret missions</h2><p>Each round, every player gets a different one on their phone, except the Secret Elf. Only you can see this page.</p></div><dl><div><dt>Children</dt><dd>Anyone who joins as a child only gets missions marked <b>Good for children</b>. Grown-ups get the trickier ones first.</dd></div><div><dt>They do</dt><dd>Read it in secret and do it during the round. When they think they’ve done it, they open My secret on their phone and claim it.</dd></div><div><dt>You do</dt><dd>Keep an eye out, and don’t give anyone away. After the round, everyone who claimed goes on trial on the TV and the others vote. Only you see the votes, and you give the points or refuse them. If someone forgot to claim, you can still allow it on the last missions screen.</dd></div><div><dt>Worth</dt><dd>50 points</dd></div></dl></div>' +
     (on ? '<div class="card"><h2>On phones now, round ' + (s.r + 1) + '</h2><ul class="sec live">' + order().map(id => { const x = secOf(id) || {}, d = !!(privOf(id).done || {})[s.r]; return '<li>' + who(id) + '<span>' + (x.elf ? '<b>Secret Elf: ' + (POWERS[x.pw] || POWERS.flip).t + '</b><small>' + (POWERS[x.pw] || POWERS.flip).does + ' ' + (s.pn || 0) + ' of ' + PRANKS + ' goes used. No mission this round.</small>' : x.mission ? '<b>' + esc(x.mission) + '</b><small>Counts if: ' + missionHelp(x.mission) + '</small>' : 'Nothing this round') + '</span>' + (x.mission ? '<em class="' + (d ? 'ok' : '') + '">' + (d ? '✓ Says it’s done' : 'Not yet') + '</em>' : '') + '</li>'; }).join('') + '</ul></div>' : '') +
-    elfGuide() + '<div class="acts miss">' + MISSIONS.map(g => group(g[0], g[1], g[2].filter(m => have.has(missionKey(m[0]))).map(m => card(m[0], m[1], m[2])))).join('') +
-    group('Your own missions', 'Ones you have added or reworded, so you are the judge.', mine.map(t => card(t, '', 'They did what it says. You decide.'))) +
+    elfGuide() + '<div class="acts miss">' + MISSIONS.map(g => group(g[0], g[1], g[2].filter(m => have.has(missionKey(m[0]))).map(m => card(m[0], m[1], m[2], m[3])))).join('') +
+    group('Your own missions', 'Ones you have added or reworded, so you are the judge. These go to grown-ups when children are playing.', mine.map(t => card(t, '', 'They did what it says. You decide.'))) +
     group('Made from your players', 'Up to two a round. They use the thing each player said they always say when they joined.', [card('Get [a player] to say “[their favourite saying]”', 'They try to get that person to come out with their usual line.', 'That person says it. Close enough is fine.')]) +
     '</div><div class="card"><h2>Want to change them?</h2><p>You can add, reword or delete missions at the bottom of the Questions page.</p>' + btn('tab', 'Go to Questions', 'alt', ' data-k="questions"') + '</div>';
 }
@@ -915,6 +925,8 @@ async function pinIn() {
 async function hostReady() {
   if (!me.isHost || ui.view !== 'host') return; const auto = NN.url || location.origin + '/';
   if (!store.cache.has('host/quiz')) { try { const q = await (await fetch('questions.json')).json(); await store.set('host/quiz', q); S.quiz = q; schedule(); } catch (e) { toast("The questions didn't load. Reload this page."); } }
+  // Missions that have been retired since the questions were first saved.
+  const old = S.quiz && (S.quiz.missions || []).indexOf('Get the quizmaster to repeat something three times.'); if (old >= 0 && S.quiz) { const q = clone(S.quiz); q.missions[old] = 'Bring the quizmaster a snack and bow as you hand it over.'; S.quiz = q; store.set('host/quiz', q).catch(saveErr); }
   if (!store.cache.has('game/state')) setState({ status: 'lobby', epoch: now() });
   const c = store.cache.get('game/config') || {}; if (!c.joinUrl) { S.config = Object.assign({}, c, { joinUrl: auto }); await store.set('game/config', S.config).catch(saveErr); } if (S.quiz) ideas();
 }

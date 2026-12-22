@@ -32,13 +32,13 @@ At the end of the night, press **Delete photos and answers** on the host page.
 ## The host's Admin tab
 Players, Questions and Player actions live under **Admin** (`theme/admin.css`). The words in Player actions are the `ACTIONS` list in `app.js`, and the pictures are `ACT_ART` in `art.js`. If a rule changes, change the guide too.
 
-Missions and elf has its own page there. Its explanations are the `MISSIONS` list in `app.js`, matched to `questions.json` by wording.
+Missions and elf has its own page there. Its explanations are the `MISSIONS` list in `app.js`, matched to `questions.json` by wording. A `1` at the end marks a mission as easy, and players who join as a child only get those. That is the only thing the child setting does.
 
 ## Pictures in Unwrap the Picture
 They are in `public/assets/pics`. `PICS` in `art.js` links each one and lists its giveaway squares, which are unwrapped last.
 
 ## The TV voice
-Recordings live in `public/assets/voice`, and `lines.json` links each spoken line to its file. They were made with Kokoro (free, Apache 2.0 licence). The announcer is `bm_lewis`. Santa is half `am_santa` and half `bm_lewis`, made about four semitones deeper. He does the welcome, the vote and the Santa says shout-outs (`dares` in `questions.json`, where `{host}` becomes the host's name). If a line in `WELCOME` changes, its recording needs making again; until then the browser's own voice reads that line.
+Recordings live in `public/assets/voice`, and `lines.json` links each spoken line to its file. They were made with Kokoro (free, Apache 2.0 licence). The announcer is `bm_lewis`. He reads everything, including the Santa says shout-outs (`dares` in `questions.json`, where `{host}` becomes the host's name). Each line was recorded several ways and the liveliest take kept. If a line in `WELCOME` changes, its recording needs making again; until then the browser's own voice reads that line.
 
 ## Trying a round
 **Admin > Questions > Play this round** opens `try.html` over the host page. It shows the TV, a phone and the host's button together, with four test players. `config.js` spots `?try` in the address and swaps the online database for a pretend one inside `try.html`, so nothing is saved.
