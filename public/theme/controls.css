@@ -1,0 +1,42 @@
+/* 2. CONTROLS: arcade buttons with a metal rim and a thick lip that collapses when pressed. */
+button{--a:var(--candy-hi);--b:var(--candy);--lo:var(--candy-lo);position:relative;border:3px solid transparent;border-radius:16px;color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.04) 46%,transparent 47%) padding-box,linear-gradient(180deg,var(--b),var(--b) 60%,color-mix(in srgb,var(--b) 80%,#000)) padding-box,var(--metal) border-box;
+  box-shadow:0 var(--lip) 0 var(--lo),0 calc(var(--lip) + 2px) 0 1px rgba(0,0,0,.35),0 calc(var(--lip) + 10px) 18px rgba(0,0,0,.35);
+  text-shadow:0 1px 2px rgba(0,0,0,.4);margin-bottom:var(--lip);transition:transform .09s,box-shadow .09s,filter .2s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active:not(:disabled),button.go:active:not(:disabled){transform:translateY(var(--lip));box-shadow:0 0 0 var(--lo),0 2px 0 1px rgba(0,0,0,.35),0 4px 8px rgba(0,0,0,.35)}
+button:disabled{filter:saturate(.45) brightness(.82);opacity:.75}
+button.go{--b:var(--pine);--lo:var(--pine-lo);--lip:9px;font-family:var(--display);font-weight:700;border-radius:20px;border-width:4px;
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.04) 46%,transparent 47%) padding-box,linear-gradient(180deg,var(--b),var(--b) 60%,color-mix(in srgb,var(--b) 80%,#000)) padding-box,var(--metal) border-box;
+  box-shadow:0 var(--lip) 0 var(--lo),0 calc(var(--lip) + 2px) 0 1px rgba(0,0,0,.35),0 calc(var(--lip) + 12px) 22px rgba(0,0,0,.4)}
+button.alt{background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.04) 46%,transparent 47%) padding-box,linear-gradient(180deg,var(--b),color-mix(in srgb,var(--b) 80%,#000)) padding-box,var(--metal) border-box;--b:#3d55d6;--lo:#141d5c;color:#fff;box-shadow:0 var(--lip) 0 var(--lo),0 calc(var(--lip) + 8px) 14px rgba(0,0,0,.3)}
+button.sm{--lip:5px;border-width:2px;border-radius:13px}
+button.done,.secret button.done{background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.04) 46%,transparent 47%) padding-box,linear-gradient(180deg,var(--b),color-mix(in srgb,var(--b) 80%,#000)) padding-box,var(--metal) border-box;--b:var(--pine);--lo:var(--pine-lo)}
+.secret button:not(.done){background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.04) 46%,transparent 47%) padding-box,linear-gradient(180deg,var(--b),color-mix(in srgb,var(--b) 80%,#000)) padding-box,var(--metal) border-box;--b:#ffc02e;--lo:var(--gold-lo);color:#2b1a2e;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.secret button.done{color:#fff}
+.joinbig.live{--b:var(--candy);--lo:var(--candy-lo)}
+.go.ready.on{background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.04) 46%,transparent 47%) padding-box,linear-gradient(180deg,var(--b),color-mix(in srgb,var(--b) 80%,#000)) padding-box,var(--metal) border-box;--b:#2b2350;--lo:#120d2b}
+:focus-visible{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 9px var(--gold-lo)}
+/* plain buttons that shouldn't look like arcade buttons */
+.tabs button,.qh{margin:0;border:0;box-shadow:none;text-shadow:none;background:none;color:var(--ink)}.tabs button.on{background:var(--ink);color:#fff}.qh{background:#eaf0fb}
+.tabs button:active,.qh:active{transform:none!important;box-shadow:none!important}.tabs .alt{color:#fff;background:#3247b8}
+
+/* answers: glossy wrapped presents, now with a proper lip */
+.opt{--lip:7px;border:0;border-radius:12px 12px 18px 18px;background:linear-gradient(180deg,rgba(255,255,255,.2),transparent 48%,rgba(0,0,0,.16)),var(--c);
+  box-shadow:0 var(--lip) 0 color-mix(in srgb,var(--c) 52%,#000),0 calc(var(--lip) + 8px) 16px rgba(0,0,0,.34),inset 0 -2px 0 rgba(255,255,255,.18);margin-bottom:var(--lip);color:var(--t,#fff);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.c2{text-shadow:none}
+.opt::before{height:12px;border-radius:7px;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.08) 55%,rgba(0,0,0,.2)),var(--c);box-shadow:0 2px 5px rgba(0,0,0,.35)}
+button.opt:disabled{filter:none;opacity:1}
+.opt.sel{outline:5px solid var(--gold);outline-offset:4px;box-shadow:0 var(--lip) 0 color-mix(in srgb,var(--c) 52%,#000),0 0 30px 6px rgba(255,200,61,.6)}
+.opt.gone{--c:#4b5388;color:#d3daff}
+.opt.dim{opacity:.62}.opts:has(.sel) button.opt:not(.sel){opacity:.78}
+[data-mode=tv] .opt.right{box-shadow:0 0 0 .22em #fff,0 0 0 .45em var(--gold),0 0 2.4em .5em rgba(255,205,80,.75)}
+
+/* the buzzer */
+.burstc .did{--lip:14px;border:14px solid #1d1826;margin:6px 0 22px;background:radial-gradient(ellipse 46% 26% at 40% 20%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),radial-gradient(circle at 50% 36%,#ff6a55 0,#ea1f28 42%,#96070f 78%,#6b030a);
+  box-shadow:0 0 0 6px #e2ad38,0 0 0 9px #7d4d08,0 var(--lip) 0 9px #0b0811,0 calc(var(--lip) + 16px) 30px 6px rgba(0,0,0,.55),inset 0 -12px 22px rgba(60,0,0,.55)}
+.burstc .did:active{transform:translateY(12px) scale(.98)!important;box-shadow:0 0 0 6px #e2ad38,0 0 0 9px #7d4d08,0 2px 0 9px #0b0811,0 4px 10px 6px rgba(0,0,0,.5),inset 0 8px 26px rgba(60,0,0,.75)!important}
+
+/* sound switch in the corner */
+#snd{position:fixed;z-index:28;top:12px;right:12px;width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;--b:#26348f;--lo:#0d1445;--lip:4px;display:grid;place-items:center}
+#snd svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}#snd[aria-pressed=false] .wave,#snd[aria-pressed=true] .off{display:none}
+[data-mode=host] #snd{display:none}[data-mode=tv] #snd{top:3vh;right:2vw;opacity:.45}[data-mode=tv] #snd:hover,[data-mode=tv] #snd:focus-visible{opacity:1}

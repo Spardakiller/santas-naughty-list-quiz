@@ -1,0 +1,16 @@
+/* 1. TOKENS: the festive palette, metals, glass and springs. Change the look of the whole show from here. */
+:root{
+  --candy:#d31f3c; --candy-hi:#ff5a6e; --candy-lo:#7d0d22;
+  --pine:#12834f;  --pine-hi:#3cc985;  --pine-lo:#064a2a;
+  --gold:#ffc83d;  --gold-hi:#fff0b3;  --gold-lo:#a86a0c;
+  --night-1:#0b1238; --night-2:#17226b; --night-3:#2a3aa6;
+  --metal:linear-gradient(145deg,#fff4c4 0%,#e9b43a 22%,#9c5f0b 46%,#ffe9a0 62%,#c98a1c 82%,#fff1ba 100%);
+  --glass:linear-gradient(160deg,rgba(64,92,232,.8),rgba(24,37,140,.9) 45%,rgba(12,18,82,.95));
+  --glass-edge:inset 0 1.5px 0 rgba(255,255,255,.42),inset 0 0 26px rgba(130,160,255,.16),inset 0 -10px 24px rgba(0,0,0,.24);
+  --drop:0 14px 30px rgba(3,6,32,.45),0 3px 8px rgba(3,6,32,.4);
+  --lip:7px;
+  --spring:cubic-bezier(.2,1.7,.4,1);
+  --display:Fredoka,"Arial Rounded MT Bold",sans-serif;
+}
+/* Phones and the TV are dark, glossy stages. The host's laptop page stays light, because it's a working tool. */
+[data-mode=play],[data-mode=tv]{--soft:#d3daff;--line:rgba(255,255,255,.26);--frost:rgba(255,255,255,.1);color:#fff}

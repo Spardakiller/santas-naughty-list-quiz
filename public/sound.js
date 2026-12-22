@@ -36,6 +36,13 @@ const Sound = {
     if (k === 'sad') [311, 294, 277].forEach((f, i) => this.note(f, i * .28, .26, .16, 'sawtooth')), this.note(262, .84, .9, .16, 'sawtooth', 220);
     if (k === 'secret') [220, 262, 311, 370].forEach((f, i) => this.note(f, i * .2, .5, .16, 'triangle'));
     if (k === 'raspberry') { for (let i = 0; i < 9; i++) this.note(95 - i * 4, i * .06, .07, .22, 'sawtooth'); }
+    // Phone and teaser sounds, all made on the spot with the Web Audio API.
+    if (k === 'tap') this.note(520, 0, .06, .1, 'sine', 760);
+    if (k === 'boing') { this.note(170, 0, .32, .26, 'sine', 520); this.note(520, .1, .3, .12, 'triangle', 210); }
+    if (k === 'chime') [1047, 1319, 1568].forEach((f, i) => this.note(f, i * .07, .5, .13, 'sine'));
+    if (k === 'suspense') { for (let t = 0, i = 0; t < 1.5; i++, t += .19 - Math.min(.12, t * .08)) { this.note(i % 2 ? 880 : 1175, t, .045, .15, 'square'); this.noise(t, .07, .16 + t * .16, 1500, 'bandpass'); } this.noise(1.5, .5, .3, 3200); }
+    if (k === 'tada') { [523, 659, 784].forEach(f => this.note(f, 0, .16, .12, 'sawtooth')); [659, 831, 988, 1319].forEach(f => this.note(f, .19, .9, .1, 'sawtooth')); this.noise(.19, .8, .16, 5000); }
+    if (k === 'trombone') [[311, .26], [294, .26], [277, .26], [262, .95]].reduce((t, [f, l]) => { this.note(f, t, l, .15, 'sawtooth', l > .5 ? 215 : f * .985); this.note(f / 2, t, l, .12, 'triangle'); return t + l + .02; }, 0);
     if (k === 'roll') { for (let t = 0; t < 2.6; t += .045) this.noise(t, .08, .08 + .3 * (t / 2.6), 1700, 'bandpass'); this.noise(2.8, 1.8, .4, 2800); [523, 659, 784, 1047].forEach(f => this.note(f, 2.8, 1.6, .14)); }
   }
 };

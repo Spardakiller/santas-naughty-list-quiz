@@ -1,0 +1,32 @@
+/* 3. STAGE: everything behind and around the content. Snow and sparks are drawn by theme/showtime.js. */
+#scene{transform:translate3d(0,var(--py,0),0) scale(1.08);will-change:transform}
+#scene::before,#scene::after{content:"";position:absolute;inset:-5%;pointer-events:none}
+#scene::before{background:radial-gradient(120% 80% at 50% 0,transparent 40%,rgba(10,10,60,.42) 100%),linear-gradient(180deg,rgba(8,12,52,.35),transparent 30%,transparent 70%,rgba(20,24,96,.28))}
+#scene::after{mix-blend-mode:screen;opacity:.42;background:conic-gradient(from 150deg at 12% -8%,transparent 0 6deg,rgba(255,226,150,.65) 13deg,transparent 22deg),conic-gradient(from 188deg at 88% -8%,transparent 0 6deg,rgba(255,226,150,.65) 13deg,transparent 22deg);transform-origin:50% 0;animation:sweep 9s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:rotate(-2.500deg)}to{transform:rotate(2.500deg)}}
+[data-mode=host] #scene::before,[data-mode=host] #scene::after,[data-mode=host] #lights,[data-mode=host] #snow{display:none}
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}#burst{position:fixed;inset:0;width:100%;height:100%;z-index:26;pointer-events:none}
+/* fairy lights along the top, with a warm bokeh glow */
+#lights{position:fixed;z-index:0;left:0;right:0;top:-9px;height:44px;display:flex;justify-content:space-around;pointer-events:none}
+#lights::before{content:"";position:absolute;left:-2%;right:-2%;top:3px;height:13px;border-bottom:3px solid #0d2b1d;border-radius:50%}
+#lights i{--l:#ffd257;width:11px;height:17px;margin-top:11px;border-radius:45% 45% 55% 55%;background:radial-gradient(circle at 38% 30%,#fff,var(--l) 55%);box-shadow:0 0 12px 4px color-mix(in srgb,var(--l) 70%,transparent),0 0 40px 14px color-mix(in srgb,var(--l) 28%,transparent);animation:glow 2.4s ease-in-out infinite alternate}
+#lights i:nth-child(4n+2){--l:#ff5a6e;animation-delay:.6s}#lights i:nth-child(4n+3){--l:#54e39b;animation-delay:1.2s}#lights i:nth-child(4n){--l:#6fb4ff;animation-delay:1.8s}
+@keyframes glow{from{opacity:.55}}
+[data-mode=tv] #lights{height:7vh}[data-mode=tv] #lights i{width:.9vw;height:1.4vw;margin-top:1.1vh}
+#app{position:relative;z-index:1}
+
+/* glass panels with a brushed-gold edge */
+[data-mode=play] .card,[data-mode=tv] .sheet,[data-mode=tv] .tvintro .how,[data-mode=tv] .tvintro .readyrow{color:#fff;border:3px solid transparent;border-radius:26px;background:var(--glass) padding-box,var(--metal) border-box;box-shadow:var(--glass-edge),var(--drop);-webkit-backdrop-filter:blur(9px) saturate(1.3);backdrop-filter:blur(9px) saturate(1.3)}
+[data-mode=play] .card.secret{background:linear-gradient(160deg,rgba(94,28,120,.92),rgba(34,10,58,.95)) padding-box,var(--metal) border-box}
+[data-mode=play] .card.head{color:#2b1a2e;background:linear-gradient(180deg,#ffe9a0,#ffc83d 50%,#f0a92a) padding-box,var(--metal) border-box}
+[data-mode=play] .card.ice{background:linear-gradient(160deg,rgba(60,140,210,.88),rgba(16,58,122,.94)) padding-box,linear-gradient(#e4f7ff,#7fc4ee) border-box}
+[data-mode=play] .card.gainc.good{background:linear-gradient(160deg,#1aa566,#075533) padding-box,var(--metal) border-box}[data-mode=play] .card.gainc.bad{background:linear-gradient(160deg,#3b3166,#15102c) padding-box,linear-gradient(#9aa0c8,#4b5078) border-box}
+[data-mode=play] .card.burstc{background:linear-gradient(160deg,#e2314a,#8a0c22) padding-box,var(--metal) border-box}
+[data-mode=play] .card.countc.golden,[data-mode=tv] .countdown.golden{color:#2b1a2e;background:radial-gradient(circle,#fff3c0,#ffc83d 60%,#e29a1f)}
+[data-mode=tv] .sheet.burst{color:#2b1a2e;background:radial-gradient(circle at 50% 30%,#fff0b3,#ffc83d 60%,#e39c20) padding-box,var(--metal) border-box}
+.lite .card,.lite .sheet{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.marquee{background-color:#8d0e24;box-shadow:0 0 0 .2em #e8b23a,0 0 0 .34em #7d4d08,0 .5em 1.4em rgba(0,0,0,.45),0 0 2.4em rgba(255,190,70,.5)}[data-mode=play] .marquee .card{border-radius:14px;border-width:0}
+
+/* chunky extruded title */
+[data-mode=play] .logo,[data-mode=tv] .logo{color:#fffaf0;letter-spacing:-.01em;text-shadow:0 .022em 0 #ffd873,0 .044em 0 #e9ae35,0 .066em 0 #bd7d18,0 .088em 0 #8f5a0b,0 .15em .16em rgba(0,0,20,.6)}
+[data-mode=play] h1,[data-mode=play] h2,[data-mode=tv] h1{text-shadow:0 2px 0 rgba(0,0,0,.32)}[data-mode=play] .head h1,.golden h2,[data-mode=tv] .sheet.burst h1{text-shadow:0 1px 0 rgba(255,255,255,.5)}

@@ -1,0 +1,37 @@
+/* 4. SCREENS: the parts of the game, dressed to match. */
+/* phones */
+[data-mode=play] #app{padding-top:34px}
+[data-mode=play] .top{margin-right:58px;border:2px solid transparent;background:linear-gradient(180deg,#2b3a9e,#10184f) padding-box,var(--metal) border-box;box-shadow:var(--drop),inset 0 1px 0 rgba(255,255,255,.35)}
+[data-mode=play] input:not([type=file]){color:#231a3a;background:#fff;border:2px solid #7c89cf;box-shadow:inset 0 3px 6px rgba(20,26,80,.22)}
+.ch{--lip:5px;border:3px solid transparent;margin-bottom:5px;box-shadow:0 5px 0 rgba(0,0,0,.42),0 10px 14px rgba(0,0,0,.3),inset 0 3px 0 rgba(255,255,255,.55),inset 0 -5px 10px rgba(0,0,0,.14)}.ch.on{outline:5px solid var(--gold);outline-offset:3px;transform:scale(1.05)}.ch:disabled{filter:grayscale(.8);opacity:.28}
+[data-mode=play] .seg button{--b:#3247b8;--lo:#141d5c;color:#fff}[data-mode=play] .seg button.on{--b:#ffc02e;--lo:var(--gold-lo);color:#2b1a2e;text-shadow:none;background:linear-gradient(180deg,#ffe28a,#ffc02e 60%,#eea41f) padding-box,var(--metal) border-box}
+.filebtn{border:3px solid transparent;border-radius:16px;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.4);background:linear-gradient(180deg,rgba(255,255,255,.32),transparent 47%) padding-box,linear-gradient(var(--candy),var(--candy)) padding-box,var(--metal) border-box;box-shadow:0 6px 0 var(--candy-lo),0 14px 18px rgba(0,0,0,.35);margin-bottom:8px}.filebtn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--candy-lo)}
+.av{box-shadow:0 0 0 .08em #ffe9a0,0 0 0 .15em #a86a0c,0 .16em .3em rgba(0,0,0,.4),inset 0 -.2em .4em rgba(0,0,0,.18)}.opt .pk .av{box-shadow:0 0 0 2px #fff}
+[data-mode=play] .face{--b:#2f43ad;--lo:#121b57;--lip:5px;color:#fff;border-width:2px}[data-mode=play] .face.on{--b:#ffc02e;--lo:var(--gold-lo);color:#2b1a2e;text-shadow:none}
+[data-mode=play] .rx button{--b:#26348f;--lo:#0d1445;--lip:5px;border-width:2px}
+[data-mode=play] .lb li,[data-mode=tv] .lb li,.sec li{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 3px 7px rgba(0,0,0,.22)}[data-mode=host] .sec li{color:var(--ink);background:#eaf0fb}
+[data-mode=play] .lb li.me,.tvlb li.new{color:#2b1a2e!important;background:linear-gradient(180deg,#ffe9a0,#ffc83d 60%,#eda82a)!important}[data-mode=play] .lb li.me .gain{color:#0b5a35}
+[data-mode=play] .gain,[data-mode=tv] .gain,[data-mode=tv] .mem.in em,[data-mode=tv] .sec .ok>b{color:#7df0b1}[data-mode=tv] .sec .no>b,[data-mode=tv] .readyrow .mem:not(.in) em{color:#ffb0b9}
+[data-mode=play] .stuck{color:#fff;background:rgba(9,14,52,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.how b{background:linear-gradient(180deg,#fff0b3,#ffc83d 55%,#d98f1b);color:#2b1a2e;box-shadow:0 3px 0 #8f5a0b,0 6px 9px rgba(0,0,0,.3)}
+.splat{color:#0d2b52;background:radial-gradient(circle at 40% 30%,#fff,#d9f1ff 60%,#9fd6f5);box-shadow:inset 0 -10px 20px rgba(40,110,170,.35),var(--drop)}
+.clue1{background:rgba(255,226,140,.16)!important}
+/* countdown clock: a glass tube of candy cane */
+[data-mode=play] .tm-track,[data-mode=tv] .tm-track,.tm-track{border-radius:99px;background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(255,255,255,.12));box-shadow:inset 0 3px 6px rgba(0,0,0,.5),0 0 0 2px #d9a236,0 0 0 4px rgba(90,52,4,.7)}
+.tm-bar{border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.65),transparent 45%,rgba(0,0,0,.22)),repeating-linear-gradient(115deg,#17a262 0 14px,#0d7d49 14px 28px)}.tm.low .tm-bar{background:linear-gradient(180deg,rgba(255,255,255,.65),transparent 45%,rgba(0,0,0,.22)),repeating-linear-gradient(115deg,#e6334c 0 14px,#fff 14px 28px)}
+.tm.low .tm-num{color:#ff9aa6}.sheet.burst .tm.low .tm-num{color:#a30d22}[data-mode=host] .tm.low .tm-num{color:var(--red)}
+.wrap,.sketch{box-shadow:0 0 0 4px #e8b23a,0 0 0 7px #7d4d08,0 14px 26px rgba(0,0,0,.45)}
+/* TV */
+[data-mode=tv] .opt{--lip:.3em;margin-bottom:.2em}[data-mode=tv] .split .opts{gap:.42em}[data-mode=tv] .split .n6{gap:.26em}[data-mode=tv] .split .n6 .opt{min-height:2.250em;padding:.5em .7em .25em}[data-mode=tv] .split .opts.faces{gap:.7em}
+[data-mode=tv] .split .wrap,[data-mode=tv] .split .sketch{height:min(51vh,32vw);width:min(51vh,32vw)}.sl .av.snap{position:absolute}
+.bubble{background:linear-gradient(180deg,#fff,#e6ecff);color:#231a3a;box-shadow:0 6px 0 #a9b4e6,var(--drop)}.santa{filter:drop-shadow(0 .5em .8em rgba(0,0,20,.45))}
+.qrside{color:#231a3a}[data-mode=tv] .crime .clue,.note{color:#2b1a2e;background:linear-gradient(180deg,#fff0bd,#ffd874);box-shadow:0 .2em 0 #b57c17,0 .5em .8em rgba(0,0,0,.3)}.clue1,.snowed{color:#fff}.snowed{background:rgba(90,180,240,.35)}
+[data-mode=tv] .qmain h1.q,[data-mode=tv] .sheet h1{color:#fff}[data-mode=tv] .sheet.burst h1{color:#2b1a2e}
+.lane{border-color:rgba(255,255,255,.35)}[data-mode=tv] .race .tot{color:var(--gold-hi)}.sl{filter:drop-shadow(0 .3em .3em rgba(0,0,0,.4))}
+.lines li,.wrule .lines li{color:#231a3a;box-shadow:0 .16em 0 rgba(0,0,0,.35),0 .4em .7em rgba(0,0,0,.3),inset 0 .08em 0 rgba(255,255,255,.7)}
+.tvintro .check{border:2px solid var(--gold);background:rgba(10,14,52,.88)}.itop .ricon{background:linear-gradient(160deg,#4a5fe0,#131c60);border:.12em solid #e8b23a;box-shadow:0 .6em 1.2em rgba(0,0,0,.4),inset 0 .12em 0 rgba(255,255,255,.4)}
+.elves span:last-child{color:var(--gold-hi)}.truths li{background:rgba(255,255,255,.12)}.winner .lead{background:rgba(10,14,52,.88);border:2px solid var(--gold)}.winner .lb{color:#fff}.winner .lb li{background:linear-gradient(180deg,#2b3a9e,#10184f)}
+[data-mode=tv] .hid{background:repeating-linear-gradient(45deg,#d31f3c 0 14px,#a3132b 14px 28px)!important}[data-mode=tv] .joinside .crowd>div{background:linear-gradient(180deg,rgba(70,90,210,.75),rgba(14,20,70,.88));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 .3em .6em rgba(0,0,0,.35)}
+.tvgo,.tvgo:active{background:none!important;border:0!important;box-shadow:none!important}.tvgo>span{box-shadow:0 .4em 0 #a86a0c,0 .9em 1.4em rgba(0,0,0,.4);text-shadow:none}
+[data-mode=host] .ans{color:#0a3d24}
+[data-mode=play] .face,[data-mode=play] .rx button{background:linear-gradient(180deg,rgba(255,255,255,.3),transparent 47%) padding-box,linear-gradient(180deg,var(--b),color-mix(in srgb,var(--b) 80%,#000)) padding-box,var(--metal) border-box}

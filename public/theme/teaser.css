@@ -1,0 +1,49 @@
+/* 5. TEASER: the page people get from the shared link. */
+.hero{padding-top:26px}.hero .peek{filter:drop-shadow(0 0 34px rgba(255,214,120,.55))}
+.until span{background:linear-gradient(180deg,#2b3a9e 0 49%,#0d1445 50%);border:2px solid transparent;background-clip:padding-box;box-shadow:0 0 0 2px #e0a836,0 7px 0 #0a0f38,0 12px 16px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.4)}
+.joinbig{font-size:1.75em;min-height:88px;--lip:11px}
+
+/* presents */
+.gbox{--lip:6px;--c:#33469f;color:#fff;border:2px solid transparent;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 50%) padding-box,linear-gradient(#2c3d9e,#1a2570) padding-box,var(--metal) border-box;box-shadow:0 6px 0 #0c1240,0 14px 18px rgba(0,0,0,.32)}
+.gbox>svg{filter:drop-shadow(0 5px 5px rgba(0,0,0,.45))}
+.g0.open{--k:#c81d38}.g1.open{--k:#0f7048}.g2.open{--k:#6a34b0}.g3.open{--k:#1d5fae}.g4.open{--k:#0b6b75}
+.gbox.open{background:linear-gradient(180deg,rgba(255,255,255,.2),transparent 50%) padding-box,linear-gradient(var(--k),var(--k)) padding-box,var(--metal) border-box;animation:pop .45s var(--spring)}
+
+/* Sir Adam's medallion */
+.hostc,.hostc:has(.medal){flex-direction:column;align-items:center;text-align:center;overflow:visible;padding-top:30px;background:radial-gradient(75% 60% at 50% 30%,rgba(255,226,150,.42),transparent 70%) padding-box,var(--glass) padding-box,var(--metal) border-box!important}
+.medal{--lip:0px;position:relative;width:min(66vw,250px);aspect-ratio:1;padding:0;margin:26px 0 0;border:0;border-radius:50%;background:none;box-shadow:0 0 60px 12px rgba(255,205,90,.42)}
+.medal:active:not(:disabled){transform:scale(.95);box-shadow:0 0 60px 20px rgba(255,205,90,.6)}
+.medal .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#fff6cf,#d99a22 9%,#8a5206 17%,#ffe28a 27%,#fffbe6 32%,#c98518 42%,#fff0b3 52%,#94590a 63%,#ffd45e 75%,#fffbe6 82%,#b8760f 91%,#fff6cf);box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 10px 22px rgba(0,0,0,.5);animation:spin 7s linear infinite}
+.medal .beads{position:absolute;inset:5px;border-radius:50%;border:5px dotted rgba(110,62,2,.55)}
+.medal .face-in{position:absolute;inset:17px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 4px #7d4d08,inset 0 0 0 4px #ffe28a}.medal img{width:100%;height:100%;object-fit:cover;display:block}
+.medal .face-in::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.65) 50%,transparent 62%) 0 0/300% 100% no-repeat;animation:shim 4.200s infinite;box-shadow:inset 0 10px 22px rgba(255,255,255,.28),inset 0 -14px 24px rgba(0,0,30,.35)}
+.medal .tiny-crown{position:absolute;left:50%;top:-40px;width:66px;margin-left:-33px;filter:drop-shadow(0 0 12px rgba(255,214,90,.95));animation:floaty 2.600s ease-in-out infinite alternate}
+.medal.b0{animation:boing0 .6s var(--spring)}.medal.b1{animation:boing1 .6s var(--spring)}
+@keyframes spin{to{transform:rotate(1turn)}}@keyframes shim{0%,55%{background-position:120% 0}100%{background-position:-60% 0}}@keyframes floaty{to{transform:translateY(-8px) rotate(5deg)}}
+@keyframes boing0{30%{transform:scale(1.13) rotate(-7deg)}60%{transform:scale(.95) rotate(4deg)}}@keyframes boing1{30%{transform:scale(1.13) rotate(7deg)}60%{transform:scale(.95) rotate(-4deg)}}
+.quip{position:relative;max-width:300px;min-height:3.4em;display:grid;place-items:center;color:#231a3a;background:linear-gradient(180deg,#fff,#e3eaff);border-radius:20px;padding:10px 18px;font-weight:700;box-shadow:0 5px 0 #a9b4e6,0 12px 18px rgba(0,0,0,.35)}.quip::before{content:"";position:absolute;top:-11px;left:50%;margin-left:-11px;border:11px solid transparent;border-top:0;border-bottom-color:#fff}
+.quip.b0{animation:pop .4s var(--spring)}.quip.b1{animation:pop2 .4s var(--spring)}@keyframes pop2{from{transform:scale(.6);opacity:.2}}
+
+/* the Naughty-o-meter: a glass pressure tube. theme/showtime.js moves --p between 0 and 100. */
+.meterc{text-align:center;align-items:center}.meterc>button{width:100%;font:700 1.6em var(--display);min-height:84px;--lip:11px;border-width:4px;border-radius:24px}
+.gauge{--p:50;--tilt:0deg;position:relative;width:100%;padding:34px 0 30px;container-type:inline-size}
+.tube{position:relative;height:50px;border-radius:99px;overflow:hidden;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(120,140,240,.2));box-shadow:0 0 0 3px #f1c453,0 0 0 8px #a56a10,0 0 0 10px #ffe9a0,0 16px 24px rgba(0,0,0,.5),inset 0 6px 12px rgba(0,0,0,.6)}
+.liquid{position:absolute;inset:0;clip-path:inset(0 calc(100% - 4% - var(--p)*.92%) 0 0 round 99px);background:repeating-linear-gradient(115deg,rgba(255,255,255,.26) 0 14px,transparent 14px 30px),linear-gradient(90deg,#11a35f,#8fd14a 28%,#ffd23d 50%,#ff7d2e 72%,#e01230);animation:flow 1.100s linear infinite;background-size:66px 100%,100% 100%}
+@keyframes flow{to{background-position:66px 0,0 0}}
+.tube::after{content:"";position:absolute;left:14px;right:14px;top:6px;height:13px;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.12))}
+.ndl{position:absolute;left:0;top:20px;width:30px;height:92px;margin-left:-15px;transform:translateX(calc(4cqw + var(--p)*.92cqw)) rotate(var(--tilt));transform-origin:50% 90%;filter:drop-shadow(0 5px 5px rgba(0,0,0,.55))}
+.mlab{width:100%;font-family:var(--display);font-size:1.15em;margin-top:-14px}.mlab span:first-child{color:#8df5bd}.mlab span:last-child{color:#ffb0b9}
+.verdict{min-height:4.6em;width:100%;display:grid;place-content:center;gap:2px}.verdict b{font:700 1.65em/1.1 var(--display);color:var(--gold-hi)}.verdict.hit{animation:pop .5s var(--spring)}
+.testing .gauge{animation:rattle .11s linear infinite alternate}@keyframes rattle{from{transform:translate(-1.500px,1px)}to{transform:translate(1.500px,-1px)}}
+
+/* the three steps, as tilted toy cards */
+.steps{display:grid;gap:18px;perspective:900px;padding:4px 2px 10px}.steps>h2{font-size:1.7em;text-align:center;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.4)}
+.step{--r:-1.800deg;display:grid;grid-template-columns:92px 1fr;gap:16px;align-items:center;color:#fff;padding:16px;border:3px solid transparent;border-radius:24px;background:linear-gradient(165deg,rgba(255,255,255,.3),transparent 46%) padding-box,linear-gradient(160deg,var(--h),var(--k)) padding-box,var(--metal) border-box;box-shadow:0 8px 0 color-mix(in srgb,var(--k) 55%,#000),0 20px 26px rgba(0,0,0,.42);transform:rotate(var(--r))}
+.step:nth-of-type(1){--h:#d7304a;--k:#8a0c22}.step:nth-of-type(2){--r:1.600deg;--h:#4559d6;--k:#17226b}.step:nth-of-type(3){--r:-1.200deg;--h:#0f8a55;--k:#064a2a}
+.step svg{width:92px;height:92px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}.step b{display:block;font:700 1.35em/1.1 var(--display);margin-bottom:3px}
+.steps:not(.in):not(.done) .step{opacity:0}.steps.in .step{animation:drop .8s var(--spring) both}.steps.in .step:nth-of-type(2){animation-delay:.18s}.steps.in .step:nth-of-type(3){animation-delay:.36s}
+@keyframes drop{from{opacity:0;transform:translateY(60px) rotateX(-55deg) rotate(calc(var(--r)*6))}to{opacity:1;transform:rotate(var(--r))}}
+.pulse{animation:glow 1s infinite alternate}.flash{animation:flash 3s infinite;transform-origin:70px 26px}@keyframes flash{0%,78%,100%{opacity:0;transform:scale(.2)}84%{opacity:1;transform:scale(1.2)}}
+/* on a laptop or a TV the teaser spreads out like a stage */
+@media(min-width:900px){[data-mode=play] #app:has(.hero){max-width:1000px}.joinm{width:min(100%,560px);margin:0 auto}.gifts{grid-template-columns:repeat(6,1fr)}.gbox{grid-column:span 2}.gbox:nth-child(n+4){grid-column:span 3}.steps{grid-template-columns:repeat(3,1fr)}.steps>h2{grid-column:1/-1}.step{grid-template-columns:1fr;text-align:center;justify-items:center;align-content:start}}
+@media(prefers-reduced-motion:reduce){.steps .step{opacity:1!important}#snow{display:none}}

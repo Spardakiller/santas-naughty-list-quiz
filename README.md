@@ -14,4 +14,17 @@ Netlify publishes the `public` folder every time `main` changes. The live game i
 | `public/sound.js` | Sound effects and music |
 | `public/questions.json` | Starter questions, crimes, missions and dares. After the first start, edit them on the host page instead |
 
+## The look
+
+| File | What it holds |
+| --- | --- |
+| `public/theme/tokens.css` | Festive colours, gold, glass, shadows and springs. Start here to change the look |
+| `public/theme/controls.css` | 3D arcade buttons, answer presents, the buzzer and the sound switch |
+| `public/theme/stage.css` | Snow, fairy lights, spotlights and glass panels |
+| `public/theme/screens.css` | Phone and TV game screens |
+| `public/theme/teaser.css` | The shared page: medallion, Naughty-o-meter and step cards |
+| `public/theme/showtime.js` | Snow, sparks, the meter's spring, Sir Adam's quips, haptics and sound switch |
+
+**To change the host's photo:** replace `public/assets/sir-adam.jpg` (square, face in the middle). The tall portrait on the TV is `public/assets/sir-adam-full.jpg`. Keep the same file names.
+
 At the end of the night, press **Delete photos and answers** on the host page.
