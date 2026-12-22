@@ -27,7 +27,6 @@ button.done,.secret button.done{background:linear-gradient(180deg,rgba(255,255,2
 .opt::before{height:12px;border-radius:7px;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.08) 55%,rgba(0,0,0,.2)),var(--c);box-shadow:0 2px 5px rgba(0,0,0,.35)}
 button.opt:disabled{filter:none;opacity:1}
 .opt.sel{outline:5px solid var(--gold);outline-offset:4px;box-shadow:0 var(--lip) 0 color-mix(in srgb,var(--c) 52%,#000),0 0 30px 6px rgba(255,200,61,.6)}
-.opt.gone{--c:#4b5388;color:#d3daff}
 .opt.dim{opacity:.62}.opts:has(.sel) button.opt:not(.sel){opacity:.78}
 [data-mode=tv] .opt.right{box-shadow:0 0 0 .22em #fff,0 0 0 .45em var(--gold),0 0 2.4em .5em rgba(255,205,80,.75)}
 
