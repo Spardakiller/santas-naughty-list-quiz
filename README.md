@@ -51,3 +51,7 @@ After the accusations, everyone who claimed their mission goes on trial (`H.cour
 
 ## Rule for every change
 The players are two children and three adults. Before publishing, look at every change on all three screens: a small phone (375 wide), the TV (16:9, nothing cut off, readable from the sofa) and the host page. Each phone screen should make it obvious what to tap, and any screen where people wait shows a comment about the host (`JOKES` in `app.js`). The opening act's picture cards are the `c` lists in `WELCOME`.
+
+## What the host watches during a round
+
+"Secrets to watch" on Run the show lists every player, their secret and whether they've claimed it, with the question and time. A new claim pops up, turns gold and moves to the top until the host taps "I saw it" or "Didn't see it". The note comes back in mission court. It is stored in `host/gen` (`saw`), which players can't read, and it stops counting if the player takes the claim back.
