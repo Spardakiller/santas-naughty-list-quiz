@@ -1,0 +1,6 @@
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import { T, G, stage } from './kit.js'; import * as B from './bigsanta.js';
+const cam = new T.PerspectiveCamera(22, 900 / 1000, .1, 50); cam.position.set(.2, .1, 15.6); cam.lookAt(.2, -.12, 0);
+const s = stage(900, 1000, cam); window.go = k => { const g = G(...k.split(',').map(x => B[x]())); g.rotation.y = -.12; return s.shot(g); }; window.ready = true;
+</script>

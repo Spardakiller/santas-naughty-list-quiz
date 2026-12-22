@@ -60,3 +60,8 @@ What they say is `WELCOME` in `app.js`. How they look is `theme/rules.js` (cards
 - **To swap an icon:** put a square PNG or WebP with a clear background in `public/assets/rules`, then change its name in `RULE_ICONS` at the top of `rules.js`. You can also pick how it moves and its glow colour there.
 - **Moving through them:** arrow keys, Page Up and Page Down, swiping, or Back and Next on the TV. The host's page does the same. Players can only look back on their own phone.
 - The 3D pictures were modelled in `tools/rules-art` (three.js, then `pack.py`). That folder isn't published.
+
+## The rest of the big screen
+The lobby, countdowns, questions, Santa says, mission court, bets, elf, scores and winner share the same stage and glass. `theme/bigscreen.css` holds the look and `theme/bigscreen.js` draws the pre-round check, the round rules and Santa. Every rule there starts with `[data-mode=tv]`, so it can't change phones or the host page. Each round's floor colour is at the top of the CSS file.
+
+**Checking nothing broke:** `tools/replay/walk.py <public folder> <output name>` plays the whole show with a pretend database, photographs 52 screens and records the words, scores and buttons on each. Run it on the old and new versions and compare the two `log.json` files. Add a size (`1366x768`), then `many` for 12 players or `deep` to try every question.

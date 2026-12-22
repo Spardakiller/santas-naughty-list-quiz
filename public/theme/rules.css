@@ -1,16 +1,16 @@
 /* 10. RULES: the ten opening screens. One stage, one card, one badge and one title, shared by all of them.
    Colours come from tokens.css. The markup is in rules.js. */
-[data-tour]{--gold-text:linear-gradient(180deg,#fffaf0 8%,#ffe9ae 52%,#f7c65a 96%);--panel:linear-gradient(165deg,rgba(58,104,232,.62),rgba(30,52,168,.7) 36%,rgba(22,28,112,.84) 78%,rgba(30,28,118,.88));--pop:linear(0,.36 12%,.86 25%,1.09 37%,1.12 44%,1.02 60%,.985 71%,1);background:#0b1040}
-#garland{display:none}[data-tour] #lights{display:none}
+[data-fest]{--gold-text:linear-gradient(180deg,#fffaf0 8%,#ffe9ae 52%,#f7c65a 96%);--panel:linear-gradient(165deg,rgba(58,104,232,.62),rgba(30,52,168,.7) 36%,rgba(22,28,112,.84) 78%,rgba(30,28,118,.88));--pop:linear(0,.36 12%,.86 25%,1.09 37%,1.12 44%,1.02 60%,.985 71%,1);background:#0b1040}
+#garland{display:none}[data-fest] #lights{display:none}
 
 /* the stage: midnight blue to purple, two warm spotlights, soft out-of-focus lights */
-[data-tour] #scene>svg{display:none}
-[data-tour] #scene{background:radial-gradient(75% 60% at 50% 34%,#2b4bb8 0,#1d2a86 38%,rgba(20,20,92,0) 78%),radial-gradient(90% 60% at 50% 112%,#6a2f9c 0,rgba(74,32,128,.75) 40%,transparent 78%),linear-gradient(180deg,#0c1450,#141257 55%,#2c1561)}
-[data-tour] #scene::before{background:radial-gradient(circle at 8% 71%,rgba(255,190,110,.2) 0 1.6vmax,transparent 2.1vmax),radial-gradient(circle at 4% 60%,rgba(255,170,120,.14) 0 2.6vmax,transparent 3.2vmax),radial-gradient(circle at 95% 28%,rgba(255,205,140,.18) 0 1.9vmax,transparent 2.5vmax),radial-gradient(circle at 97% 70%,rgba(190,150,255,.18) 0 2.4vmax,transparent 3vmax),radial-gradient(circle at 90% 82%,rgba(255,200,120,.16) 0 1.2vmax,transparent 1.7vmax),linear-gradient(180deg,rgba(6,8,44,.35),transparent 26%)}
-[data-tour] #scene::after{opacity:.62;background:conic-gradient(from 141deg at 6% -6%,transparent 0 5deg,rgba(255,196,92,.85) 15deg,transparent 27deg),conic-gradient(from 192deg at 94% -6%,transparent 0 5deg,rgba(255,196,92,.85) 15deg,transparent 27deg);-webkit-mask:linear-gradient(#000 30%,transparent 88%);mask:linear-gradient(#000 30%,transparent 88%)}
+[data-fest] #scene>svg{display:none}
+[data-fest] #scene{background:radial-gradient(75% 60% at 50% 34%,#2b4bb8 0,#1d2a86 38%,rgba(20,20,92,0) 78%),radial-gradient(90% 60% at 50% 112%,var(--fl,#6a2f9c) 0,color-mix(in srgb,var(--fl,#6a2f9c) 62%,transparent) 40%,transparent 78%),linear-gradient(180deg,#0c1450,#141257 55%,var(--fl2,#2c1561))}
+[data-fest] #scene::before{background:radial-gradient(circle at 8% 71%,rgba(255,190,110,.2) 0 1.6vmax,transparent 2.1vmax),radial-gradient(circle at 4% 60%,rgba(255,170,120,.14) 0 2.6vmax,transparent 3.2vmax),radial-gradient(circle at 95% 28%,rgba(255,205,140,.18) 0 1.9vmax,transparent 2.5vmax),radial-gradient(circle at 97% 70%,rgba(190,150,255,.18) 0 2.4vmax,transparent 3vmax),radial-gradient(circle at 90% 82%,rgba(255,200,120,.16) 0 1.2vmax,transparent 1.7vmax),linear-gradient(180deg,rgba(6,8,44,.35),transparent 26%)}
+[data-fest] #scene::after{opacity:.62;background:conic-gradient(from 141deg at 6% -6%,transparent 0 5deg,rgba(255,196,92,.85) 15deg,transparent 27deg),conic-gradient(from 192deg at 94% -6%,transparent 0 5deg,rgba(255,196,92,.85) 15deg,transparent 27deg);-webkit-mask:linear-gradient(#000 30%,transparent 88%);mask:linear-gradient(#000 30%,transparent 88%)}
 
 /* garland along the top: the pine is one picture, and two sets of lights take turns to glow over it */
-[data-tour] #garland{display:block;position:fixed;z-index:0;top:-5.200vw;left:-1vw;right:-1vw;height:15.300vw;pointer-events:none;background:url(../assets/rules/garland.webp) center/100% 100% no-repeat;filter:drop-shadow(0 .5vw .5vw rgba(3,4,30,.5))}
+[data-fest] #garland{display:block;position:fixed;z-index:0;top:-5.200vw;left:-1vw;right:-1vw;height:15.300vw;pointer-events:none;background:url(../assets/rules/garland.webp) center/100% 100% no-repeat;filter:drop-shadow(0 .5vw .5vw rgba(3,4,30,.5))}
 #garland i{position:absolute;inset:0;background:url(../assets/rules/lights-1.webp) center/100% 100% no-repeat;animation:rglow 1.9s ease-in-out infinite alternate}#garland i+i{background-image:url(../assets/rules/lights-2.webp);animation-delay:-1.9s}
 @keyframes rglow{from{opacity:.25}to{opacity:1}}
 
@@ -43,6 +43,7 @@
 /* the glossy gold badge */
 .pill{display:inline-block;color:#3b1d02;font-weight:700;text-transform:uppercase;letter-spacing:.035em;line-height:1.15;border-radius:99em;padding:.36em .95em .34em;text-align:center;text-shadow:0 1px 0 rgba(255,255,255,.55);background:linear-gradient(180deg,#fff6cf 0,#ffe08a 20%,#ffcb48 52%,#f0a826 82%,#ffd36a);box-shadow:inset 0 .1em .06em rgba(255,255,255,.95),inset 0 -.14em .16em rgba(150,82,4,.5),0 0 0 .08em #a4690f,0 .18em 0 .04em #7d4b08,0 .42em .55em rgba(4,4,34,.5)}
 
+.m-knock img{animation:rknock 3s ease-in infinite;transform-origin:78% 82%}@keyframes rknock{0%,60%,100%{transform:none}70%{transform:rotate(12deg)}76%{transform:rotate(-7deg)}82%{transform:rotate(9deg)}88%{transform:rotate(-7deg)}}
 /* icons: a glow behind, the picture, and four sparkles */
 .ric{position:relative;display:inline-grid;place-items:center;flex:none}.ric::before{content:"";position:absolute;inset:-12%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--g) 62%,transparent) 0,color-mix(in srgb,var(--g) 22%,transparent) 42%,transparent 68%);animation:rpulse 2.8s ease-in-out infinite alternate}
 .ric img,.ric .spinner{position:relative;width:100%;height:100%;display:block;object-fit:contain}.ric::after{content:"";position:absolute;bottom:-3%;left:24%;right:24%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(3,3,30,.5),transparent)}
@@ -73,7 +74,7 @@
 @keyframes rcard{from{opacity:0;transform:translateX(var(--from,16vw)) scale(.72) rotate(3deg)}}[data-dir=back]{--from:-16vw}
 
 /* ---------- on the TV ---------- */
-[data-mode=tv][data-tour] #app{display:block;padding:0}
+[data-mode=tv] #app:has(>.opening){display:block;padding:0}
 [data-mode=tv] .opening{height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:2.200vh;padding:12.300vh 4.200vw 2.200vh}
 [data-mode=tv] .rbody>*{flex:none!important}[data-mode=tv] .rbody{display:flex;flex-direction:column;justify-content:center;gap:2vh;min-height:0}
 [data-mode=tv] .say .gtext{display:grid;align-content:center;min-height:5.900em}[data-mode=tv] .gcards{grid-template-columns:repeat(3,minmax(0,1fr));gap:2.100vw;padding:0 3vw;flex:0 1 auto;min-height:0}[data-mode=tv] .gcards.n2{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 9vw}
@@ -89,7 +90,7 @@
 .chat{display:flex;align-items:center;gap:.8em;min-width:0}.face3{flex:none;width:3.700em;height:3.700em;border-radius:50%;overflow:hidden;background:#a3132b;border:.2em solid transparent;background:linear-gradient(#c01c38,#7d0d22) padding-box,var(--metal) border-box;box-shadow:0 .3em .7em rgba(4,4,34,.6)}.face3 img,.face3 svg{width:100%;height:100%;object-fit:cover;display:block}.face3 .santa{height:122%;margin-top:4%}
 .chat p{margin:0;color:#231a3a;background:linear-gradient(180deg,#fff,#dfe8ff);border-radius:.9em;padding:.55em .9em;font-weight:700;font-size:.86em;line-height:1.2;box-shadow:0 .2em 0 #a9b4e6,0 .5em .8em rgba(4,4,34,.4);max-width:24em}
 [data-mode=tv] .arc{flex:none;width:auto;margin-top:0}[data-mode=tv] .arcs{display:flex;justify-content:flex-end;gap:.9em}[data-mode=tv] .arc{--lip:.34em!important;font-size:1.180em;padding:.42em .75em;border-radius:.75em;border-width:.14em;min-height:0}[data-mode=tv] .arc:disabled{visibility:hidden}[data-mode=tv] .r-ask .arc:disabled{visibility:visible}
-[data-mode=tv][data-tour] #snd{top:auto;bottom:1.200vh;right:.7vw;opacity:.3;scale:.8}
+[data-mode=tv][data-fest] #snd{top:auto;bottom:1.200vh;right:.7vw;opacity:.3;scale:.8}
 /* each screen's own arrangement */
 [data-mode=tv] .rhost{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3vw;align-items:center;padding:0 5vw;min-height:0}[data-mode=tv] .rhost .star{height:53vh;width:auto;aspect-ratio:1000/1290}[data-mode=tv] .rhost .portrait{width:26vw}
 .hname{font-family:var(--display);margin:0;color:#ffe9ae;background:var(--gold-text,none);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none!important;filter:drop-shadow(0 .05em .03em rgba(40,16,0,.75))}[data-mode=tv] .hname{font-size:2.850em;line-height:1.02;margin-bottom:.35em}
@@ -100,8 +101,8 @@
 [data-mode=tv] .r-ask .ric{width:5.200em;height:5.200em}[data-mode=tv] .r-ask .say p{font-size:1.400em}[data-mode=tv] .r-ask .readyrow{align-self:center;background:rgba(8,8,56,.6);box-shadow:inset 0 0 0 .1em rgba(255,206,100,.6);border-radius:1.200em;padding:.6em 1.600em .5em;gap:1.200em}[data-mode=tv] .r-ask .mem{flex:none;max-width:none;width:auto}[data-mode=tv] .r-ask .mem :is(b,em){max-width:none;white-space:nowrap}
 
 /* ---------- on phones ---------- */
-[data-mode=play][data-tour] #garland{position:absolute;left:50%;right:auto;width:820px;height:123px;top:-46px;margin-left:-410px}
-[data-mode=play][data-tour] #app{padding-top:72px;gap:16px}
+[data-mode=play][data-fest] #garland{position:absolute;left:50%;right:auto;width:820px;height:123px;top:-46px;margin-left:-410px}
+[data-mode=play][data-fest] #app{padding-top:72px;gap:16px}
 [data-mode=play] .opening{display:grid;gap:18px;min-width:0}
 [data-mode=play] .rtitle{font-size:clamp(1.900rem,9vw,2.500rem);line-height:1.06;text-wrap:balance}
 [data-mode=play] .gcards{gap:20px}
@@ -117,4 +118,4 @@
 @media(max-width:340px){[data-mode=play] li.gcard{grid-template-columns:64px minmax(0,1fr)}[data-mode=play] li .ric{width:64px;height:64px}}
 
 .lite .gcard{-webkit-backdrop-filter:none;backdrop-filter:none}.lite .ric::before,.lite .twk{animation:none}
-@media(prefers-reduced-motion:reduce){[data-tour] *,[data-tour] *::before,[data-tour] *::after{animation:none!important;transition:none!important}.twk{transform:scale(.8)}#garland i{opacity:.8}}
+@media(prefers-reduced-motion:reduce){[data-fest] *,[data-fest] *::before,[data-fest] *::after{animation:none!important;transition:none!important}.twk{transform:scale(.8)}#garland i{opacity:.8}}
