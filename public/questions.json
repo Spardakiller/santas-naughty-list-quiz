@@ -446,17 +446,17 @@
   "Do a slow, dramatic wink at everybody in the room."
  ],
  "dares": [
-  "Touch something red!",
-  "Stand up, spin round once and sit down!",
-  "Put something silly on your head!",
-  "High-five two different people!",
-  "Do your best reindeer gallop on the spot!",
-  "Pull a face so daft that somebody laughs!",
-  "Waddle like a penguin for five seconds!",
-  "Swap seats with somebody!",
-  "Shout 'ho ho ho' louder than everyone else!",
-  "Hop on one leg and say 'sprouts' five times!",
-  "Point at the person most likely to burn the gravy!",
-  "Wiggle your bottom like a happy turkey!"
+  "First to shout “Merry Christmas, {host}!”",
+  "First to stand up and take a bow!",
+  "First to show {host} something red!",
+  "First to give {host} a high five!",
+  "First to put something on their head like a hat!",
+  "First to shout “Ho, ho, ho!”",
+  "First to make a noise like a reindeer!",
+  "First to make {host} laugh!",
+  "First to show {host} something to eat!",
+  "First to touch their nose and shout “Rudolph!”",
+  "First to give somebody a hug!",
+  "First to sit on the floor!"
  ]
 }

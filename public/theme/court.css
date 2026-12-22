@@ -1,0 +1,15 @@
+/* 8. MISSION COURT: the end-of-round vote on who really did their secret mission. */
+.court{align-items:center;text-align:center;overflow:hidden}
+.case{display:flex;align-items:center;justify-content:center;gap:1em;width:100%}.case .av{font-size:3.2em}[data-mode=tv] .case .av{font-size:3.6em}
+.brief{position:relative;max-width:26em;margin:.3em auto;padding:.9em 1.4em;border-radius:14px;color:#2b1a2e;background:linear-gradient(180deg,#fff6d8,#ffe3a0);box-shadow:0 .2em 0 #b57c17,0 .6em 1em rgba(0,0,0,.35);transform:rotate(-1.2deg)}
+.brief small{display:block;font-weight:700;color:#7a4a06}.brief b{display:block;font:700 1.35em/1.2 var(--display);text-wrap:balance}
+[data-mode=tv] .brief{font-size:1.25em}.fresh .court .brief{animation:pop .5s var(--spring) .25s both}
+.stamp{position:relative;display:inline-block;padding:.12em .5em;border:.14em solid;border-radius:.3em;font:700 3em/1.1 var(--display);transform:rotate(-5deg)}[data-mode=tv] .stamp{font-size:4.2em}
+.stamp.yes{color:#7df0b1;background:rgba(3,48,28,.75)}.stamp.no{color:#ffb0b9;background:rgba(70,4,18,.75)}
+.fresh .stamp{animation:court-slam .55s cubic-bezier(.2,1.5,.5,1) both}@keyframes court-slam{from{opacity:0;transform:rotate(-24deg) scale(3.4)}60%{opacity:1}to{transform:rotate(-5deg) scale(1)}}
+.won{font:700 3.6em/1 var(--display);color:var(--gold);text-shadow:0 .05em 0 #8a5206,0 .1em .25em rgba(0,0,0,.5)}[data-mode=tv] .won{font-size:5em}
+.fresh .won{animation:court-rise .7s var(--spring) .45s both}@keyframes court-rise{from{opacity:0;transform:translateY(1.2em) scale(.4)}}
+.fresh .won .av,.fresh .case.up .av{animation:court-hop .5s ease-in-out .5s 4 alternate}@keyframes court-hop{to{transform:translateY(-.35em) rotate(6deg)}}
+.jury{display:grid;gap:14px}.jury .opt.sel{outline:5px solid var(--gold);outline-offset:3px}
+.pocket summary{font-size:1.05em}.pocket .mission{margin:.2em 0 .6em}
+[data-mode=host] .brief b{font-size:1.25em}[data-mode=host] .court .case{justify-content:flex-start;text-align:left}[data-mode=host] .tally{display:grid;grid-template-columns:1fr 1fr;gap:12px}[data-mode=host] .tally>div{background:rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;text-align:left}[data-mode=host] .tally b.n{font:700 1.7em var(--display);display:block}

@@ -1,0 +1,33 @@
+/* 9. PLAYER: making it obvious what to do next, on the phone and on the TV's reading screens. */
+.todo{display:flex;align-items:center;gap:10px;font-weight:700;color:#ffe9a0}.todo::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 5px rgba(255,200,61,.28)}
+.yours{border-radius:14px;padding:12px 16px;background:rgba(12,106,64,.75);box-shadow:inset 0 0 0 2px #7df0b1;text-align:left}.yours b{display:block;font-size:1.12em}
+[data-mode=play] .wrap.mini{width:min(100%,180px)}.lockbar .go{font-size:1.15em;line-height:1.15}
+.stepn{display:flex;align-items:center;gap:12px}.stepn i{font:700 1rem/1 var(--display);flex:none;width:2em;height:2em;border-radius:50%;display:grid;place-items:center;color:#2b1a2e;background:var(--gold)}.stepn i.ok{background:#7df0b1}.stepn em{margin-left:auto;font:400 .62em Atkinson,sans-serif;opacity:.9}
+.rules{display:grid;gap:9px}.rules li{display:flex;gap:12px}.rules li::before{content:"";flex:none;width:9px;height:9px;margin-top:.5em;border-radius:50%;background:var(--gold)}
+.tricks{display:grid;gap:10px}.tricks>h2{font-size:1.1em;color:#fff;margin:4px 4px 0}.trick{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;color:#fff;background:rgba(10,16,66,.86);border-radius:16px;padding:9px 14px 9px 9px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2)}.trick svg,.pocket summary svg{width:44px;height:44px;border-radius:12px;background:linear-gradient(160deg,#4a5fe0,#131c60);padding:4px}.trick b{display:block}.trick.off{opacity:.75}.trick.on{box-shadow:inset 0 0 0 2px var(--gold)}
+.pocket summary{display:flex;align-items:center;gap:12px;list-style:none}.pocket summary::-webkit-details-marker{display:none}.pocket summary em{margin-left:auto;font-style:normal;font-size:.88em;background:rgba(255,255,255,.18);border-radius:9px;padding:4px 11px}
+[data-mode=play] .card.pocket{padding:9px 14px 9px 9px;border-radius:18px}.pocket[open]{padding-bottom:14px!important}.pocket>:not(summary){margin-left:5px}
+/* cheeky comments about the host while everybody waits */
+.tease{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;text-align:left}.tease .tp{width:64px;height:64px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #e9b43a}.tease .tp img,.tease .tp svg{width:100%;height:100%;object-fit:cover;display:block}
+.tease p{color:#231a3a;background:linear-gradient(180deg,#fff,#e3eaff);border-radius:16px;padding:10px 14px;font-weight:700;box-shadow:0 4px 0 #a9b4e6}
+.joke{transition:opacity .35s}.joke.out{opacity:0}
+/* the TV's Get ready screen: how the round works, and exactly what to do on the phone */
+[data-mode=tv] .read2{display:grid;grid-template-columns:1fr 1.12fr;gap:1em}[data-mode=tv] .read2 .how{gap:.55em;padding:1em 1.1em;align-content:start}[data-mode=tv] .read2 h2{font-size:1.25em;color:var(--gold-hi);margin:0 0 .1em}
+[data-mode=tv] .read2 .how li{gap:.7em;font-size:1em;line-height:1.28}[data-mode=tv] .read2 .how li>span strong{color:var(--gold)}
+[data-mode=tv] .lobby .tease{grid-template-columns:4em 1fr;max-width:30em;margin-top:1em}[data-mode=tv] .lobby .tease .tp{width:4em;height:4em}
+[data-mode=host] .court .case .av{font-size:1.6em}[data-mode=host] .court{align-items:stretch;text-align:left}[data-mode=host] .court .brief{margin-left:0}
+[data-mode=play] details.card{display:block}[data-mode=play] details.card summary{min-height:44px}details.card.ice summary{display:flex;align-items:center}details.card:not([open]) summary{margin:0}
+.lockbar .go{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.draw{color:#ffe9a0;text-align:center}.draw b{display:block;font:700 1.35em/1.15 var(--display);color:#fff}
+[data-mode=tv] .tvintro .read2 .how{font-size:1.12em}[data-mode=tv] .tvintro .read2 .how li{align-items:flex-start}[data-mode=tv] .tvintro:has(.read2){gap:.6em}[data-mode=tv] .tvintro:has(.read2) .itop .ricon{width:4.6em;height:4.6em}[data-mode=tv] .tvintro:has(.read2) .itop h1{font-size:3.1em}[data-mode=tv] .tvintro:has(.read2) .readyrow{padding:.45em 1em .4em}
+/* the opening act: a picture card for each thing players can do */
+.tour{display:grid;gap:12px}.tour li{display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:start;background:rgba(6,10,44,.45);border-radius:18px;padding:12px}.tour svg{width:72px;height:72px;border-radius:16px;padding:6px;background:linear-gradient(160deg,#4a5fe0,#131c60)}.tour h2{margin:0 0 4px}
+.tour .when{display:inline-block;color:#2b1a2e;background:#ffe39a;border-radius:9px;padding:3px 10px;font-weight:700;margin-bottom:6px}
+[data-mode=tv] .tourp{justify-content:center;gap:1em}[data-mode=tv] .tourp h1{font-size:3.2em}
+[data-mode=tv] .tour{grid-template-columns:repeat(3,1fr);gap:.9em}[data-mode=tv] .tour.n2{grid-template-columns:1fr 1fr}
+[data-mode=tv] .tour li{grid-template-columns:1fr;justify-items:center;text-align:center;align-content:start;gap:.7em;padding:1.1em 1em;border-radius:1.2em;opacity:0;transform:translateY(1em) scale(.94);transition:opacity .5s,transform .5s var(--spring);box-shadow:inset 0 0 0 .12em rgba(255,200,61,.55)}[data-mode=tv] .tour li.on{opacity:1;transform:none}
+[data-mode=tv] .tour svg{width:7.4em;height:7.4em;border-radius:1.2em;padding:.6em}[data-mode=tv] .tour h2{font-size:1.75em;color:#fff}[data-mode=tv] .tour .when{font-size:1.12em;border-radius:.5em;padding:.2em .7em;margin:.15em 0 .5em}[data-mode=tv] .tour p{font-size:1.3em;line-height:1.3;text-wrap:balance}[data-mode=tv] .tour.n2 p{font-size:1.5em}
+[data-mode=tv] .foot{display:flex;align-items:center;justify-content:center;gap:.7em;font-size:1.3em;font-weight:700;text-align:center;color:#ffe9a0;text-wrap:balance}[data-mode=tv] .foot svg{flex:none;width:2.6em;height:2.6em}
+/* the pre-round check on the TV */
+[data-mode=tv] .check3{gap:.75em}.ctop{display:flex;align-items:baseline;justify-content:space-between;gap:1em;width:100%}[data-mode=tv] .ctop p{font-size:1.4em}[data-mode=tv] .ctop b{color:var(--gold)}[data-mode=tv] .check3 .tour svg{width:5.4em;height:5.4em}[data-mode=tv] .check3 .tour li{padding:.8em .9em;gap:.4em}[data-mode=tv] .check3 .tour p{font-size:1.18em}
+[data-mode=tv] .rulesp .how{font-size:1.55em!important}[data-mode=tv] .court .crew{gap:1.2em}[data-mode=tv] .court .crew .mem{flex:0 0 auto;max-width:none}[data-mode=tv] .court .crew .mem b{max-width:none}
