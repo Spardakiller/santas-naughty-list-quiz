@@ -138,3 +138,13 @@
 
 /* names never split mid-word: the faces of whoever picked them drop underneath instead */
 [data-mode=tv] .opts.faces .opt{flex-wrap:wrap;row-gap:.25em}[data-mode=tv] .opts.faces .tx{flex:1 1 min-content;min-width:min-content;max-width:100%;overflow-wrap:break-word}
+
+/* mystery interruption: ten seconds of nobody knowing what's coming */
+[data-mode=tv] .mystery .bcount{margin:0;font:700 9.500em/1 var(--display);color:#ffe08a;text-shadow:0 .02em 0 #f0b545,0 .04em 0 #b9760f,0 .06em 0 #7d4a08,0 .1em .12em rgba(40,0,8,.6)}[data-mode=tv] .mystery>.ric{width:7em;height:7em;animation:honk .5s ease-in-out infinite alternate}
+@keyframes honk{from{transform:rotate(-7deg)}to{transform:rotate(7deg) scale(1.06)}}
+/* the unmasking: caught or not, then what the elf did and who got them */
+[data-mode=tv] .unmask{gap:.35em}[data-mode=tv] .unmask .champ .av{font-size:3em}[data-mode=tv] .unmask .huge{font-size:3.200em}[data-mode=tv] .unmask .stamp{font-size:2.700em;margin:.1em 0 .25em}[data-mode=tv] .step2 .corner{display:none}
+[data-mode=tv] .elfsum{gap:1.200em;width:94%}[data-mode=tv] .elfsum>div{border-radius:1em;padding:.75em 1.100em .8em}[data-mode=tv] .elfsum h2{font-size:1.500em}[data-mode=tv] .elfsum p{font-size:1.200em;line-height:1.3}[data-mode=tv] .elfsum .pts{font-size:1.450em}
+
+/* the rules screen also has to fit the ready row, so its cards are a little shorter */
+[data-mode=tv] .r-how .rbody{gap:1.200vh}[data-mode=tv] .r-how .steps3{gap:.7em}[data-mode=tv] .r-how .steps3 .gcard{padding-block:.55em;min-height:0}[data-mode=tv] .r-how .steps3 .gcard p{font-size:1.450em;line-height:1.15}[data-mode=tv] .r-how .rtitle{font-size:2.700em}[data-mode=tv] .r-how .rfoot{font-size:1.100em}

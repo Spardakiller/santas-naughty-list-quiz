@@ -1,4 +1,5 @@
 {
+ "blur": 1,
  "rounds": [
   {
    "id": "pic",
@@ -91,7 +92,7 @@
    "id": "emo",
    "name": "Elf Emoji",
    "type": "emoji",
-   "secs": 20,
+   "secs": 50,
    "on": true,
    "qs": [
     {

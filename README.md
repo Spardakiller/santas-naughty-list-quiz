@@ -72,3 +72,11 @@ The lobby, countdowns, questions, Santa says, mission court, bets, elf, scores a
 
 ## The Secret Elf's banner
 When a prank lands, `elfBanner` in `theme/bigscreen.js` hangs a purple sign above Santa. It is outside the question panel on purpose, so it can't cover the answers. The powers themselves are `POWERS` in `app.js`, and their 3D pictures are the `pw-` files in `public/assets/rules`. `tools/replay/elf.py` plays all five with a TV, a host page and three phones.
+
+## Mystery interruptions, the blur and the round intros
+- **Mystery interruption:** once a round (every round except Sleigh Dash) a horn sounds, everyone gets a 10-second countdown (`MYSTERY`), then the challenge from `dares` appears. The host sees it early. The saved state is `burst` with a `showAt` time.
+- **Elf Emoji blur:** `haze` in `app.js`. It is timed for a 50-second clock and keeps its shape if the clock changes.
+- **Round intros:** `CHEEK` in `app.js`, one recording per line in `assets/voice`.
+
+## Branches
+Work goes on `dev`, with a commit message that tells Netlify to skip it. `main` is the live site, and only changes when the host says "push live".
