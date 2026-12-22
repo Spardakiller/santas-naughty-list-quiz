@@ -1,0 +1,456 @@
+{
+  "rounds": [
+    {
+      "id": "pic",
+      "name": "Unwrap the Picture",
+      "type": "picture",
+      "secs": 30,
+      "on": true,
+      "qs": [
+        {
+          "prompt": "What on earth is under the paper?",
+          "options": [
+            "A teddy bear in a bow tie",
+            "A very flat reindeer",
+            "A gingerbread man with a leg missing",
+            "A biscuit shaped like Dad"
+          ],
+          "answer": 2,
+          "note": "Everyone says it wasn't them. Everyone has crumbs.",
+          "art": "ginger",
+          "id": "pic1"
+        },
+        {
+          "prompt": "What on earth is under the paper?",
+          "options": [
+            "Santa stuck in a chimney",
+            "An elf doing a handstand",
+            "Someone's washing on the line",
+            "Santa in a diving contest"
+          ],
+          "answer": 0,
+          "note": "One mince pie too many. Or forty.",
+          "art": "stuck",
+          "id": "pic2"
+        },
+        {
+          "prompt": "What on earth is under the paper?",
+          "options": [
+            "A polar bear at a spa",
+            "A melted ice cream",
+            "Two scoops of mashed potato",
+            "A snowman sunbathing"
+          ],
+          "answer": 3,
+          "note": "He is having a lovely time. It will be brief.",
+          "art": "sun",
+          "id": "pic3"
+        },
+        {
+          "prompt": "What on earth is under the paper?",
+          "options": [
+            "A grumpy elf",
+            "A sprout in a Santa hat",
+            "A green bauble",
+            "A frog at a party"
+          ],
+          "answer": 1,
+          "note": "It knows what it did.",
+          "art": "sprout",
+          "id": "pic4"
+        },
+        {
+          "prompt": "What on earth is under the paper?",
+          "options": [
+            "A moose on a throne",
+            "A reindeer on the loo",
+            "Rudolph in the bath",
+            "A cow playing the piano"
+          ],
+          "answer": 1,
+          "note": "Eight hours of flying and no service stations.",
+          "art": "loo",
+          "id": "pic5"
+        },
+        {
+          "prompt": "What on earth is under the paper?",
+          "options": [
+            "A volcano in a hat",
+            "A bauble in a bonfire",
+            "Grandad's birthday cake",
+            "A Christmas pudding on fire"
+          ],
+          "answer": 3,
+          "note": "This is the only day of the year when setting fire to dinner gets a round of applause.",
+          "art": "pud",
+          "id": "pic6"
+        }
+      ]
+    },
+    {
+      "id": "emo",
+      "name": "Elf Emoji",
+      "type": "emoji",
+      "secs": 20,
+      "on": true,
+      "qs": [
+        {
+          "prompt": "Which film is it?",
+          "options": [
+            "Home Alone",
+            "Elf",
+            "Nativity!",
+            "Arthur Christmas"
+          ],
+          "answer": 0,
+          "note": "The scariest part is the size of the pizza order.",
+          "emoji": "🏠👦😱",
+          "id": "emo1"
+        },
+        {
+          "prompt": "Which film is it?",
+          "options": [
+            "The Snowman",
+            "Planes, Trains and Tinsel",
+            "The Polar Express",
+            "Klaus"
+          ],
+          "answer": 2,
+          "note": "",
+          "emoji": "🚂❄️🎫",
+          "id": "emo2"
+        },
+        {
+          "prompt": "Which song is it?",
+          "options": [
+            "Little Donkey",
+            "Moose with a Cold",
+            "Rudolph the Red-Nosed Reindeer",
+            "Jingle Bell Rock"
+          ],
+          "answer": 2,
+          "note": "Bullied at work, promoted in fog.",
+          "emoji": "🔴👃🦌",
+          "id": "emo3"
+        },
+        {
+          "prompt": "Which film is it?",
+          "options": [
+            "Frozen",
+            "Ice Age",
+            "Happy Feet",
+            "Two Sisters and a Snowman Called Steve"
+          ],
+          "answer": 0,
+          "note": "You will have that song in your head until Easter. Sorry.",
+          "emoji": "👭🏰⛄",
+          "id": "emo4"
+        },
+        {
+          "prompt": "Which song is it?",
+          "options": [
+            "Last Christmas",
+            "Stuck Behind a Caravan",
+            "Stop the Cavalry",
+            "Driving Home for Christmas"
+          ],
+          "answer": 3,
+          "note": "Top to toe in tailbacks.",
+          "emoji": "🚗🏠🎄",
+          "id": "emo5"
+        },
+        {
+          "prompt": "Which story is it?",
+          "options": [
+            "The Nutcracker",
+            "A Christmas Carol",
+            "The Snow Queen",
+            "Four Ghosts and a Cash Machine"
+          ],
+          "answer": 1,
+          "note": "Scrooge gets four ghosts in one night if you count Jacob Marley.",
+          "emoji": "💰👴👻👻👻",
+          "id": "emo6"
+        }
+      ]
+    },
+    {
+      "id": "naughty",
+      "name": "The Naughty List",
+      "type": "naughty",
+      "secs": 20,
+      "on": true,
+      "qs": [],
+      "half": true,
+      "max": 7
+    },
+    {
+      "id": "fib",
+      "name": "Festive Fibs",
+      "type": "fib",
+      "secs": 25,
+      "on": true,
+      "qs": [
+        {
+          "prompt": "In Norway, people traditionally hide something on Christmas Eve so that witches can't steal it. What do they hide?",
+          "truth": "Their brooms",
+          "decoys": [
+            "Their left socks",
+            "The good cheese",
+            "The TV remote",
+            "Their grandma's teeth",
+            "All the spoons"
+          ],
+          "note": "No broom means no flying. The witches have to get the bus.",
+          "id": "fib1"
+        },
+        {
+          "prompt": "In Caracas, Venezuela, how do lots of people travel to early morning church in the week before Christmas?",
+          "truth": "On roller skates",
+          "decoys": [
+            "On space hoppers",
+            "In shopping trolleys",
+            "Riding goats",
+            "By conga line",
+            "On tea trays"
+          ],
+          "note": "Some streets are closed to cars so everyone can skate safely.",
+          "id": "fib2"
+        },
+        {
+          "prompt": "In Catalonia, families feed a wooden log, tuck it up in a blanket, then sing to it and hit it with sticks. What do they want it to do?",
+          "truth": "Poo out presents",
+          "decoys": [
+            "Tell the future",
+            "Burp the alphabet",
+            "Turn into a cousin",
+            "Snore loudly",
+            "Say sorry"
+          ],
+          "note": "It is called the Tió de Nadal. It wears a little red hat and has no idea what is coming.",
+          "id": "fib3"
+        }
+      ]
+    },
+    {
+      "id": "dood",
+      "name": "Doodle Disaster",
+      "type": "doodle",
+      "secs": 50,
+      "on": true,
+      "qs": [
+        {
+          "options": [
+            "Santa on the loo",
+            "Santa in the bath",
+            "Santa on a trampoline",
+            "Santa stuck in a chimney",
+            "Santa surfing",
+            "Santa in his pants"
+          ],
+          "id": "dood1"
+        },
+        {
+          "options": [
+            "A sprout that has just trumped",
+            "A sprout in love",
+            "A sprout lifting weights",
+            "A sprout on holiday",
+            "A sprout riding a horse",
+            "A sprout crying"
+          ],
+          "id": "dood2"
+        },
+        {
+          "options": [
+            "A turkey running away",
+            "A robin with big muscles",
+            "A penguin on a skateboard",
+            "A chicken in a sleigh",
+            "A duck in a crown",
+            "A flying pig in a blanket"
+          ],
+          "id": "dood3"
+        },
+        {
+          "options": [
+            "A snowman melting",
+            "A snowman with a hot dog",
+            "A snowman with huge feet",
+            "A yeti brushing its hair",
+            "A polar bear in a scarf",
+            "A sheep in a snowstorm"
+          ],
+          "id": "dood4"
+        },
+        {
+          "options": [
+            "A reindeer with a runny nose",
+            "A dog wearing antlers",
+            "A cat up a Christmas tree",
+            "A mouse stealing cheese",
+            "A camel in a bobble hat",
+            "A hedgehog in a stocking"
+          ],
+          "id": "dood5"
+        },
+        {
+          "options": [
+            "Grandma asleep after dinner",
+            "Dad fighting the wrapping paper",
+            "A baby covered in gravy",
+            "An aunt with a giant hat",
+            "An elf on a ladder",
+            "A king with a cold"
+          ],
+          "id": "dood6"
+        },
+        {
+          "options": [
+            "A Christmas tree falling over",
+            "A cactus with fairy lights",
+            "A rocket shaped like a carrot",
+            "A volcano of custard",
+            "A giant ice cream",
+            "A wonky gingerbread house"
+          ],
+          "id": "dood7"
+        },
+        {
+          "options": [
+            "A Christmas jumper with six arms",
+            "A smelly sock",
+            "A pair of enormous pants",
+            "A hat on fire",
+            "A mitten eating a glove",
+            "A very long scarf"
+          ],
+          "id": "dood8"
+        }
+      ]
+    },
+    {
+      "id": "dash",
+      "name": "Sleigh Dash",
+      "type": "lightning",
+      "secs": 60,
+      "on": false,
+      "qs": [
+        {
+          "prompt": "Christmas Island is a real place.",
+          "answer": 0,
+          "id": "dash1"
+        },
+        {
+          "prompt": "Penguins live at the North Pole.",
+          "answer": 1,
+          "id": "dash2"
+        },
+        {
+          "prompt": "Reindeer can see ultraviolet light.",
+          "answer": 0,
+          "id": "dash3"
+        },
+        {
+          "prompt": "Boxing Day is named after a boxing match.",
+          "answer": 1,
+          "id": "dash4"
+        },
+        {
+          "prompt": "Female reindeer can grow antlers.",
+          "answer": 0,
+          "id": "dash5"
+        },
+        {
+          "prompt": "Most snowflakes have eight sides.",
+          "answer": 1,
+          "id": "dash6"
+        },
+        {
+          "prompt": "Sprouts and cabbages are from the same family.",
+          "answer": 0,
+          "id": "dash7"
+        },
+        {
+          "prompt": "Lapland is in South America.",
+          "answer": 1,
+          "id": "dash8"
+        },
+        {
+          "prompt": "Christmas crackers were invented in London.",
+          "answer": 0,
+          "id": "dash9"
+        },
+        {
+          "prompt": "Mistletoe berries are safe to eat.",
+          "answer": 1,
+          "id": "dash10"
+        },
+        {
+          "prompt": "New Year's Day is exactly a week after Christmas Day.",
+          "answer": 0,
+          "id": "dash11"
+        },
+        {
+          "prompt": "In 'Frozen', the reindeer is called Kevin.",
+          "answer": 1,
+          "id": "dash12"
+        }
+      ]
+    }
+  ],
+  "crimes": [
+    "Somebody ate all the best chocolates and put the empty wrappers back in the tin.",
+    "Somebody trumped during the King's speech and blamed the dog. There is no dog.",
+    "Somebody peeked at their presents, then wrapped them back up with plasters.",
+    "Somebody hid nine sprouts in another guest's handbag.",
+    "Somebody photocopied their bottom at the North Pole office party.",
+    "Somebody licked every mince pie so nobody else would want one.",
+    "Somebody told the turkey what happens on the 25th.",
+    "Somebody wore the same Christmas pants for all twelve days.",
+    "Somebody put a moustache on every angel in the school nativity.",
+    "Somebody swapped Santa's boots for flippers. He did the whole of Europe like that.",
+    "Somebody used the reindeer's toothbrush. All of them, actually.",
+    "Somebody fell asleep in the trifle and was served to four people."
+  ],
+  "missions": [
+    "Get another player to say the word 'sprout'.",
+    "Say 'ho ho ho' in three different silly voices.",
+    "Get two people to high-five you.",
+    "Convince someone they have something on their face.",
+    "Pay somebody's knees a serious compliment.",
+    "Stare at the ceiling until someone else looks up too.",
+    "Make a reindeer noise and blame somebody else.",
+    "Start a round of applause for no reason.",
+    "Work the word 'pantaloons' into a sentence.",
+    "Call the quizmaster 'Your Majesty' without being told off.",
+    "Complain about a smell of reindeer until someone agrees.",
+    "Get somebody to sing a bit of a Christmas song.",
+    "Talk like a pirate for one whole question.",
+    "Get someone to ask you 'Are you all right?'",
+    "Yawn until somebody else yawns.",
+    "Shake hands with a player and hold on for far too long.",
+    "Whisper 'the elves know' to somebody.",
+    "Do a tiny dance every time you lock in an answer.",
+    "Get someone to swap seats or cushions with you.",
+    "Laugh far too hard at something that isn't funny.",
+    "Tell someone a fact about cheese that you have just made up.",
+    "Get the quizmaster to repeat something three times.",
+    "Give another player a brand new nickname and use it twice.",
+    "Do a slow, dramatic wink at everybody in the room."
+  ],
+  "dares": [
+    "Touch something red!",
+    "Stand up, spin round once and sit down!",
+    "Put something silly on your head!",
+    "High-five two different people!",
+    "Do your best reindeer gallop on the spot!",
+    "Pull a face so daft that somebody laughs!",
+    "Waddle like a penguin for five seconds!",
+    "Swap seats with somebody!",
+    "Shout 'ho ho ho' louder than everyone else!",
+    "Hop on one leg and say 'sprouts' five times!",
+    "Point at the person most likely to burn the gravy!",
+    "Wiggle your bottom like a happy turkey!"
+  ]
+}
