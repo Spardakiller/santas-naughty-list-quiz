@@ -32,6 +32,8 @@ At the end of the night, press **Delete photos and answers** on the host page.
 ## The host's Admin tab
 Players, Questions and Player actions live under **Admin** (`theme/admin.css`). The words in Player actions are the `ACTIONS` list in `app.js`, and the pictures are `ACT_ART` in `art.js`. If a rule changes, change the guide too.
 
+Secret missions has its own page there. Its explanations are the `MISSIONS` list in `app.js`, matched to `questions.json` by wording.
+
 ## Pictures in Unwrap the Picture
 They are in `public/assets/pics`. `PICS` in `art.js` links each one and lists its giveaway squares, which are unwrapped last.
 

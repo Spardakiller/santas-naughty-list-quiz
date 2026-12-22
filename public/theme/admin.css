@@ -11,3 +11,10 @@
 .act dl{grid-column:1/-1;margin:10px 0 0;display:grid;gap:8px}.act dl div{display:grid;grid-template-columns:104px 1fr;gap:18px}.act dt{font-weight:700;white-space:nowrap}.act dd{margin:0}
 .act .left{grid-column:1/-1;background:#eaf0fb;border-radius:12px;padding:9px 13px;margin-top:8px}
 @media(max-width:480px){.act{grid-template-columns:80px 1fr;gap:4px 14px}.act>svg{width:80px;height:80px}.act dl div{grid-template-columns:1fr;gap:0}.subtabs{align-self:stretch}.subtabs button{flex:1;padding:10px 8px}}
+/* The secret missions guide */
+.act h2{margin-top:0}.mis{display:flex;flex-direction:column;gap:8px;align-content:start}.mis h3{font:700 1.2em/1.25 var(--display);margin:0}
+.mis dl{margin:0;display:grid;gap:6px}.mis dl div{display:grid;grid-template-columns:104px 1fr;gap:14px}.mis dt{font-weight:700}.mis dd{margin:0}
+.mis .gone{align-self:flex-start;margin:auto 0 0;background:#dfe5f5;border-radius:10px;padding:5px 11px;font-weight:700}
+.sec.live span small{display:block;font-weight:400;margin-top:3px}.sec.live em{font-style:normal;font-weight:700;white-space:nowrap;background:#eaf0fb;border-radius:10px;padding:5px 11px}.sec.live em.ok{background:#0f6a40;color:#fff}
+@media(max-width:480px){.mis dl div{grid-template-columns:1fr;gap:0}}
+.sec.live li{animation:none!important;opacity:1;transform:none}@media(max-width:480px){.sec.live li{display:flex;flex-direction:column;align-items:flex-start;gap:6px}}

@@ -556,9 +556,9 @@ const btn = (act, t, cls, x) => '<button class="' + (cls || '') + '" data-act="'
 const tabBtns = l => l.map(t => '<button data-act="tab" data-k="' + t[0] + '" class="' + (t[2] ? 'on' : '') + '"' + (t[2] ? ' aria-current="page"' : '') + '>' + t[1] + '</button>').join('');
 function hostView() {
   const s = st0(), st = eff(), c = s.cur, n = order().length; let h = '<nav class="tabs" aria-label="Host pages">' + tabBtns([['game', 'Run the show', ui.tab === 'game'], [ui.sub || 'players', 'Admin', ui.tab !== 'game']]) + btn('openTv', 'Open the big screen', 'alt') + '</nav>';
-  if (ui.tab !== 'game') h += '<nav class="subtabs" aria-label="Admin pages">' + tabBtns([['players', 'Players'], ['questions', 'Questions'], ['actions', 'Player actions']].map(t => t.concat(ui.tab === t[0]))) + '</nav>';
+  if (ui.tab !== 'game') h += '<nav class="subtabs" aria-label="Admin pages">' + tabBtns([['players', 'Players'], ['questions', 'Questions'], ['actions', 'Player actions'], ['missions', 'Secret missions']].map(t => t.concat(ui.tab === t[0]))) + '</nav>';
   if (!S.quiz) return h + '<div class="card"><h2>No questions found</h2><p>Reload this page. If it happens again, check the Wi-Fi.</p></div>';
-  if (ui.tab === 'players') return h + hostPlayers(); if (ui.tab === 'questions') return h + editor(); if (ui.tab === 'actions') return h + actionsGuide();
+  if (ui.tab === 'players') return h + hostPlayers(); if (ui.tab === 'questions') return h + editor(); if (ui.tab === 'actions') return h + actionsGuide(); if (ui.tab === 'missions') return h + missionsGuide();
   let bar = '', b = '';
   if (st === 'lobby') {
     b = '<div class="cols"><div class="card"><h2>1. Put this on the TV</h2><p>Open the big screen and drag it onto the TV. Keep this page on your laptop, because it shows the answers.</p>' + btn('openTv', 'Open the big screen') + btn('music', S.config.quiet ? 'Turn background music on' : 'Turn background music off', 'alt') + '</div><div class="card"><h2>2. Get everyone in</h2><p>' + (!doors() ? 'The doors are <b>closed</b>, so the link shows the teaser. Open them when you are ready for people to join.' : n ? plural(n, 'player') + ' in.' : 'Nobody in yet. Everyone scans the code on the TV with their phone camera.') + '</p><div class="crowd sm">' + order().map(id => who(id)).join('') + '</div></div></div><div class="card"><h2>3. Check the rounds</h2><ul class="rounds">' + S.quiz.rounds.map((r, i) => '<li class="' + (r.on ? '' : 'off') + '">' + icon(r.type) + '<span><b>' + esc(r.name) + '</b><small>' + (r.on ? 'About ' + mins(r) + ' minutes' + (r.half ? ', then half-time' : '') : 'Off') + '</small></span>' + btn('up', '↑', 'sm alt', ' data-id="' + r.id + '" aria-label="Move ' + esc(r.name) + ' up"' + (i ? '' : ' disabled')) + btn('toggleRound', r.on ? 'Turn off' : 'Turn on', 'sm ' + (r.on ? 'alt' : ''), ' data-id="' + r.id + '"') + '</li>').join('') + '</ul><p>About <b>' + live().reduce((m, r) => m + mins(r), 0) + ' minutes</b> in total with ' + (n || 5) + ' players.</p></div>' +
@@ -609,7 +609,55 @@ const ACTIONS = [
 ];
 function actionsGuide() {
   const on = st0().status !== 'lobby' && order().length, left = { snow: id => !(st0().snowUsed || {})[id] && !privOf(id).snow, joker: id => privOf(id).joker == null };
-  return '<div class="card"><h2>Player actions</h2><p>Everything players can do besides answering questions. Only you can see this page, so keep it open if someone asks how something works.</p></div><div class="acts">' + ACTIONS.map(g => '<h2>' + g[0] + (g[1] ? '<small>' + g[1] + '</small>' : '') + '</h2>' + g[2].map(a => { const l = on && left[a[0]] ? order().filter(left[a[0]]) : null; return '<article class="card act">' + actArt(a[0]) + '<div><h3>' + a[1] + '</h3><span class="when">' + a[2] + '</span></div><dl><div><dt>How to</dt><dd>' + a[3] + '</dd></div><div><dt>Worth</dt><dd>' + a[4] + '</dd></div><div><dt>How many</dt><dd>' + a[5] + '</dd></div></dl>' + (l ? '<p class="left"><b>Still to use it:</b> ' + (l.length ? l.map(id => esc(pname(id))).join(', ') : 'nobody, all gone') + '</p>' : '') + '</article>'; }).join('')).join('') + '</div>';
+  return '<div class="card"><h2>Player actions</h2><p>Everything players can do besides answering questions. Only you can see this page, so keep it open if someone asks how something works.</p></div><div class="acts">' + ACTIONS.map(g => '<h2>' + g[0] + (g[1] ? '<small>' + g[1] + '</small>' : '') + '</h2>' + g[2].map(a => { const l = on && left[a[0]] ? order().filter(left[a[0]]) : null; return '<article class="card act">' + actArt(a[0]) + '<div><h3>' + a[1] + '</h3><span class="when">' + a[2] + '</span></div><dl><div><dt>How to</dt><dd>' + a[3] + '</dd></div><div><dt>Worth</dt><dd>' + a[4] + '</dd></div><div><dt>How many</dt><dd>' + a[5] + '</dd></div></dl>' + (a[0] === 'mission' ? btn('tab', 'See every mission', 'sm alt', ' data-k="missions"') : '') + (l ? '<p class="left"><b>Still to use it:</b> ' + (l.length ? l.map(id => esc(pname(id))).join(', ') : 'nobody, all gone') + '</p>' : '') + '</article>'; }).join('')).join('') + '</div>';
+}
+
+/* ---------- the guide to every secret mission ----------
+   [mission, what they are up to, when it counts]. The first part must match the wording in questions.json.
+   A mission the host has added or reworded isn't in here, so it shows under "Your own missions". */
+const MISSIONS = [
+  ['They need you for these', 'Play along if you like, but don’t give them away.', [
+    ['Call the quizmaster \'Your Majesty\' without being told off.', 'They slip a royal title in when they talk to you.', 'They say it to you and nobody tells them off, including you.'],
+    ['Get the quizmaster to repeat something three times.', 'They keep saying “What?” or “Pardon?” until you have said the same thing three times.', 'You have said it three times. Going a bit deaf is allowed.']]],
+  ['Get someone else to do it', 'The other person has to do it without being told it is a mission.', [
+    ['Get another player to say the word \'sprout\'.', 'They steer the chat towards Christmas dinner.', 'Somebody else says “sprout” or “sprouts”. Saying it themselves doesn’t count.'],
+    ['Get two people to high-five you.', 'They celebrate everything and hold a hand up.', 'Two different people high-five them. A Santa says high-five doesn’t count.'],
+    ['Convince someone they have something on their face.', 'They stare, point or offer a tissue.', 'The other person wipes their face or goes to check.'],
+    ['Stare at the ceiling until someone else looks up too.', 'They gaze upwards and say nothing.', 'Somebody else looks up.'],
+    ['Complain about a smell of reindeer until someone agrees.', 'They sniff, pull faces and ask who that was.', 'Somebody says they can smell it too.'],
+    ['Get somebody to sing a bit of a Christmas song.', 'They hum, or get the words wrong on purpose.', 'Somebody else sings a few words. Singing for Santa says doesn’t count.'],
+    ['Get someone to ask you \'Are you all right?\'', 'They sigh, groan or look tragic.', 'Somebody asks if they are all right. “What’s wrong?” is close enough.'],
+    ['Yawn until somebody else yawns.', 'They yawn, a lot.', 'Somebody else yawns, real or not.'],
+    ['Get someone to swap seats or cushions with you.', 'They complain about the draught, the view or a lumpy cushion.', 'They really do swap. Swapping for Santa says doesn’t count.']]],
+  ['Say something odd', 'Somebody else has to hear it.', [
+    ['Say \'ho ho ho\' in three different silly voices.', 'They do three Santas, such as squeaky, posh and very deep.', 'All three voices sound different. They can be spread over the round.'],
+    ['Pay somebody\'s knees a serious compliment.', 'They tell someone they have lovely knees.', 'They keep a straight face while they say it.'],
+    ['Make a reindeer noise and blame somebody else.', 'They snort or grunt, then point at someone.', 'They do both: the noise and the blaming.'],
+    ['Work the word \'pantaloons\' into a sentence.', 'They drop an old word for baggy trousers into the chat.', 'It is in a whole sentence. Shouting “pantaloons!” doesn’t count.'],
+    ['Talk like a pirate for one whole question.', 'Lots of “Arrr!” and “me hearties”.', 'They keep it up from the start of a question until the answer is shown.'],
+    ['Whisper \'the elves know\' to somebody.', 'They lean in and whisper it, then carry on as normal.', 'One person hears it.'],
+    ['Tell someone a fact about cheese that you have just made up.', 'They share some very doubtful cheese knowledge.', 'They made it up and said it as if it were true.'],
+    ['Give another player a brand new nickname and use it twice.', 'They start calling somebody something new.', 'They say the same new name at least twice. Elf names don’t count.']]],
+  ['Do something odd', 'They do these themselves, in front of everybody.', [
+    ['Start a round of applause for no reason.', 'They clap when nothing has happened.', 'At least one other person joins in.'],
+    ['Shake hands with a player and hold on for far too long.', 'They shake someone’s hand and don’t let go.', 'It lasts long enough to get awkward. About ten seconds is plenty.'],
+    ['Do a tiny dance every time you lock in an answer.', 'A little wiggle each time they answer.', 'They do it for every answer from when they open the mission. Be kind if they miss one.'],
+    ['Laugh far too hard at something that isn\'t funny.', 'They fall about at something ordinary.', 'It is loud enough for people to look round.'],
+    ['Do a slow, dramatic wink at everybody in the room.', 'They work round the room, one wink at a time.', 'Everybody gets a wink, and that includes you.']]]
+];
+const missionKey = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, ''), missionInfo = {}; MISSIONS.forEach(g => g[2].forEach(m => { missionInfo[missionKey(m[0])] = m; }));
+const missionHelp = t => { const m = missionInfo[missionKey(t)]; return m ? m[2] : /^Get .+ to say "/.test(t) ? 'They get that person to say it. It is the thing that person always says.' : 'They did what it says. You decide.'; };
+function missionsGuide() {
+  const s = st0(), all = S.quiz.missions || [], have = new Set(all.map(missionKey)), used = new Set(((S.gen && S.gen.e === s.epoch && s.status !== 'lobby' && S.gen.used) || []).map(missionKey));
+  const mine = all.filter(t => !missionInfo[missionKey(t)]), on = s.rd && !['lobby', 'welcome', 'final'].includes(s.status) && order().some(id => secOf(id));
+  const card = (t, does, counts) => '<article class="card mis"><h3>' + esc(t) + '</h3><dl>' + (does ? '<div><dt>Looks like</dt><dd>' + does + '</dd></div>' : '') + '<div><dt>Counts if</dt><dd>' + counts + '</dd></div></dl>' + (used.has(missionKey(t)) ? '<p class="gone">Already given out</p>' : '') + '</article>';
+  const group = (t, sub, cards) => cards.length ? '<h2>' + t + '<small>' + sub + '</small></h2>' + cards.join('') : '';
+  return '<div class="card act">' + actArt('mission') + '<div><h2>Secret missions</h2><p>Each round, every player gets a different one on their phone, except the Secret Elf. Only you can see this page.</p></div><dl><div><dt>They do</dt><dd>Read it in secret, do it before the round ends, then tap I did it!</dd></div><div><dt>You do</dt><dd>Keep an eye out, and don’t give anyone away. When the missions come up on the TV after the round, ask if anyone objects. You can cancel a cheat or allow one they forgot to tap.</dd></div><div><dt>Worth</dt><dd>50 points</dd></div></dl></div>' +
+    (on ? '<div class="card"><h2>On phones now, round ' + (s.r + 1) + '</h2><ul class="sec live">' + order().map(id => { const x = secOf(id) || {}, d = !!(privOf(id).done || {})[s.r]; return '<li>' + who(id) + '<span>' + (x.elf ? '<b>Secret Elf</b><small>Talks people into wrong answers. No mission this round.</small>' : x.mission ? '<b>' + esc(x.mission) + '</b><small>Counts if: ' + missionHelp(x.mission) + '</small>' : 'Nothing this round') + '</span>' + (x.mission ? '<em class="' + (d ? 'ok' : '') + '">' + (d ? '✓ Says it’s done' : 'Not yet') + '</em>' : '') + '</li>'; }).join('') + '</ul></div>' : '') +
+    '<div class="acts miss">' + MISSIONS.map(g => group(g[0], g[1], g[2].filter(m => have.has(missionKey(m[0]))).map(m => card(m[0], m[1], m[2])))).join('') +
+    group('Your own missions', 'Ones you have added or reworded, so you are the judge.', mine.map(t => card(t, '', 'They did what it says. You decide.'))) +
+    group('Made from your players', 'Up to two a round. They use the thing each player said they always say when they joined.', [card('Get [a player] to say “[their favourite saying]”', 'They try to get that person to come out with their usual line.', 'That person says it. Close enough is fine.')]) +
+    '</div><div class="card"><h2>Want to change them?</h2><p>You can add, reword or delete missions at the bottom of the Questions page.</p>' + btn('tab', 'Go to Questions', 'alt', ' data-k="questions"') + '</div>';
 }
 
 /* ---------- question editor ---------- */
