@@ -17,4 +17,4 @@
 .mis .gone{align-self:flex-start;margin:auto 0 0;background:#dfe5f5;border-radius:10px;padding:5px 11px;font-weight:700}
 .sec.live span small{display:block;font-weight:400;margin-top:3px}.sec.live em{font-style:normal;font-weight:700;white-space:nowrap;background:#eaf0fb;border-radius:10px;padding:5px 11px}.sec.live em.ok{background:#0f6a40;color:#fff}
 @media(max-width:480px){.mis dl div{grid-template-columns:1fr;gap:0}}
-.sec.live li{animation:none!important;opacity:1;transform:none}@media(max-width:480px){.sec.live li{display:flex;flex-direction:column;align-items:flex-start;gap:6px}}
+.sec.live li{animation:none!important;opacity:1;transform:none}@media(max-width:480px){.sec.live li{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.sec.live li>*{flex:none!important}}
