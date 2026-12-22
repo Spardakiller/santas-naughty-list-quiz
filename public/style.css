@@ -250,3 +250,11 @@ label small{font-weight:400}.secret label small{color:#d5cdec}
 .how b{color:var(--ink)}.gbox.open .ricon{background:var(--ink);border-radius:12px;padding:8px}
 [data-mode=tv] .lobby.shut .scan{background:var(--ink);border-radius:.6em;padding:.6em .9em;text-shadow:none;align-self:flex-start}
 .portrait>img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* showbiz: light-bulb frames and a proper buzzer */
+.marquee{position:relative;padding:1.35em;border-radius:1.1em;background-color:#a3132b;background-image:radial-gradient(circle at 50% 50%,#fffbe6 0 17%,#ffd45e 25%,rgba(255,200,61,.35) 36%,transparent 52%);background-size:1.35em 1.35em;background-repeat:round;box-shadow:0 0 0 .18em #e8b23a,0 0 1.6em rgba(255,190,70,.55)}
+.marquee>*{border-radius:.5em}.marquee .qrside{border-radius:.5em}.marquee .joinc{border:0;border-radius:.6em}.star img{display:block;width:100%;height:100%;object-fit:cover}
+[data-mode=tv] .hosty{grid-template-columns:auto minmax(0,1fr)}[data-mode=tv] .star{height:88vh;aspect-ratio:1000/1290}[data-mode=tv] .hosty h1{font-size:4em}[data-mode=tv] .hosty .portrait{width:30vw}
+.hostc:has(.star){flex-direction:column;align-items:stretch;text-align:center}
+.burstc .did{background:radial-gradient(circle at 38% 26%,#ffb3a6 0 6%,#ff4b3e 22%,#c9141c 72%);color:#fff;border:14px solid #17121f;box-shadow:0 0 0 5px #4a4358,0 12px 0 5px #0c0912;text-shadow:0 2px 0 #7a0a10}.burstc .did:active{box-shadow:0 0 0 5px #4a4358,0 3px 0 5px #0c0912}
+[data-mode=tv] .hosty .pre{font-size:1.6em;white-space:nowrap}[data-mode=tv] .hosty h1{font-size:3.7em}[data-mode=tv] .hosty .lines{font-size:1.3em;gap:.4em}[data-mode=tv] .lobby .qr img,[data-mode=tv] .lobby .qr canvas{width:min(50vh,27vw)!important}
