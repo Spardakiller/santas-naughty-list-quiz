@@ -671,13 +671,16 @@ function render() {
 }
 const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
 function announce() { const s = st0(), c = s.cur, st = eff(); if (ui.view !== 'play' || !S.players[me.id]) return; $('#live').textContent = st === 'open' && c ? 'New question. ' + c.prompt : st === 'closed' ? 'Time is up.' : ''; }
-// Reads lines out slowly, showing each one as it is spoken. If the browser has no voice, a timer does the pacing.
-let talkId = 0;
-function hush() { talkId++; try { speechSynthesis.cancel(); } catch (e) {} }
+// Reads lines out, showing each one as it is spoken. Every line has a recording in assets/voice (lines.json says which).
+// A line with no recording, such as a changed host name, uses the browser's own voice. With no voice at all, a timer does the pacing.
+let talkId = 0, clip = null, clips = {};
+async function loadVoice() { try { clips = await (await fetch('assets/voice/lines.json')).json(); Object.values(clips).forEach(f => fetch('assets/voice/' + f).catch(() => {})); } catch (e) {} }
+function hush() { talkId++; if (clip) { clip.pause(); clip = null; } try { speechSynthesis.cancel(); } catch (e) {} }
 function narrate(lines, first) {
   hush(); const id = talkId, quiet = S.config.mute || Sound.muted; let voice = null; ui.line = -1; render();
   try { const v = speechSynthesis.getVoices(); voice = v.find(x => /en.GB/i.test(x.lang) && /male|daniel|george|ryan|arthur/i.test(x.name) && !/female/i.test(x.name)) || v.find(x => /en.GB/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)); } catch (e) {}
-  const say = (t, then) => { if (id !== talkId) return; let done = false; const go = () => { if (!done && id === talkId) { done = true; setTimeout(then, 550); } }; if (!voice || quiet) return setTimeout(go, 900 + t.length * 45); try { const u = new SpeechSynthesisUtterance(t.replace(/&[^;]+;/g, ' ')); u.voice = voice; u.lang = voice.lang; u.rate = .88; u.pitch = .8; u.onend = u.onerror = go; speechSynthesis.speak(u); setTimeout(go, 3000 + t.length * 110); } catch (e) { setTimeout(go, 2500); } };
+  const say = (t, then) => { if (id !== talkId) return; let done = false; const go = () => { if (!done && id === talkId) { done = true; setTimeout(then, 550); } }; if (!quiet && clips[t]) { const a = clip = new Audio('assets/voice/' + clips[t]), slow = () => setTimeout(go, 900 + t.length * 45); a.onended = go; a.onerror = slow; a.play().catch(slow); return setTimeout(go, 12000); }
+    if (!voice || quiet) return setTimeout(go, 900 + t.length * 45); try { const u = new SpeechSynthesisUtterance(t.replace(/&[^;]+;/g, ' ')); u.voice = voice; u.lang = voice.lang; u.rate = .95; u.onend = u.onerror = go; speechSynthesis.speak(u); setTimeout(go, 3000 + t.length * 110); } catch (e) { setTimeout(go, 2500); } };
   const step = i => { if (id !== talkId || i >= lines.length) return; ui.line = i; render(); say(lines[i], () => step(i + 1)); };
   setTimeout(() => first ? say(first, () => step(0)) : step(0), 700);
 }
@@ -697,7 +700,7 @@ function tickDom() {
   if (sec !== lastSec) { lastSec = sec; if (ui.view === 'tv' && sec > 0 && sec <= 5 && !s.paused) Sound.play('tick'); }
 }
 function tick() {
-  if (!ui.ready) return; tickDom(); if (tickKey() !== lastKey) render(); const s = st0(), c = s.cur;
+  if (clip) clip.muted = Sound.muted; if (!ui.ready) return; tickDom(); if (tickKey() !== lastKey) render(); const s = st0(), c = s.cur;
   if (ui.sel && c && ui.sel.q === c.id && eff() === 'closed' && s.status !== 'reveal' && !locked() && S.players[me.id]) { const i = ui.sel.i; ui.sel = null; submit(c.id, { v: i, f: 0 }); } // picked but not locked still counts
   if (ui.view === 'tv' && ui.tvOn) Sound.music(!S.config.quiet && !s.paused && ['open', 'write', 'burst', 'intro'].includes(eff()), s.status !== 'intro' && remaining() < 8000);
   if (!me.isHost || ui.view !== 'host' || closing || s.paused) return;
@@ -708,7 +711,7 @@ function tick() {
 }
 function onClick(ev) {
   const el = ev.target.closest('[data-act]'); if (!el || el.disabled) return; const d = el.dataset, a = d.act;
-  if (a === 'tvon') { ui.tvOn = true; Sound.on(); try { document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} lastFresh = ''; return render(); }
+  if (a === 'tvon') { ui.tvOn = true; Sound.on(); loadVoice(); try { document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} lastFresh = ''; return render(); }
   if (a === 'toHost') { location.hash = 'host'; return; }
   if (a === 'pin') return pinIn(); if (P[a]) return P[a](d); if (!me.isHost) return;
   if (a === 'tab') { ui.tab = d.k; if (d.k !== 'game') ui.sub = d.k; return render(); } if (E[a]) { E[a](d); return render(); }

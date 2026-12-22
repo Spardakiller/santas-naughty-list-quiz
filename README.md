@@ -34,3 +34,6 @@ Players, Questions and Player actions live under **Admin** (`theme/admin.css`). 
 
 ## Pictures in Unwrap the Picture
 They are in `public/assets/pics`. `PICS` in `art.js` links each one and lists its giveaway squares, which are unwrapped last.
+
+## The TV voice
+Recordings live in `public/assets/voice`, and `lines.json` links each spoken line to its file. They were made with Kokoro (free, Apache 2.0 licence), voice `bm_george`. If a line in `WELCOME` changes, its recording needs making again; until then the browser's own voice reads that line.
