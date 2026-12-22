@@ -73,4 +73,4 @@ document.addEventListener('pointerdown', e => { const c = document.body.dataset.
 let swipeAt = null;
 document.addEventListener('touchstart', e => { swipeAt = document.body.dataset.tour && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
 document.addEventListener('touchend', e => { if (!swipeAt) return; const t = e.changedTouches[0], x = t.clientX - swipeAt[0], y = t.clientY - swipeAt[1]; swipeAt = null; if (Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y)) ruleStep(x < 0 ? 1 : -1); }, { passive: true });
-const preloadRules = () => ['garland.webp', 'lights-1.webp', 'lights-2.webp', 'snowcap.webp'].concat(Object.keys(RULE_ICONS).filter(k => ui.view === 'tv' || !/^r-|gavel/.test(k)).map(k => RULE_ICONS[k][0])).forEach(f => { new Image().src = RULE_ART + f; });
+const preloadRules = () => ['garland.webp', 'lights-1.webp', 'lights-2.webp', 'snowcap.webp'].concat(Object.keys(RULE_ICONS).filter(k => ui.view === 'tv' || !/^r-|^pw-|gavel/.test(k)).map(k => RULE_ICONS[k][0])).forEach(f => { new Image().src = RULE_ART + f; });

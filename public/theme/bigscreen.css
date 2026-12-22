@@ -127,3 +127,11 @@
 [data-mode=tv] .court:not(.mid){gap:.45em}[data-mode=tv] .court:not(.mid) .won{margin-top:.18em}
 [data-mode=tv] .countdown{gap:1.500em}[data-mode=tv] .countdown::before{width:57vh;height:57vh;margin:-28.500vh;top:61.500%}[data-mode=tv] .countdown.golden::after{background:repeating-conic-gradient(from 0deg at 50% 61%,rgba(255,214,110,.28) 0 9deg,transparent 9deg 18deg)}
 [data-mode=tv] .sheet .opt.dim{opacity:.64}
+
+/* the Secret Elf strikes: a purple glass sign hanging above Santa, clear of the question */
+[data-mode=tv] .host-santa.struckby{align-self:stretch;justify-content:flex-end}
+[data-mode=tv] .struck{position:relative;display:grid;justify-items:center;gap:.3em;margin:0 .2em auto;padding:.7em .8em .85em;text-align:center;color:#fff;border:.24em solid transparent;border-radius:1.150em;background:radial-gradient(90% 70% at 50% 12%,rgba(196,120,255,.7),transparent 72%) padding-box,linear-gradient(170deg,#6f35bd,#3d1672 60%,#2a0d55) padding-box,var(--metal) border-box;outline:1.5px solid rgba(230,196,255,.45);outline-offset:-.72em;box-shadow:0 0 0 1px rgba(96,54,4,.75),inset 0 .14em .1em rgba(255,255,255,.35),0 .7em 1.500em rgba(4,4,34,.55),0 0 2.200em rgba(190,110,255,.55)}
+[data-mode=tv] .struck .ric{width:5.400em;height:5.400em}[data-mode=tv] .struck b{font:700 1.500em/1.05 var(--display);color:#ffe9ae;text-shadow:0 .03em 0 #b9760f,0 .06em 0 #6e3f05,0 .14em .12em rgba(20,0,40,.6);text-wrap:balance}[data-mode=tv] .struck p{margin:0;font-weight:700;font-size:1.060em;line-height:1.2;text-wrap:balance}
+[data-mode=tv] .struck .peeper{position:absolute;width:3.400em;height:3.400em;left:.1em;top:.5em;transform:rotate(-14deg);filter:drop-shadow(0 .2em .3em rgba(10,0,30,.6))}
+[data-mode=tv] .struckby .santa3{width:94%;margin-inline:3%}[data-mode=tv] .struckby .bubble{font-size:.96em;padding:.5em .8em}
+[data-mode=tv] .fresh .s-open+.struckby .struck,[data-mode=tv] .fresh .s-reveal+.struckby .struck{animation:rstrike .8s var(--pop) backwards}[data-mode=tv] .fresh .s-open+.struckby .peeper{animation:rpeep .6s .55s var(--pop) backwards}@keyframes rstrike{from{opacity:0;transform:translateY(-38vh) rotate(-7deg)}}@keyframes rpeep{from{opacity:0;transform:translateY(1.500em) rotate(20deg) scale(.4)}}
