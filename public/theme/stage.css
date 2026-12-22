@@ -28,5 +28,7 @@
 .marquee{background-color:#8d0e24;box-shadow:0 0 0 .2em #e8b23a,0 0 0 .34em #7d4d08,0 .5em 1.4em rgba(0,0,0,.45),0 0 2.4em rgba(255,190,70,.5)}[data-mode=play] .marquee .card{border-radius:14px;border-width:0}
 
 /* chunky extruded title */
-[data-mode=play] .logo,[data-mode=tv] .logo{color:#fffaf0;letter-spacing:-.01em;text-shadow:0 .022em 0 #ffd873,0 .044em 0 #e9ae35,0 .066em 0 #bd7d18,0 .088em 0 #8f5a0b,0 .15em .16em rgba(0,0,20,.6)}
+/* one clean gold edge and a dark base, stacked finely so it stays crisp on sharp phone screens */
+[data-mode=play] .logo,[data-mode=tv] .logo{color:#fff;letter-spacing:0;text-shadow:0 0.008em 0 #e9ab30,0 0.016em 0 #e9ab30,0 0.024em 0 #e9ab30,0 0.032em 0 #e9ab30,0 0.040em 0 #e9ab30,0 0.048em 0 #e9ab30,0 0.056em 0 #e9ab30,0 0.064em 0 #e9ab30,0 0.072em 0 #9a5f0c,0 0.080em 0 #9a5f0c,0 0.088em 0 #9a5f0c,0 .13em .09em rgba(8,6,40,.38)}
+[data-mode=play] .tag,[data-mode=tv] .scan{text-shadow:0 1px 3px rgba(8,6,40,.6)}
 [data-mode=play] h1,[data-mode=play] h2,[data-mode=tv] h1{text-shadow:0 2px 0 rgba(0,0,0,.32)}[data-mode=play] .head h1,.golden h2,[data-mode=tv] .sheet.burst h1{text-shadow:0 1px 0 rgba(255,255,255,.5)}

@@ -35,3 +35,7 @@
 .tvgo,.tvgo:active{background:none!important;border:0!important;box-shadow:none!important}.tvgo>span{box-shadow:0 .4em 0 #a86a0c,0 .9em 1.4em rgba(0,0,0,.4);text-shadow:none}
 [data-mode=host] .ans{color:#0a3d24}
 [data-mode=play] .face,[data-mode=play] .rx button{background:linear-gradient(180deg,rgba(255,255,255,.3),transparent 47%) padding-box,linear-gradient(180deg,var(--b),color-mix(in srgb,var(--b) 80%,#000)) padding-box,var(--metal) border-box}
+
+/* the TV page opened on an upright phone */
+[data-mode=tv] .turn{grid-column:1/-1;align-self:center;text-align:center;font-size:17px;padding:28px 22px;gap:16px;align-items:center}[data-mode=tv] .turn .logo{font-size:2.6em;margin-bottom:6px}[data-mode=tv] .turn h1{font-size:1.7em}[data-mode=tv] .turn svg{width:120px;height:90px}
+@media(max-height:500px) and (orientation:landscape){[data-mode=tv]{font-size:min(2.75vh,1.55vw)}}

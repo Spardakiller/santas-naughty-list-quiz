@@ -507,6 +507,7 @@ function race() {
 }
 function tvView() {
   const s = st0(), st = eff(), c = s.cur;
+  if (innerHeight > innerWidth && innerWidth < 800) return '<section class="sheet turn">' + title() + '<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="16" y="22" width="88" height="48" rx="9" fill="#10132e" stroke="#ffe9a0" stroke-width="4"/><rect x="26" y="29" width="66" height="34" rx="3" fill="#4b66f0"/><path d="M20 12 q40-14 80 0 M100 12 l-3-10 M100 12 l-11 1" fill="none" stroke="#ffc83d" stroke-width="4" stroke-linecap="round"/></svg><h1>This is the TV page</h1><p>Turn your phone sideways to see it, or open it on the laptop that is plugged into the TV.</p><button class="alt" data-act="toHost">Go to the host page</button></section>';
   if (!ui.tvOn) return '<button class="tvgo" data-act="tvon">' + title() + '<span>Click to go full screen and switch the sound on</span></button>';
   if (st === 'lobby') { const ids = order(); if (!doors()) return '<div class="lobby shut"><div class="joinside">' + title() + '<p class="scan">The doors open soon. Find a seat, charge your phone and hide the good biscuits.</p></div>' + SANTA + '</div>'; return '<div class="lobby">' + '<div class="marquee"><div class="qrside">' + qr(520) + '<p>' + esc((S.config.joinUrl || '').replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</p></div></div><div class="joinside">' + title() + '<p class="scan">Scan with your phone camera to play</p><div class="crowd">' + (ids.map(id => '<div>' + av(id) + '<b>' + esc(pname(id)) + '</b></div>').join('') || '<p>Who will be first in?</p>') + '</div></div>' + SANTA + '</div>'; }
   if (st === 'welcome') {
@@ -680,6 +681,7 @@ function tick() {
 function onClick(ev) {
   const el = ev.target.closest('[data-act]'); if (!el || el.disabled) return; const d = el.dataset, a = d.act;
   if (a === 'tvon') { ui.tvOn = true; Sound.on(); try { document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} lastFresh = ''; return render(); }
+  if (a === 'toHost') { location.hash = 'host'; return; }
   if (a === 'pin') return pinIn(); if (P[a]) return P[a](d); if (!me.isHost) return;
   if (a === 'tab') { ui.tab = d.k; return render(); } if (E[a]) { E[a](d); return render(); }
   if (a === 'secrets0') return H.secrets(0); if (a === 'adj') return H.adj(d.id, Number(d.d)); if (a === 'up') return H.moveRound(d.id, -1); if (['strike', 'remove', 'toggleRound'].includes(a)) return H[a](d.id); if (H[a]) H[a]();
@@ -711,7 +713,7 @@ async function boot() {
   store.onCol('players', o => { Object.keys(o).forEach(id => { const r = o[id].rx, n = (r && r.n) || 0; if (seenRx[id] !== undefined && n > seenRx[id] && ui.view === 'tv') floatRx(r.k); seenRx[id] = n; }); const more = Object.keys(o).length > Object.keys(S.players).length && S.loaded.players; S.players = o; if (more && ui.view === 'tv') Sound.play('pop'); got('players'); });
   ['answers', 'priv', 'secret', 'signup', 'pics'].forEach(k => store.onCol(k, o => { S[k] = o; schedule(); }));
   store.onCol('draws', o => { S.draws = o; if (ui.view === 'tv') paintAll(); });
-  if (NN.boot) NN.boot(); hostReady(); window.addEventListener('hashchange', () => location.reload());
+  if (NN.boot) NN.boot(); hostReady(); window.addEventListener('hashchange', () => location.reload()); window.addEventListener('resize', () => { if (ui.view === 'tv') schedule(); });
   setInterval(tick, 200); setInterval(() => { if (me.isHost && ui.view === 'host') schedule(); }, 20000);
 }
 boot();
