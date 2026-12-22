@@ -1,0 +1,34 @@
+/* 7. HOST: the host page, dressed to match the show. Text stays large and high contrast, because it is read at a glance. */
+[data-mode=host]{--soft:#d3daff;--line:rgba(255,255,255,.26);--frost:rgba(255,255,255,.1);color:#fff;background:#0d1446 radial-gradient(1100px 620px at 50% 0,#3a2a8c,rgba(13,20,70,0) 75%) no-repeat}
+[data-mode=host] #lights{position:absolute}[data-mode=host] #lights::before{left:0;right:0}[data-mode=host] #app{max-width:1240px;padding-top:44px;gap:18px}
+[data-mode=host] .card{border:2px solid transparent;border-radius:22px;background:var(--glass) padding-box,var(--metal) border-box;box-shadow:var(--glass-edge),0 10px 22px rgba(3,6,32,.35)}
+[data-mode=host] .card.head{color:#2b1a2e;background:linear-gradient(180deg,#ffe9a0,#ffc83d 55%,#f0a92a) padding-box,var(--metal) border-box}
+[data-mode=host] h1,[data-mode=host] h2{text-shadow:0 2px 0 rgba(0,0,0,.3)}[data-mode=host] .head h1{text-shadow:none}[data-mode=host] .card:not(.head) h2:not(.q){color:var(--gold-hi)}
+[data-mode=host] .acts>h2{color:#fff}
+/* tabs */
+[data-mode=host] .tabs button:not(.alt),[data-mode=host] .subtabs button{color:#fff}[data-mode=host] .tabs button.on{color:#2b1a2e;background:linear-gradient(180deg,#ffe28a,#ffc02e 60%,#eea41f)}[data-mode=host] .tabs .alt{background:#3a52dc;box-shadow:inset 0 0 0 2px #e9b43a}
+[data-mode=host] .subtabs{background:rgba(6,10,44,.6);box-shadow:inset 0 0 0 2px rgba(255,255,255,.14)}[data-mode=host] .subtabs button.on{color:#231a3a}
+[data-mode=host] .bar{background:rgba(9,13,50,.96);border-top:3px solid #e2ad38;padding-inline:max(20px,calc(50vw - 600px))}
+[data-mode=host] :focus-visible{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 9px var(--gold-lo)}
+/* fields, lists and labels */
+[data-mode=host] :is(input,textarea,select){color:#231a3a;background:#fff;border-color:#7c89cf}
+[data-mode=host] .rounds li,[data-mode=host] .lb li,[data-mode=host] .sec li,[data-mode=host] .qh{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.24)}
+[data-mode=host] .rounds .off b{color:#c3cbf2}[data-mode=host] .prow{border-color:rgba(255,255,255,.18)}[data-mode=host] .prow>b{font:700 1.25em var(--display);color:var(--gold-hi)}
+[data-mode=host] .gain,[data-mode=host] .sec .ok>b,[data-mode=host] .mem.in em{color:#7df0b1}[data-mode=host] .sec .no>b,[data-mode=host] .readyrow .mem:not(.in) em,[data-mode=host] .tm.low .tm-num{color:#ffb0b9}
+[data-mode=host] .clue,[data-mode=host] .sec.live em,[data-mode=host] .mis .gone{color:#2b1a2e}[data-mode=host] .sec.live em.ok{color:#fff}
+[data-mode=host] .act .left{background:rgba(255,255,255,.12)}[data-mode=host] summary{color:var(--gold-hi)}
+/* red is only for things that can't be undone, so ordinary buttons are gold or blue */
+[data-mode=host] #app button:not(.alt,.go,.danger,.qh):not(.tabs *,.subtabs *){--b:#ffc02e;--lo:var(--gold-lo);color:#2b1a2e;text-shadow:none}
+/* what's happening now, down the side */
+.show{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}.show>div,.show>aside{display:flex;flex-direction:column;gap:18px;min-width:0}
+.now{display:flex;flex-direction:column;gap:8px}.now li{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);border-radius:14px;padding:7px 12px}.now .who{flex:1}.now .rk{min-width:1.1em}.now b.t{font:700 1.2em var(--display);color:var(--gold-hi);min-width:1.6em;text-align:right}
+.now em,.runs em{font-style:normal;font-weight:700;font-size:.86em;border-radius:9px;padding:3px 9px;white-space:nowrap;background:rgba(6,10,44,.6);color:#dfe5ff}.now em.y{background:#0c6a40;color:#fff}
+.runs{display:flex;flex-direction:column;gap:6px}.runs li{display:flex;align-items:center;gap:12px;border-radius:14px;padding:6px 12px 6px 6px;border:2px solid transparent}.runs span{flex:1;font-weight:700}.runs .on{border-color:var(--gold);background:rgba(255,200,61,.16)}.runs .on em{background:var(--gold);color:#2b1a2e}.runs .done{color:#c3cbf2}.runs .ricon{width:38px;height:38px}
+.nextup{background:rgba(6,10,44,.5);border-radius:14px;padding:10px 14px}
+@media(max-width:940px){.show{grid-template-columns:1fr}}
+/* rehearsing with your own phone */
+.reh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}.reh .qr{background:#fff;padding:12px;border-radius:14px;line-height:0;justify-self:center}.reh .qr img,.reh .qr canvas{width:168px!important;height:168px!important}.reh .how li{align-items:center}.reh>div:last-child{display:flex;flex-direction:column;gap:14px}
+@media(max-width:600px){.reh{grid-template-columns:1fr}}
+/* the one button that can't be undone lives on its own, well away from the rest */
+[data-mode=host] .card.danger{margin-top:70px;border-color:#ff8a98;background:linear-gradient(160deg,#5a0c1e,#360611)}[data-mode=host] .card.danger h2{color:#fff}
+button.danger{align-self:flex-start;--b:#e01e3c;--lo:#5e0716}

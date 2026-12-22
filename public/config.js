@@ -9,7 +9,7 @@ if (new URLSearchParams(location.search).has('try')) {
   addEventListener('message', e => {
     const m = e.data || {}; if (e.origin !== location.origin || e.source !== parent) return;
     if (m.re && wait[m.re]) { m.err ? wait[m.re][1](new Error(m.err)) : wait[m.re][0](m.ok); delete wait[m.re]; }
-    if (m.press && role === 'host') { const b = document.querySelector('.bar [data-act="' + m.press + '"]'); if (b) b.click(); }
+    if (m.press && role === 'host') { const b = document.querySelector('#app [data-act="' + m.press + '"]' + (m.id ? '[data-id="' + m.id + '"]' : '')); if (b) b.click(); }
     if (m.again && role === 'host') go();
     if (m.sound !== undefined && role === 'tv') { Fx.pref = m.sound ? 'on' : 'off'; Fx.sync(); Sound.on(); }
   });
@@ -19,6 +19,6 @@ if (new URLSearchParams(location.search).has('try')) {
   NN.drawn = () => {
     if (role !== 'host') return;
     if (!begun && S.quiz && S.state && S.loaded.scores && order().length === 5 && Object.keys(S.signup).length === 5) { begun = true; setTimeout(go, 0); }
-    up({ bar: [...document.querySelectorAll('.bar button')].slice(0, 2).map(b => ({ a: b.dataset.act, t: b.textContent, off: b.disabled })), st: eff(), type: (st0().rd || {}).type, artist: !!(st0().cur && st0().cur.drawer === 'pyou'), write: st0().status === 'write' });
+    up({ bar: [...document.querySelectorAll(st0().status === 'burst' ? '[data-act=won]' : '.bar button')].slice(0, st0().status === 'burst' ? 9 : 2).map(b => ({ a: b.dataset.act, id: b.dataset.id, t: b.textContent, off: b.disabled })), st: eff() === 'intro' && !st0().chk ? 'rules' : eff(), type: (st0().rd || {}).type, artist: !!(st0().cur && st0().cur.drawer === 'pyou'), write: st0().status === 'write' });
   };
 }
