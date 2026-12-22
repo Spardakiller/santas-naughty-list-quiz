@@ -42,3 +42,5 @@
 /* Elf Emoji: the picture clues */
 .cluepic{aspect-ratio:1280/675;width:100%;border-radius:14px;overflow:hidden;background:#1a2570;box-shadow:0 0 0 3px #e8b23a,0 0 0 6px #7d4d08,0 12px 22px rgba(0,0,0,.42);margin:6px 0 10px}.cluepic img{width:100%;height:100%;display:block;object-fit:cover}.cluepic.ed{max-width:420px;box-shadow:none}
 [data-mode=tv] .cluepic{width:39vw;margin:0}[data-mode=tv] .split.pict .opt{font-size:1.15em;min-height:3em}
+/* The extra snowball for winning a round */
+.snowwin{display:flex;align-items:center;gap:.5em;font-weight:700}.snowwin svg{width:2.2em;height:2.2em;flex:none}
