@@ -3,7 +3,7 @@
 
 /* ---------- Santa, the presenter ---------- */
 const SANTA = `<svg class="santa" viewBox="0 0 330 370" aria-hidden="true">
-<g class="s-arm"><path d="M232 262 Q292 246 288 172" fill="none" stroke="#b81932" stroke-width="46" stroke-linecap="round"/><rect x="262" y="146" width="52" height="24" rx="12" fill="#fff"/><path d="M266 148 q-8-46 22-48 q30 2 24 48z" fill="#0f7048"/><path d="M268 134 q-20-6-14-22 q12-6 20 10z" fill="#0f7048"/></g>
+<g transform="translate(14 44)"><g class="s-arm"><path d="M232 262 Q292 246 288 172" fill="none" stroke="#b81932" stroke-width="46" stroke-linecap="round"/><rect x="262" y="146" width="52" height="24" rx="12" fill="#fff"/><path d="M266 148 q-8-46 22-48 q30 2 24 48z" fill="#0f7048"/><path d="M268 134 q-20-6-14-22 q12-6 20 10z" fill="#0f7048"/></g></g>
 <path d="M38 372 C26 262 76 212 150 212 C224 212 274 262 262 372Z" fill="#d3203a"/>
 <rect x="136" y="220" width="28" height="152" fill="#fff"/>
 <path d="M36 318 H264 V346 H36Z" fill="#2b1a2e"/><rect x="124" y="310" width="52" height="44" rx="8" fill="#ffc83d"/><rect x="136" y="321" width="28" height="22" rx="3" fill="#2b1a2e"/>

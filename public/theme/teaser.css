@@ -49,3 +49,5 @@
 @media(prefers-reduced-motion:reduce){.steps .step{opacity:1!important}#snow{display:none}}
 .peek .santa{filter:none}.hero .peek{filter:none;background:radial-gradient(closest-side,rgba(255,214,120,.5),transparent)}
 .go.joinbig.live{--b:var(--candy);--lo:var(--candy-lo);background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.04) 46%,transparent 47%) padding-box,linear-gradient(180deg,var(--b),color-mix(in srgb,var(--b) 80%,#000)) padding-box,var(--metal) border-box;box-shadow:0 var(--lip) 0 var(--lo),0 0 34px 8px rgba(255,205,90,.55)}
+.santa{overflow:visible}
+.until span{border:3px solid transparent;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 42%) padding-box,linear-gradient(180deg,#3a4fc4,#111a5e) padding-box,var(--metal) border-box;background-clip:padding-box,padding-box,border-box;box-shadow:0 7px 0 #0a0f38,0 14px 18px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.4)}.until b{text-shadow:0 2px 0 rgba(0,0,0,.4)}
