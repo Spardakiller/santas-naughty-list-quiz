@@ -64,7 +64,7 @@ function phoneRules(w, at, live, h) {
 }
 
 /* Light up the card being read out, without redrawing anything. app.js calls this after every redraw. */
-function ruleSpot() { const on = document.body.dataset.tour; if (!on || document.body.dataset.mode !== 'tv') return; document.querySelectorAll('.opening [data-n]').forEach(x => x.classList.toggle('lit', Number(x.dataset.n) === ui.line)); }
+function ruleSpot() { const on = document.body.dataset.tour || document.querySelector('.r-how'); if (!on || document.body.dataset.mode !== 'tv') return; document.querySelectorAll('.opening [data-n]').forEach(x => x.classList.toggle('lit', Number(x.dataset.n) === ui.line)); }
 
 /* Cards lean towards the pointer, and flash their gold edge when touched. */
 document.addEventListener('pointermove', e => { if (e.pointerType === 'touch' || !document.body.dataset.fest || calm.matches) return; const c = e.target.closest('.gcard'); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--ry', (((e.clientX - r.left) / r.width - .5) * 12).toFixed(1) + 'deg'); c.style.setProperty('--rx', ((.5 - (e.clientY - r.top) / r.height) * 9).toFixed(1) + 'deg'); }, { passive: true });

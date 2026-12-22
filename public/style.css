@@ -183,7 +183,8 @@ details[open] summary{margin-bottom:8px}
 .bulb{animation:tw 1.6s ease-in-out infinite alternate}@keyframes tw{from{opacity:.55}}
 .fresh .sl{animation:race 2.2s cubic-bezier(.3,.1,.2,1) .3s both}@keyframes race{from{left:calc(var(--a)*(100% - 4.4em))}}
 .fresh .opt.right,.fresh .gainc,.fresh .champ,.fresh .tvlb .new,.fresh .itop{animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}@keyframes pop{from{transform:scale(.6);opacity:.2}}
-.opt.right::before{transform:translateY(-.4em) rotate(-2.5deg);transform-origin:right}
+/* the lid pops off the right answer and is gone, so nothing sits across the words */
+.opt.right::before{opacity:0}.fresh .opt.right::before{animation:lidoff .55s ease-out}@keyframes lidoff{from{opacity:1}45%{opacity:1;transform:translateY(-1.1em) rotate(1.5deg)}to{opacity:0;transform:translateY(-1.7em) rotate(3deg)}}
 .fresh .sec li{animation:pop .4s both}.fresh .sec li:nth-child(2){animation-delay:.6s}.fresh .sec li:nth-child(3){animation-delay:1.2s}.fresh .sec li:nth-child(4){animation-delay:1.8s}.fresh .sec li:nth-child(n+5){animation-delay:2.4s}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.float{opacity:.9;bottom:40%}.conf{display:none}}
 

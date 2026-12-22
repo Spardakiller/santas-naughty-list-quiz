@@ -19,7 +19,7 @@ function tvCheck(s) {
 }
 /* How the round works. */
 function tvRound(s) {
-  return '<section class="opening r-how">' + ruleTitle(s.rd.name) + '<div class="rbody"><div class="rhow"><div class="bigicon">' + ruleIcon('r-' + s.rd.type) + '<span class="pill">Round ' + (s.r + 1) + ' of ' + s.rn + '</span></div><ol class="gcards slim steps3">' + TYPES[s.rd.type].how.map((x, n) => ruleCard({ html: '<b class="num">' + (n + 1) + '</b><p>' + x + '</p>' }, n)).join('') + '</ol></div></div><footer class="rdeck two">' + hostChat(joke()) + '</footer></section>';
+  return '<section class="opening r-how">' + ruleTitle(s.rd.name) + '<div class="rbody"><div class="rhow"><div class="bigicon">' + ruleIcon('r-' + s.rd.type) + '<span class="pill">Round ' + (s.r + 1) + ' of ' + s.rn + '</span></div><ol class="gcards slim steps3">' + TYPES[s.rd.type].how.map((x, n) => ruleCard({ html: '<b class="num">' + (n + 1) + '</b><p>' + x + '</p>' }, n)).join('') + '</ol></div><p class="rfoot"><span>Got it? Press I\u2019m ready on your phone.</span></p></div><footer class="rdeck two">' + hostChat(joke()) + readyRow() + '</footer></section>';
 }
 ['big-santa.webp', 'big-santa-blink.webp', 'big-santa-arm.webp'].forEach(f => { if (location.hash === '#tv') new Image().src = RULE_ART + f; });
 
