@@ -97,79 +97,85 @@
     {
      "prompt": "Which film is it?",
      "options": [
+      "The Nightmare Before Christmas",
       "Home Alone",
-      "Elf",
-      "Nativity!",
-      "Arthur Christmas"
+      "Deck the Halls",
+      "Monster House"
      ],
-     "answer": 0,
+     "answer": 1,
      "note": "The scariest part is the size of the pizza order.",
      "emoji": "🏠👦😱",
+     "art": "clue1",
      "id": "emo1"
     },
     {
      "prompt": "Which film is it?",
      "options": [
-      "The Snowman",
-      "Planes, Trains and Tinsel",
+      "Charlie and the Chocolate Factory",
+      "Murder on the Orient Express",
       "The Polar Express",
-      "Klaus"
+      "Snowpiercer"
      ],
      "answer": 2,
-     "note": "",
+     "note": "Still more reliable than the trains round here.",
      "emoji": "🚂❄️🎫",
+     "art": "clue2",
      "id": "emo2"
     },
     {
      "prompt": "Which song is it?",
      "options": [
-      "Little Donkey",
-      "Moose with a Cold",
       "Rudolph the Red-Nosed Reindeer",
-      "Jingle Bell Rock"
+      "Run Rudolph Run",
+      "Grandma Got Run Over by a Reindeer",
+      "Reindeer(s) Are Better Than People"
      ],
-     "answer": 2,
+     "answer": 0,
      "note": "Bullied at work, promoted in fog.",
      "emoji": "🔴👃🦌",
+     "art": "clue3",
      "id": "emo3"
     },
     {
-     "prompt": "Which film is it?",
+     "prompt": "Which song is it?",
      "options": [
-      "Frozen",
-      "Ice Age",
-      "Happy Feet",
-      "Two Sisters and a Snowman Called Steve"
+      "Jingle Bell Rock",
+      "Ding Dong Merrily on High",
+      "Sleigh Ride",
+      "Jingle Bells"
      ],
-     "answer": 0,
-     "note": "You will have that song in your head until Easter. Sorry.",
-     "emoji": "👭🏰⛄",
+     "answer": 3,
+     "note": "No rock in the picture, so no points for Jingle Bell Rock.",
+     "emoji": "🔔🎵🛷",
+     "art": "clue4",
      "id": "emo4"
     },
     {
      "prompt": "Which song is it?",
      "options": [
-      "Last Christmas",
-      "Stuck Behind a Caravan",
-      "Stop the Cavalry",
-      "Driving Home for Christmas"
+      "I’ll Be Home for Christmas",
+      "Driving Home for Christmas",
+      "Christmas (Baby Please Come Home)",
+      "Rockin’ Around the Christmas Tree"
      ],
-     "answer": 3,
+     "answer": 1,
      "note": "Top to toe in tailbacks.",
      "emoji": "🚗🏠🎄",
+     "art": "clue5",
      "id": "emo5"
     },
     {
      "prompt": "Which story is it?",
      "options": [
-      "The Nutcracker",
+      "The Canterville Ghost",
+      "How the Grinch Stole Christmas",
       "A Christmas Carol",
-      "The Snow Queen",
-      "Four Ghosts and a Cash Machine"
+      "The Gift of the Magi"
      ],
-     "answer": 1,
+     "answer": 2,
      "note": "Scrooge gets four ghosts in one night if you count Jacob Marley.",
      "emoji": "💰👴👻👻👻",
+     "art": "clue6",
      "id": "emo6"
     }
    ]

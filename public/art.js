@@ -110,3 +110,6 @@ const ACT_ART = {
   rx: '<path d="M14 14 H106 a8 8 0 0 1 8 8 V78 a8 8 0 0 1-8 8 H56 L34 108 V86 H14 a8 8 0 0 1-8-8 V22 a8 8 0 0 1 8-8Z" fill="#fff"/><circle cx="60" cy="50" r="28" fill="#ffc83d"/><path d="M42 44 q6-8 12 0 M66 44 q6-8 12 0" fill="none" stroke="#231a3a" stroke-width="5" stroke-linecap="round"/><path d="M44 54 H76 Q74 72 60 72 Q46 72 44 54Z" fill="#7c1328"/>'
 };
 const actArt = k => `<svg viewBox="0 0 120 120" aria-hidden="true">${ACT_ART[k] || ''}</svg>`;
+
+/* ---------- pictures that stand in for the emoji in Elf Emoji (1280 x 675, in assets/pics) ---------- */
+const CLUES = Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => ['clue' + i, 'assets/pics/clue-' + i + '.jpg']));
