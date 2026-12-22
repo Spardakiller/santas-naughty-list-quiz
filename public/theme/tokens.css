@@ -12,5 +12,5 @@
   --spring:cubic-bezier(.2,1.7,.4,1);
   --display:Fredoka,"Arial Rounded MT Bold",sans-serif;
 }
-/* Phones and the TV are dark, glossy stages. The host's laptop page stays light, because it's a working tool. */
+/* Phones and the TV are dark, glossy stages. The host page has its own layer in theme/host.css. */
 [data-mode=play],[data-mode=tv]{--soft:#d3daff;--line:rgba(255,255,255,.26);--frost:rgba(255,255,255,.1);color:#fff}

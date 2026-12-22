@@ -42,3 +42,6 @@ Recordings live in `public/assets/voice`, and `lines.json` links each spoken lin
 
 ## Trying a round
 **Admin > Questions > Play this round** opens `try.html` over the host page. It shows the TV, a phone and the host's button together, with four test players. `config.js` spots `?try` in the address and swaps the online database for a pretend one inside `try.html`, so nothing is saved.
+
+## The host page's look, and rehearsing with a phone
+`theme/host.css` dresses the host page. The side panel is `nowPanel` in `app.js`. The private code under **Rehearse with your own phone** opens the site with `?backstage` in the address, which shows the join form even while the doors are shut.

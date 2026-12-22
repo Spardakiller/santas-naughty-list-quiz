@@ -4,7 +4,7 @@
 #scene::before{background:radial-gradient(120% 80% at 50% 0,transparent 40%,rgba(10,10,60,.42) 100%),linear-gradient(180deg,rgba(8,12,52,.35),transparent 30%,transparent 70%,rgba(20,24,96,.28))}
 #scene::after{mix-blend-mode:screen;opacity:.42;background:conic-gradient(from 150deg at 12% -8%,transparent 0 6deg,rgba(255,226,150,.65) 13deg,transparent 22deg),conic-gradient(from 188deg at 88% -8%,transparent 0 6deg,rgba(255,226,150,.65) 13deg,transparent 22deg);transform-origin:50% 0;animation:sweep 9s ease-in-out infinite alternate}
 @keyframes sweep{from{transform:rotate(-2.500deg)}to{transform:rotate(2.500deg)}}
-[data-mode=host] #scene::before,[data-mode=host] #scene::after,[data-mode=host] #lights,[data-mode=host] #snow{display:none}
+[data-mode=host] #scene::before,[data-mode=host] #scene::after,[data-mode=host] #snow{display:none}
 #snow{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}#burst{position:fixed;inset:0;width:100%;height:100%;z-index:26;pointer-events:none}
 /* fairy lights along the top, with a warm bokeh glow */
 #lights{position:fixed;z-index:0;left:0;right:0;top:-9px;height:44px;display:flex;justify-content:space-around;pointer-events:none}
