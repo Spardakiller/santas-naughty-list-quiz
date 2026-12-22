@@ -33,6 +33,7 @@ try:
     host=client('host','#host',1200,800);tv=client('host','#tv',W,H);elf=client('p0','',390,844,True);vic=client('p1','',390,844,True);by=client('p2','',390,844,True)
     tv.click('.tvgo');ph={'p0':elf,'p1':vic,'p2':by}
     hv=lambda js:host.evaluate('()=>{'+js+'}')
+    frozen_=lambda pg:pg.evaluate('frozen()')
     def until(pg,js,t=9000,what=''):
         try: pg.wait_for_function(js,timeout=t);return True
         except Exception: check(False,'waiting for '+(what or js));return False
@@ -89,7 +90,17 @@ try:
     check('goes used' in elf.inner_text('#app') or elf.evaluate("st0().pn")==3,'jinx: three goes used');hv("H.court(0);while(st0().status==='court')H.court(st0().ci+1);H.secNext();H.secNext()");check(host.evaluate("S.scores.q['e_1'].p0")==100,'jinx: elf gets 50 for each of the two that worked')
     # --- a snowball and a prank together: snow first, then the prank
     elf.evaluate("()=>{upd({prank:{}})}");until(host,"!(privOf('p0').prank||{})[1]");time.sleep(.6)
-    round_(1,'flip');hv("store.set('priv/p2',Object.assign({},privOf('p2'),{snow:{t:'p1',n:snowUsedN('p2')}}))");time.sleep(.3);openq(0);check(until(vic,"document.querySelector('.splat')",2000,'splat') and not vic.evaluate(MESS),'snowball first');vic.screenshot(path='elf/vic-splat.png');until(vic,"document.querySelector('.mess.flip')",8000,'prank follows the snowball');check(host.evaluate("snowUsedN('p2')")==1,'snowball counted');tvcheck('with-snowball','upside down')
+    round_(1,'flip');hv("store.set('priv/p2',Object.assign({},privOf('p2'),{snow:{t:'p1',n:snowUsedN('p2')}}))");time.sleep(.3);openq(0);check(until(vic,"document.querySelector('.splat')",2000,'splat') and not vic.evaluate(MESS),'snowball first');
+    for k in range(26):
+        T=vic.evaluate("st0().dur-remaining()")
+        if T>4950: break
+        n=vic.evaluate("document.querySelectorAll('[data-act=ans],[data-act=pick],.opt').length");check(n==0,'no answers on the page during the splat') if frozen_(vic) else None
+        vic.screenshot(path=f'elf/sp-{int(max(0,T)):04d}.png')
+        if 1200<T<2600: vic.set_viewport_size({'width':320,'height':568})
+        elif T>2600: vic.set_viewport_size({'width':390,'height':844})
+        o=vic.evaluate("document.documentElement.scrollWidth-innerWidth");check(o<=0,f'splat fits across ({o})')
+        time.sleep(.06 if T<900 or T>4000 else .4)
+    vic.set_viewport_size({'width':390,'height':844});until(vic,"document.querySelector('.mess.flip')",8000,'prank follows the snowball');check(host.evaluate("snowUsedN('p2')")==1,'snowball counted');tvcheck('with-snowball','upside down')
     # --- a player claims a mission: the host's live list, their note, and mission court
     hv("H.close();H.reveal();ui.tab='game';render();");by.wait_for_selector('#secd');by.wait_for_timeout(500)
     if not by.query_selector('#secd[open]'): by.click('#secd summary')

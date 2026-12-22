@@ -82,7 +82,6 @@ fieldset{border:0;margin:0;padding:0}
 .face .av{font-size:1.25em}.face.on{background:var(--ink);color:#fff}
 .ice{background:#d9f1ff}.ice .face{background:#fff}summary{font-weight:700;cursor:pointer;min-height:32px}
 details[open] summary{margin-bottom:8px}
-.splat{text-align:center;padding:50px 16px;background:#d9f1ff;border-radius:48% 52% 45% 55%/52% 46% 54% 48%}
 .emo{font-size:3em;text-align:center;line-height:1.2}
 .clue1{background:var(--frost);padding:10px 14px;border-radius:10px}
 .lockbar{position:sticky;bottom:10px}

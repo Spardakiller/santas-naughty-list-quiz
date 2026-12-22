@@ -39,3 +39,18 @@
 .mess.jumble .opt{animation:wobble .35s ease-in-out infinite alternate}@keyframes wobble{from{transform:rotate(-1deg)}to{transform:rotate(1deg)}}
 .bliz{position:absolute;inset:-8px;z-index:3;display:grid;grid-template-columns:repeat(5,1fr);touch-action:none;cursor:grab}.bliz i{margin:-6px;border-radius:44%;background:radial-gradient(circle at 40% 30%,#fff 30%,#dcefff 75%,#b9dcf2);transition:opacity .25s,transform .25s}.bliz i.off{opacity:0;transform:scale(.4) translateY(30px)}
 @media(prefers-reduced-motion:reduce){.mess.jumble .opt{animation:none}}
+
+/* A snowball hits this phone: it flies in, smacks the screen, sits there dripping, then slides off. All timed inside the 5 seconds.
+   The picture is drawn by tools/rules-art/splat.py. */
+.splat{position:relative;overflow-x:clip;display:grid;place-items:center;align-content:center;min-height:320px;margin:6px -16px 0;text-align:center;color:#0d2b52}
+.splat .mush{width:100%;max-width:440px;aspect-ratio:820/671;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:0 21% 22%;background:url(../assets/rules/splat.webp) center/100% 100% no-repeat,radial-gradient(ellipse 26% 22% at 50% 42%,#eaf2ff 98%,transparent);filter:drop-shadow(0 10px 12px rgba(3,8,40,.45));animation:smack .5s cubic-bezier(.2,1.5,.4,1) calc(.36s + var(--t)) backwards,slideoff .75s cubic-bezier(.6,0,.9,.6) calc(4.25s + var(--t)) forwards}
+.splat h1{margin:0;font-size:2.5em;color:#0d2b52;text-shadow:none;-webkit-text-stroke:0}.splat p{margin:0;line-height:1.3;color:#0d2b52}
+.splat .ball{position:absolute;left:50%;top:42%;width:170px;height:170px;margin:-85px;z-index:2;opacity:0;background:url(../assets/rules/ball.webp) center/contain no-repeat;animation:flyin .4s cubic-bezier(.5,0,.9,.6) var(--t) backwards}
+.splat .bit{position:absolute;left:50%;top:42%;width:var(--s);height:var(--s);border-radius:50%;opacity:0;background:radial-gradient(circle at 35% 30%,#fff,#a9c9f5);animation:fleck .8s cubic-bezier(.1,.7,.5,1) calc(.38s + var(--t)) backwards}
+.bit:nth-of-type(2){--x:143px;--y:35px;--s:14px}.bit:nth-of-type(3){--x:106px;--y:131px;--s:22px}.bit:nth-of-type(4){--x:-30px;--y:190px;--s:10px}.bit:nth-of-type(5){--x:-110px;--y:82px;--s:14px}.bit:nth-of-type(6){--x:-195px;--y:8px;--s:22px}.bit:nth-of-type(7){--x:-191px;--y:-116px;--s:10px}.bit:nth-of-type(8){--x:-33px;--y:-117px;--s:14px}.bit:nth-of-type(9){--x:89px;--y:-139px;--s:22px}.bit:nth-of-type(10){--x:221px;--y:-74px;--s:10px}
+.fresh .card:has(>.splat){animation:thud .4s ease-out .38s backwards}
+@keyframes flyin{from{transform:translate(120px,420px) scale(.12) rotate(-200deg);opacity:1}to{transform:scale(1.35);opacity:1}}
+@keyframes smack{from{transform:scale(.25);opacity:0}20%{opacity:1}}
+@keyframes slideoff{to{transform:translateY(300px) scale(.92,1.12);opacity:0}}
+@keyframes fleck{from{transform:scale(1.5);opacity:1}70%{opacity:1}to{transform:translate(var(--x),calc(var(--y) + 70px)) scale(.5);opacity:0}}
+@keyframes thud{from{transform:translateY(0)}25%{transform:translateY(9px) rotate(-.8deg)}55%{transform:translateY(-5px) rotate(.5deg)}}

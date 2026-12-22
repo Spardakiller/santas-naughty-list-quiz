@@ -58,7 +58,7 @@ The players are two children and three adults. Before publishing, look at every 
 What they say is `WELCOME` in `app.js`. How they look is `theme/rules.js` (cards, titles, badges, progress) and `theme/rules.css` (stage, garland, gold, glass and movement), so a change there shows on all ten.
 
 - **To swap an icon:** put a square PNG or WebP with a clear background in `public/assets/rules`, then change its name in `RULE_ICONS` at the top of `rules.js`. You can also pick how it moves and its glow colour there.
-- **Moving through them:** arrow keys, Page Up and Page Down, swiping, or Back and Next on the TV. The host's page does the same. Players can only look back on their own phone.
+- **Moving through them:** Back and Next on the host's page. The TV has no buttons, but arrow keys, Page Up, Page Down and swiping still work there. Players can only look back on their own phone.
 - The 3D pictures were modelled in `tools/rules-art` (three.js, then `pack.py`). That folder isn't published.
 
 ## The rest of the big screen
