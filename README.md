@@ -65,3 +65,10 @@ What they say is `WELCOME` in `app.js`. How they look is `theme/rules.js` (cards
 The lobby, countdowns, questions, Santa says, mission court, bets, elf, scores and winner share the same stage and glass. `theme/bigscreen.css` holds the look and `theme/bigscreen.js` draws the pre-round check, the round rules and Santa. Every rule there starts with `[data-mode=tv]`, so it can't change phones or the host page. Each round's floor colour is at the top of the CSS file.
 
 **Checking nothing broke:** `tools/replay/walk.py <public folder> <output name>` plays the whole show with a pretend database, photographs 52 screens and records the words, scores and buttons on each. Run it on the old and new versions and compare the two `log.json` files. Add a size (`1366x768`), then `many` for 12 players or `deep` to try every question.
+
+## What the host watches during a round
+
+"Secrets to watch" on Run the show lists every player, their secret and whether they've claimed it, with the question and time. A new claim pops up, turns gold and moves to the top until the host taps "I saw it" or "Didn't see it". The note comes back in mission court. It is stored in `host/gen` (`saw`), which players can't read, and it stops counting if the player takes the claim back.
+
+## The Secret Elf's banner
+When a prank lands, `elfBanner` in `theme/bigscreen.js` hangs a purple sign above Santa. It is outside the question panel on purpose, so it can't cover the answers. The powers themselves are `POWERS` in `app.js`, and their 3D pictures are the `pw-` files in `public/assets/rules`. `tools/replay/elf.py` plays all five with a TV, a host page and three phones.
