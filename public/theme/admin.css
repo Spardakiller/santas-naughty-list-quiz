@@ -22,3 +22,6 @@
 #trybox{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#231a3a}#trybox iframe{display:block;width:100%;height:100%;border:0}
 @media(max-width:600px){.tryrow{flex-direction:column;align-items:stretch}.tryrow p{flex:none}}
 .act .how{grid-column:1/-1;margin:12px 0 0}.elfg dl div{grid-template-columns:124px 1fr}@media(max-width:480px){.elfg dl div{grid-template-columns:1fr}}
+
+/* The Santa says page */
+.mis .rnd{align-self:flex-start;background:#ffe39a;color:#2b1a2e;border-radius:10px;padding:5px 11px;font-weight:700;line-height:1.3}.mis>button{align-self:flex-start;width:auto;margin-top:auto}

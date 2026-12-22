@@ -34,6 +34,8 @@ Players, Questions and Player actions live under **Admin** (`theme/admin.css`). 
 
 Missions and elf has its own page there. Its explanations are the `MISSIONS` list in `app.js`, matched to `questions.json` by wording. A `1` at the end marks a mission as easy, and players who join as a child only get those. That is the only thing the child setting does.
 
+Santa says has its own page too. Its explanations are the `SANTA_SAYS` list in `app.js`, matched to `dares` in `questions.json` by wording. The order for the show is worked out by `santaPlan`, and the host's swaps are saved with the questions.
+
 ## Pictures in Unwrap the Picture
 They are in `public/assets/pics`. `PICS` in `art.js` links each one and lists its giveaway squares, which are unwrapped last.
 
