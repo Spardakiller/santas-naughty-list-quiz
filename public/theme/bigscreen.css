@@ -87,7 +87,7 @@
 /* before each round */
 [data-mode=tv] .r-check .rtitle,[data-mode=tv] .r-how .rtitle{font-size:3.100em}[data-mode=tv] .next3{display:flex;align-items:center;justify-content:center;gap:.5em;font-size:1.500em}[data-mode=tv] .next3 b{color:#ffe08a}[data-mode=tv] .next3 .ric{width:2.300em!important;height:2.300em!important}[data-mode=tv] .next3 .twk{display:none}
 [data-mode=tv] .r-check .rbody{gap:1.500vh}[data-mode=tv] .r-check .gcard{padding:.8em 1em .9em;gap:.35em}[data-mode=tv] .r-check .gcard .ric{width:5em;height:5em}[data-mode=tv] .r-check .gcard h2{font-size:1.600em}[data-mode=tv] .r-check .gcard p{font-size:1.200em}[data-mode=tv] .r-check .gcard .pill{font-size:.92em}
-[data-mode=tv] .rdeck.two{grid-template-columns:minmax(0,24em) minmax(0,1fr);gap:1.500vw}[data-mode=tv] .r-check .readyrow{justify-self:end;max-width:100%;gap:1.100em;padding:.45em 1.500em .35em;border-radius:1.300em;background:rgba(8,8,56,.6);box-shadow:inset 0 0 0 .1em rgba(255,206,100,.6)}[data-mode=tv] .readyrow .mem:not(.in) em{color:#ffb9c1}
+[data-mode=tv] .rdeck.two{grid-template-columns:minmax(0,24em) minmax(0,1fr);gap:1.500vw}[data-mode=tv] :is(.r-check,.r-how) .readyrow{justify-self:end;max-width:100%;gap:1.100em;padding:.45em 1.500em .35em;border-radius:1.300em;background:rgba(8,8,56,.6);box-shadow:inset 0 0 0 .1em rgba(255,206,100,.6)}[data-mode=tv] .readyrow .mem:not(.in) em{color:#ffb9c1}
 [data-mode=tv] .rhow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4vw;align-items:center;padding:0 5vw}[data-mode=tv] .bigicon{display:grid;justify-items:center;gap:1.300em}[data-mode=tv] .bigicon .ric{width:13.500em!important;height:13.500em!important}[data-mode=tv] .bigicon .pill{font-size:1.350em}
 [data-mode=tv] .steps3 .gtext{display:flex;align-items:center;gap:1em;width:100%}[data-mode=tv] .steps3 p{font:600 1.550em/1.2 var(--display)}[data-mode=tv] .steps3 .gcard{padding:1em 1.400em}[data-mode=tv] .num{flex:none;display:grid;place-items:center;width:2em;height:2em;border-radius:50%;font:700 1.450em/1 var(--display);color:#3b1d02;background:radial-gradient(circle at 36% 28%,#fffbe4,#ffd45e 48%,#e39a1c);box-shadow:0 0 0 .08em #8d560a,0 .16em .3em rgba(4,4,34,.45)}
 
@@ -106,7 +106,7 @@
 [data-mode=tv] .crowd.big:has(>:nth-child(7)){font-size:.76em}[data-mode=tv] .crowd.big:has(>:nth-child(7))>div{width:8.300em}
 [data-mode=tv] .step1 .lead{font-size:1.150em}[data-mode=tv] .sec li{font-size:1.120em}[data-mode=tv] .sec:has(>:nth-child(7)){gap:.3em}[data-mode=tv] .sec:has(>:nth-child(7)) li{font-size:.86em;padding:.2em .9em}[data-mode=tv] .step1{gap:.4em}[data-mode=tv] .step1 .snowwin::before{width:1.900em;height:1.900em}
 [data-mode=tv] .step2 .corner{bottom:auto;top:24%;right:15%}
-[data-mode=tv] .r-check .rtitle{font-size:2.900em}[data-mode=tv] .r-check .gcard .ric{width:4.300em;height:4.300em}[data-mode=tv] .r-check .next3{font-size:1.300em}[data-mode=tv] .r-check .rfoot{font-size:1.120em}[data-mode=tv] .r-check .readyrow .av{font-size:.9em}
+[data-mode=tv] .r-check .rtitle{font-size:2.900em}[data-mode=tv] .r-check .gcard .ric{width:4.300em;height:4.300em}[data-mode=tv] .r-check .next3{font-size:1.300em}[data-mode=tv] .r-check .rfoot{font-size:1.120em}[data-mode=tv] :is(.r-check,.r-how) .readyrow .av{font-size:.9em}
 [data-mode=tv] .crew:has(>:nth-child(8)){gap:.45em;font-size:.86em;padding-inline:.9em!important}[data-mode=tv] .crew:has(>:nth-child(8)) .mem{flex:1 1 0}
 [data-mode=tv] .q3:has(.gtag) .qtop{padding-left:8.400em;padding-right:.6em}[data-mode=tv] .q3:has(.gtag) .tab3{font-size:1.200em}[data-mode=tv] .q3 .gtag{font-size:.95em}[data-mode=tv] #app:has(.gtag)::after{display:none}
 [data-mode=tv] .sheet .crowd.big>div,[data-mode=tv] .accuse .crowd.big>div{box-sizing:border-box}[data-mode=tv] .accuse .crowd.big{width:100%}[data-mode=tv] .accuse .crowd.big>div{width:8.300em}[data-mode=tv] .accuse .crowd.big b{font-size:1.100em}[data-mode=tv] .accuse .crowd.big:has(>:nth-child(7))>div{width:9.200em}
@@ -135,3 +135,16 @@
 [data-mode=tv] .struck .peeper{position:absolute;width:3.400em;height:3.400em;left:.1em;top:.5em;transform:rotate(-14deg);filter:drop-shadow(0 .2em .3em rgba(10,0,30,.6))}
 [data-mode=tv] .struckby .santa3{width:94%;margin-inline:3%}[data-mode=tv] .struckby .bubble{font-size:.96em;padding:.5em .8em}
 [data-mode=tv] .fresh .s-open+.struckby .struck,[data-mode=tv] .fresh .s-reveal+.struckby .struck{animation:rstrike .8s var(--pop) backwards}[data-mode=tv] .fresh .s-open+.struckby .peeper{animation:rpeep .6s .55s var(--pop) backwards}@keyframes rstrike{from{opacity:0;transform:translateY(-38vh) rotate(-7deg)}}@keyframes rpeep{from{opacity:0;transform:translateY(1.500em) rotate(20deg) scale(.4)}}
+
+/* names never split mid-word: the faces of whoever picked them drop underneath instead */
+[data-mode=tv] .opts.faces .opt{flex-wrap:wrap;row-gap:.25em}[data-mode=tv] .opts.faces .tx{flex:1 1 min-content;min-width:min-content;max-width:100%;overflow-wrap:break-word}
+
+/* mystery interruption: ten seconds of nobody knowing what's coming */
+[data-mode=tv] .mystery .bcount{margin:0;font:700 9.500em/1 var(--display);color:#ffe08a;text-shadow:0 .02em 0 #f0b545,0 .04em 0 #b9760f,0 .06em 0 #7d4a08,0 .1em .12em rgba(40,0,8,.6)}[data-mode=tv] .mystery>.ric{width:7em;height:7em;animation:honk .5s ease-in-out infinite alternate}
+@keyframes honk{from{transform:rotate(-7deg)}to{transform:rotate(7deg) scale(1.06)}}
+/* the unmasking: caught or not, then what the elf did and who got them */
+[data-mode=tv] .unmask{gap:.35em}[data-mode=tv] .unmask .champ .av{font-size:3em}[data-mode=tv] .unmask .huge{font-size:3.200em}[data-mode=tv] .unmask .stamp{font-size:2.700em;margin:.1em 0 .25em}[data-mode=tv] .step2 .corner{display:none}
+[data-mode=tv] .elfsum{gap:1.200em;width:94%}[data-mode=tv] .elfsum>div{border-radius:1em;padding:.75em 1.100em .8em}[data-mode=tv] .elfsum h2{font-size:1.500em}[data-mode=tv] .elfsum p{font-size:1.200em;line-height:1.3}[data-mode=tv] .elfsum .pts{font-size:1.450em}
+
+/* the rules screen also has to fit the ready row, so its cards are a little shorter */
+[data-mode=tv] .r-how .rbody{gap:1.200vh}[data-mode=tv] .r-how .steps3{gap:.7em}[data-mode=tv] .r-how .steps3 .gcard{padding-block:.55em;min-height:0}[data-mode=tv] .r-how .steps3 .gcard p{font-size:1.450em;line-height:1.15}[data-mode=tv] .r-how .rtitle{font-size:2.700em}[data-mode=tv] .r-how .rfoot{font-size:1.100em}

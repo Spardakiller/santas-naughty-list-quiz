@@ -58,7 +58,7 @@ The players are two children and three adults. Before publishing, look at every 
 What they say is `WELCOME` in `app.js`. How they look is `theme/rules.js` (cards, titles, badges, progress) and `theme/rules.css` (stage, garland, gold, glass and movement), so a change there shows on all ten.
 
 - **To swap an icon:** put a square PNG or WebP with a clear background in `public/assets/rules`, then change its name in `RULE_ICONS` at the top of `rules.js`. You can also pick how it moves and its glow colour there.
-- **Moving through them:** arrow keys, Page Up and Page Down, swiping, or Back and Next on the TV. The host's page does the same. Players can only look back on their own phone.
+- **Moving through them:** Back and Next on the host's page. The TV has no buttons, but arrow keys, Page Up, Page Down and swiping still work there. Players can only look back on their own phone.
 - The 3D pictures were modelled in `tools/rules-art` (three.js, then `pack.py`). That folder isn't published.
 
 ## The rest of the big screen
@@ -72,3 +72,12 @@ The lobby, countdowns, questions, Santa says, mission court, bets, elf, scores a
 
 ## The Secret Elf's banner
 When a prank lands, `elfBanner` in `theme/bigscreen.js` hangs a purple sign above Santa. It is outside the question panel on purpose, so it can't cover the answers. The powers themselves are `POWERS` in `app.js`, and their 3D pictures are the `pw-` files in `public/assets/rules`. `tools/replay/elf.py` plays all five with a TV, a host page and three phones.
+
+## Mystery interruptions, the blur and the round intros
+- **Mystery interruption:** once a round (every round except Sleigh Dash) a horn sounds, everyone gets a 10-second countdown (`MYSTERY`), then the challenge from `dares` appears. The host sees it early. The saved state is `burst` with a `showAt` time.
+- **Elf Emoji blur:** `haze` in `app.js`. It is timed for a 60-second clock and keeps its shape if the clock changes.
+- **Round intros:** `CHEEK` in `app.js`, one recording per line in `assets/voice`.
+
+## Branches
+Work goes on `dev`, with a commit message that tells Netlify to skip it. `main` is the live site, and only changes when the host says "push live".
+- **Clocks:** every question gets at least `MIN_SECS` (60). Only the clock or the host ends one, never everybody answering.

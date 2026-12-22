@@ -4,7 +4,7 @@
    "id": "pic",
    "name": "Unwrap the Picture",
    "type": "picture",
-   "secs": 30,
+   "secs": 60,
    "on": true,
    "qs": [
     {
@@ -91,7 +91,7 @@
    "id": "emo",
    "name": "Elf Emoji",
    "type": "emoji",
-   "secs": 20,
+   "secs": 60,
    "on": true,
    "qs": [
     {
@@ -184,7 +184,7 @@
    "id": "naughty",
    "name": "The Naughty List",
    "type": "naughty",
-   "secs": 20,
+   "secs": 60,
    "on": true,
    "qs": [],
    "half": true,
@@ -194,7 +194,7 @@
    "id": "fib",
    "name": "Festive Fibs",
    "type": "fib",
-   "secs": 25,
+   "secs": 60,
    "on": true,
    "qs": [
     {
@@ -242,7 +242,7 @@
    "id": "dood",
    "name": "Doodle Disaster",
    "type": "doodle",
-   "secs": 50,
+   "secs": 60,
    "on": true,
    "qs": [
     {

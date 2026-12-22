@@ -24,10 +24,17 @@ const Sound = {
     this.loop = setInterval(() => { const c = this.ctx; if (this.t < c.currentTime) this.t = c.currentTime + .05; while (this.t < c.currentTime + .35) { const i = this.n % 64, ch = chords[Math.floor(i / 16)], at = this.t - c.currentTime;
       if (i % 4 === 0) this.note(hz(ch[0] + (i % 8 ? 7 : 0)), at, .2, .13, 'triangle'); if (i % 2 === 0) this.note(hz(ch[hop[(i / 2) % 8]] + 12), at, .13, .045, 'square'); if (i % 4 === 2) this.noise(at, .06, .07, 7000); if (i % 16 === 14) this.note(hz(ch[3] + 24), at, .2, .05, 'sine'); this.n++; this.t += this.step; } }, 90);
   },
+  // A big daft air horn: three quick parps and a long one that droops at the end. The compressor stops it crackling on TV speakers.
+  horn() {
+    const c = this.ctx, t0 = c.currentTime + .03, out = c.createGain(), sq = c.createDynamicsCompressor(), f = c.createBiquadFilter(); out.gain.value = .65; f.type = 'peaking'; f.frequency.value = 1500; f.Q.value = .8; f.gain.value = 9; f.connect(sq); sq.connect(out); out.connect(c.destination);
+    [[0, .15], [.21, .15], [.42, .15], [.63, .95]].forEach(([at, len]) => { const t = t0 + at, g = c.createGain(), end = t + len; g.connect(f); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3, t + .015); g.gain.setValueAtTime(.3, end - .05); g.gain.exponentialRampToValueAtTime(.0001, end);
+      [[349, 0], [440, 0], [440, 9], [523, -7], [698, 5], [175, 0]].forEach(([hz, cents]) => { const o = c.createOscillator(); o.type = 'sawtooth'; o.detune.value = cents; o.frequency.setValueAtTime(hz * .93, t); o.frequency.exponentialRampToValueAtTime(hz, t + .04); if (len > .5) { o.frequency.setValueAtTime(hz, end - .3); o.frequency.exponentialRampToValueAtTime(hz * .86, end); } o.connect(g); o.start(t); o.stop(end + .02); }); });
+  },
   play(k) {
     if (!this.ok()) return;
     if (k === 'bells') for (let i = 0; i < 8; i++) { this.noise(i * .16, .1, .16, 6500); this.note(2100 + (i % 2) * 420, i * .16, .12, .05, 'sine'); }
     if (k === 'intro') { [523, 659, 784, 1047].forEach((f, i) => this.note(f, i * .13, .45, .2)); this.play('bells'); }
+    if (k === 'horn') this.horn();
     if (k === 'go') { this.note(392, 0, .14, .2); this.note(784, .14, .3, .2); }
     if (k === 'beep') this.note(620, 0, .16, .2, 'triangle');
     if (k === 'pop') this.note(420, 0, .1, .22, 'sine', 900);
