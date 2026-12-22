@@ -40,3 +40,5 @@
 .bliz{position:absolute;inset:-8px;z-index:3;display:grid;grid-template-columns:repeat(5,1fr);touch-action:none;cursor:grab}.bliz i{margin:-6px;border-radius:44%;background:radial-gradient(circle at 40% 30%,#fff 30%,#dcefff 75%,#b9dcf2);transition:opacity .25s,transform .25s}.bliz i.off{opacity:0;transform:scale(.4) translateY(30px)}
 [data-mode=tv] .struck{font-size:1.15em;border-radius:.7em;padding:.4em .9em}[data-mode=tv] .struck svg{width:2.6em;height:2.6em}
 @media(prefers-reduced-motion:reduce){.mess.jumble .opt{animation:none}}
+/* make room on the TV when the elf's banner is up */
+[data-mode=tv] .sheet:has(.struck) .split .opts{gap:.3em}[data-mode=tv] .sheet:has(.struck) .split .opt{min-height:2.15em;padding:.42em .7em .2em;font-size:1.02em}[data-mode=tv] .sheet:has(.struck) .split h1.q{font-size:1.7em}[data-mode=tv] .sheet:has(.struck) .split .wrap,[data-mode=tv] .sheet:has(.struck) .split .sketch{width:min(41vh,26vw);height:min(41vh,26vw)}[data-mode=tv] .sheet:has(.struck) .cluepic{width:34vw}[data-mode=tv] .sheet:has(.struck) .split .n6 .opt{min-height:1.8em;padding:.28em .7em .12em}

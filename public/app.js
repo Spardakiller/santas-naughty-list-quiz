@@ -238,7 +238,7 @@ const H = {
     const used = (S.gen && S.gen.e === e && S.gen.used) || [], lastElf = S.gen && S.gen.elf;
     S.gen = { rid: rd.id, e, qs: [], fib: {}, used, pw, pws: pws.concat(pw), pranks: [], dares: (S.gen && S.gen.e === e && S.gen.dares) || [] }; if (rd.type === 'naughty') S.gen.qs = genNaughty(rd); if (rd.type === 'picture') S.gen.qs = genPicture(rd); if (rd.type === 'doodle') S.gen.qs = genDoodle(rd);
     // One secret elf per round. Never the same person twice running, so nobody can work it out for certain.
-    const pool = ids.filter(id => id !== lastElf), elf = ids.length > 2 ? pick(pool) : null;
+    const pool = ids.filter(id => id !== lastElf), elf = ids.length > 2 ? (r === 0 && ids.includes(NN.firstElf) ? NN.firstElf : pick(pool)) : null; // the practice version makes you the elf first, so you can try it
     let deck = shuffled((S.quiz.missions || []).filter(m => !used.includes(m))); if (deck.length < ids.length) { deck = shuffled(S.quiz.missions || []); used.length = 0; }
     // Up to two missions a round are personal: get someone to say the thing they always say.
     const personal = shuffled(ids).map(t => [t, ((S.signup[t] || {}).phrase || '').trim()]).filter(x => x[1]).map(x => [x[0], 'Get ' + pname(x[0]) + ' to say "' + x[1] + '"']).filter(x => !used.includes(x[1])).slice(0, 2);
