@@ -991,7 +991,7 @@ async function hostReady() {
   if (!me.isHost || ui.view !== 'host') return; const auto = NN.url || location.origin + '/';
   if (!store.cache.has('host/quiz')) { try { const q = await (await fetch('questions.json')).json(); await store.set('host/quiz', q); S.quiz = q; schedule(); } catch (e) { toast("The questions didn't load. Reload this page."); } }
   // Missions that have been retired since the questions were first saved.
-  const old = S.quiz && (S.quiz.missions || []).indexOf('Get the quizmaster to repeat something three times.'); if (old >= 0 && S.quiz) { const q = clone(S.quiz); q.missions[old] = 'Bring the quizmaster a snack and bow as you hand it over.'; S.quiz = q; store.set('host/quiz', q).catch(saveErr); }
+  const had = store.cache.get('host/quiz'), old = had ? (had.missions || []).indexOf('Get the quizmaster to repeat something three times.') : -1; if (old >= 0) { const q = clone(had); /* S.quiz isn't filled in yet at this point on a page load */ q.missions[old] = 'Bring the quizmaster a snack and bow as you hand it over.'; S.quiz = q; store.set('host/quiz', q).catch(saveErr); }
   if (!store.cache.has('game/state')) setState({ status: 'lobby', epoch: now() });
   const c = store.cache.get('game/config') || {}; if (!c.joinUrl) { S.config = Object.assign({}, c, { joinUrl: auto }); await store.set('game/config', S.config).catch(saveErr); } if (S.quiz) ideas();
 }
