@@ -31,3 +31,12 @@
 /* the pre-round check on the TV */
 [data-mode=tv] .check3{gap:.75em}.ctop{display:flex;align-items:baseline;justify-content:space-between;gap:1em;width:100%}[data-mode=tv] .ctop p{font-size:1.4em}[data-mode=tv] .ctop b{color:var(--gold)}[data-mode=tv] .check3 .tour svg{width:5.4em;height:5.4em}[data-mode=tv] .check3 .tour li{padding:.8em .9em;gap:.4em}[data-mode=tv] .check3 .tour p{font-size:1.18em}
 [data-mode=tv] .rulesp .how{font-size:1.55em!important}[data-mode=tv] .court .crew{gap:1.2em}[data-mode=tv] .court .crew .mem{flex:0 0 auto;max-width:none}[data-mode=tv] .court .crew .mem b{max-width:none}
+/* the Secret Elf's powers */
+.powr{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;margin-bottom:10px}.powr svg{width:64px;height:64px;border-radius:14px;padding:6px;background:linear-gradient(160deg,#4a5fe0,#131c60)}.powr b{display:block;color:var(--gold);font:700 1.15em var(--display)}
+.pocket .faces-pick,.card.secret .faces-pick{margin-top:8px}.secret .faces-pick button.face:not(.on){--b:#2f43ad;--lo:#121b57;color:#fff;text-shadow:none;background:linear-gradient(180deg,rgba(255,255,255,.3),transparent 47%) padding-box,linear-gradient(180deg,var(--b),var(--b)) padding-box,var(--metal) border-box}
+.pranked,.struck{display:flex;align-items:center;gap:12px;color:#fff;background:linear-gradient(160deg,#6a34b0,#33115c);border-radius:16px;padding:9px 13px;box-shadow:inset 0 0 0 2px #d9a8ff}.pranked svg,.struck svg{flex:none;width:42px;height:42px}.pranked b,.struck b{color:#ffe39a}
+.mess{position:relative}.mess.flip>*{transform:rotate(180deg);transition:transform .5s var(--spring)}.fresh .mess.flip>*{animation:flipover .6s var(--spring) both}@keyframes flipover{from{transform:rotate(0)}to{transform:rotate(180deg)}}
+.mess.jumble .opt{animation:wobble .35s ease-in-out infinite alternate}@keyframes wobble{from{transform:rotate(-1deg)}to{transform:rotate(1deg)}}
+.bliz{position:absolute;inset:-8px;z-index:3;display:grid;grid-template-columns:repeat(5,1fr);touch-action:none;cursor:grab}.bliz i{margin:-6px;border-radius:44%;background:radial-gradient(circle at 40% 30%,#fff 30%,#dcefff 75%,#b9dcf2);transition:opacity .25s,transform .25s}.bliz i.off{opacity:0;transform:scale(.4) translateY(30px)}
+[data-mode=tv] .struck{font-size:1.15em;border-radius:.7em;padding:.4em .9em}[data-mode=tv] .struck svg{width:2.6em;height:2.6em}
+@media(prefers-reduced-motion:reduce){.mess.jumble .opt{animation:none}}
