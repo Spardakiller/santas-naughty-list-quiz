@@ -1,0 +1,22 @@
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import { T, m, G, at, ball, cyl, ext, shape, stage, lathe } from './kit.js';
+let sd = 7; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+// Garland: 26 wide, about 3 tall. Three swags, thickest in the middle.
+const W = 26, f = x => { const t = (x / W + .5) * 3, q = (t % 1 + 1) % 1; return 1.05 - 1.25 * (1 - (2 * q - 1) ** 2); };
+const holly = s => { const leaf = (a, l) => { const o = ext(shape(p => { p.moveTo(0, 0); for (const k of [1, -1]) { const n = 4; for (let i = 0; i < n; i++) { const i2 = k > 0 ? i : n - 1 - i, y0 = l * i2 / n, y1 = l * (i2 + 1) / n, w = Math.sin((i2 + .8) / (n + .6) * 3.14) * l * .34; if (k > 0) { p.quadraticCurveTo(w * .45, (y0 + y1) / 2, k * w, y1 - .02); p.quadraticCurveTo(w * .5, y1, w * .55, y1 + l * .06); } else { p.quadraticCurveTo(-w * .5, y1, -w, y1 - .02); p.quadraticCurveTo(-w * .45, (y0 + y1) / 2, -w * .5, y0); } } if (k > 0) p.lineTo(0, l * 1.12); } p.closePath(); }), .03, .035, m.holly); return at(o, 0, 0, .75, -.25, 0, a); }; return at(G(leaf(1.25, 1.25), leaf(-1.25, 1.25), leaf(2.5, 1.0), leaf(-2.5, 1.0), at(ball(.24, m.red), -.2, .05, 1.0), at(ball(.25, m.red), .2, .1, 1.0), at(ball(.23, m.red), 0, .4, .98), at(ball(.22, m.red), .02, -.2, 1.05)), 0, 0, 0, 0, 0, 0, s); };
+function garland() {
+  const g = new T.Group(), n = 9000, cone = new T.ConeGeometry(.026, .62, 5); cone.translate(0, .31, 0);
+  const im = new T.InstancedMesh(cone, new T.MeshStandardMaterial({ roughness: .6 }), n), d = new T.Object3D(), up = new T.Vector3(0, 1, 0), c = new T.Color();
+  for (let i = 0; i < n; i++) { const x = (R() - .5) * (W + 1), mid = Math.exp(-(((x) / 5) ** 2)), a = R() * 6.283, sl = (f(x + .05) - f(x - .05)) / .1, dir = x < 0 ? 1 : -1; const v = new T.Vector3(.75 * -dir, .75 * -dir * sl + Math.sin(a) * .95, Math.cos(a) * .95).normalize(); d.position.set(x, f(x) + (R() - .5) * .16, (R() - .5) * .2); d.quaternion.setFromUnitVectors(up, v); d.scale.set(1, .8 + R() * .5 + mid * .5, 1); d.updateMatrix(); im.setMatrixAt(i, d.matrix); c.setHSL(.34 + R() * .05, .7, .05 + R() * R() * .17); im.setColorAt(i, c); }
+  im.castShadow = im.receiveShadow = true; g.add(im, at(holly(1.15), 0, f(0) + .15, .3), at(holly(.85), -W / 6, f(-W / 6) - .1, .3), at(holly(.85), W / 6, f(W / 6) - .1, .3)); return g;
+}
+const cols = [0xffc238, 0xff2f45, 0x25c96a, 0x3d86ff];
+function bulbs(lit, which) { const g = new T.Group(); let i = 0; for (let x = -W / 2 + .7; x < W / 2; x += 1.02, i++) { if (Math.abs(x) < .9 || (which !== undefined && i % 2 !== which)) continue; const c = cols[i % 4], mt = new T.MeshPhysicalMaterial({ color: c, emissive: c, emissiveIntensity: lit ? 1.1 : .32, roughness: .15, clearcoat: 1 }), b = G(at(cyl(.1, .1, .2, m.gold), 0, .02), at(lathe([[0, -.78], [.12, -.68], [.21, -.42], [.17, -.16], [.08, -.06]], mt), 0, 0)); g.add(at(b, x, f(x) - .42, .85, 0, 0, Math.sin(i * 2.3) * .35, 1.12)); } return g; }
+const cam = new T.OrthographicCamera(-W / 2, W / 2, 1.9, -2.0, .1, 40); cam.position.set(0, 0, 12);
+const st = stage(2600, 390, cam); const wire = new T.Group();
+window.garland = () => st.shot(G(garland(), bulbs(false))); window.lit = w => st.shot(bulbs(true, w));
+// Snow cap: soft heap along the top edge that spills down one corner.
+window.snowcap = () => { const cm = new T.OrthographicCamera(-.5, 5.3, 1.0, -2.437, .1, 20); cm.position.set(0, 0, 8); const s = stage(1080, 640, cm); const o = ext(shape(p => { p.moveTo(.0, -1.75); p.bezierCurveTo(-.16, -1.0, -.1, .1, .5, .32); p.bezierCurveTo(1.2, .62, 1.9, .3, 2.5, .42); p.bezierCurveTo(3.2, .56, 3.9, .22, 4.75, .02); p.bezierCurveTo(4.1, -.2, 3.7, -.05, 3.3, -.16); p.bezierCurveTo(2.9, -.5, 2.5, -.42, 2.15, -.2); p.bezierCurveTo(1.7, -.62, 1.25, -.55, .95, -.42); p.bezierCurveTo(.55, -.4, .6, -.9, .42, -1.1); p.bezierCurveTo(.3, -1.3, .3, -1.7, .0, -1.75); }), .12, .16, new T.MeshPhysicalMaterial({ color: 0xf3f8ff, roughness: .8, sheen: 1, sheenColor: new T.Color(0x9fc4ff) })); o.geometry.computeVertexNormals(); return s.shot(o); };
+window.ready = true;
+</script>

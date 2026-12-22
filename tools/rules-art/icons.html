@@ -1,0 +1,8 @@
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import { T, stage } from './kit.js'; import { ICONS, POSE } from './icons.js';
+const cam = new T.PerspectiveCamera(24, 1, .1, 50); cam.position.set(0, .25, 8.6); cam.lookAt(0, 0, 0);
+window.S = {}; window.names = Object.keys(POSE);
+window.go = (k, n, rot) => { const s = S[n] = S[n] || stage(n, n, cam), o = new T.Group(), g = ICONS[k](), b = new T.Box3().setFromObject(g), c = b.getCenter(new T.Vector3()), z = b.getSize(new T.Vector3()); g.position.sub(c); o.add(g); const p = POSE[k] || [.1, 0]; o.rotation.set(p[0], rot === undefined ? p[1] : rot, 0); o.scale.setScalar((k === 'santa' ? 3.25 : 2.95) / Math.max(z.x, z.y, 1)); return s.shot(o); };
+window.ready = true;
+</script>

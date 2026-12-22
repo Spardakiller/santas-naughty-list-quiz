@@ -39,15 +39,15 @@ const hostName = () => S.config.hostName || HOST_NAME, hn = t => t.replace('{hos
 /* l = the lines read out (each has a recording, so changing one means recording it again).
    c = the picture card that goes with each line: [picture, name, when, how]. Keep these short enough for a child to read. */
 const WELCOME = [
-  { k: 'hello', t: 'Ho ho ho! Welcome!', l: ['This is The Naughty or Nice Show.', 'Five rounds. Thirty-ish minutes. One champion.', 'Get a drink, get a snack, and get your phone out.'], say: 'Welcome everybody in. Wait until they have all stopped looking for a charger.' },
+  { k: 'hello', t: 'Ho ho ho! Welcome!', i: ['show', 'rounds', 'snack'], l: ['This is The Naughty or Nice Show.', 'Five rounds. Thirty-ish minutes. One champion.', 'Get a drink, get a snack, and get your phone out.'], say: 'Welcome everybody in. Wait until they have all stopped looking for a charger.' },
   { k: 'host', t: 'Please welcome your host', l: ['He has eaten nine mince pies today, and that was breakfast.', 'He once lost a staring contest with a sprout.', 'His word is final, even when he is wrong.'], say: 'This is your big entrance. Milk it. Bow. Demand more applause.' },
   { k: 'meet', t: 'Meet the suspects', l: ['Santa has given everyone an elf name.', 'You must answer to it all evening.'], say: 'Read out each elf name. Get everyone to stand up and wave.' },
   { k: 'play', t: 'How to play', c: [['tv', 'Watch the TV', '', 'Questions and pictures show up there.'], ['tap', 'Tap, then lock in', 'Every question', 'Your phone shows what you picked before you lock it in.'], ['fast', 'Be right and quick', '', 'Right gets 100 points. Speed adds up to 100 more.']], l: ['Watch the TV. Answer on your phone.', 'Tap an answer, then tap Lock in. You can\u2019t change it after that.', 'Be right and be quick. Faster means more points.'], say: 'Check everyone can see the TV and has their phone in their hand.' },
   { k: 'extra', t: 'Watch out for these', c: [['gold', 'Golden question', 'Once a round', 'The countdown turns gold. Get it right for double points.'], ['santa', 'Santa says', 'Once a round', 'Be the first to do it! Your host picks the winner, who gets 100 points.'], ['streak', 'Hot streak', 'Any time', 'Get 3 right in a row for 25 extra points. Keep going to keep earning.']], l: ['Golden question: worth double points.', 'Santa says: be the first to do it, and win a hundred points.', 'Three right in a row wins a bonus every time.'], say: 'Warn them that Santa says involves getting off the sofa.' },
   { k: 'secret', t: 'Keep your phone secret', c: [['mission', 'Secret mission', 'During every round', 'Do it, then claim it on your phone. After the round, everyone votes on it. 50 points.'], ['elf', 'Secret Elf', 'One player each round', 'Talk people into wrong answers, but don\u2019t get caught.'], ['accuse', 'The truth comes out', 'After every round', 'Accuse the elf, then vote on who really did their mission.']], foot: ['bet', 'Before each round, you can also bet on who will win it. Get it right for 75 points.'], l: ['Every round, your phone gives you a secret mission.', 'One of you is the Secret Elf, trying to make everyone get things wrong.', 'It all comes out at the end of each round.'], say: 'Look at them all suspiciously, one at a time.' },
   { k: 'power', t: 'Your two tricks', c: [['joker', 'Joker', 'Before a round starts', 'Tap Play my joker now. All your question points are doubled for that round.'], ['snow', 'Snowball', 'After an answer is shown', 'Throw it at someone to cover their next question for 5 seconds. Win a round and you get another!']], foot: ['', 'Everyone starts with one of each. Choose your victim wisely. They know where you sleep.'], l: ['Joker: doubles your points for one round.', 'Snowball: covers someone\u2019s screen for five seconds. Win a round, and you get another!', 'Choose your victim wisely. They know where you sleep.'], say: 'Remind them they start with one of each, and that winning a round earns another snowball.' },
-  { k: 'rules', t: 'House rules', l: ['No peeking at other phones.', 'No sulking. Grown-ups, this means you.', 'Anyone who trumps must own up.'], say: 'Read these very seriously, like a judge.' },
-  { k: 'ask', t: 'Any questions?', l: ['If you are stuck, confused or suspicious, ask your host.', 'That is {host}. He is the one with the power.', 'All clear? Press I\u2019m ready on your phone.'], say: 'Ask if anyone has questions, and answer them now. You can go on when everyone has pressed ready.' },
+  { k: 'rules', t: 'House rules', i: ['peek', 'sulk', 'trump'], l: ['No peeking at other phones.', 'No sulking. Grown-ups, this means you.', 'Anyone who trumps must own up.'], say: 'Read these very seriously, like a judge.' },
+  { k: 'ask', t: 'Any questions?', i: ['ask', 'host', 'ready'], l: ['If you are stuck, confused or suspicious, ask your host.', 'That is {host}. He is the one with the power.', 'All clear? Press I\u2019m ready on your phone.'], say: 'Ask if anyone has questions, and answer them now. You can go on when everyone has pressed ready.' },
   { k: 'vote', t: 'So, are you naughty or nice?', l: ['Vote on your phone. Be honest. Santa already knows.'], say: 'Let them vote, laugh at the result, then start round 1.' }
 ];
 const ELF1 = ['Sparkle', 'Jingle', 'Tinsel', 'Wobbly', 'Snowy', 'Figgy', 'Twinkle', 'Crumbly', 'Nutmeg', 'Giddy', 'Pickle', 'Bouncy', 'Merry', 'Soggy', 'Cheeky', 'Fluffy'], ELF2 = ['McSprout', 'Bauble-Bottom', 'Puddingpants', 'Gravyboots', 'Snozzlewick', 'Trifletoes', 'Crackerbum', 'Mincepie', 'Von Stocking', 'Snowpants', 'Fizzlewhiskers', 'Candysocks', 'Turkeytrousers', 'Bellybells', 'Frostybritches', 'Gigglemitten'];
@@ -426,6 +426,20 @@ function paintAll() {
   document.querySelectorAll('canvas.sketch').forEach(cv => { const mine = cv.id === 'pad', d = S.draws[c.drawer]; Pad.paint(cv, mine ? Pad.strokes : d && d.q === c.id ? d.s : []); if (mine) Pad.bind(cv); });
 }
 
+/* ---------- moving through the opening screens with the arrow keys, a swipe or the buttons ----------
+   The host moves the show. A player only moves their own phone, back over screens the TV has already shown. */
+function ruleStep(d) {
+  const s = st0(); if (s.status !== 'welcome') return;
+  if (document.body.dataset.mode === 'play') { const at = ui.look === undefined ? s.step : ui.look, to = Math.max(0, Math.min(s.step, at + d)); if (to === at) return; ui.look = to === s.step ? undefined : to; ui.lookLive = s.step; $('#app').dataset.dir = d < 0 ? 'back' : 'on'; lastFresh = '-'; return render(); }
+  if (!me.isHost || (ui.view === 'host' && ui.tab !== 'game')) return;
+  if (d < 0) return s.step ? H.welBack() : undefined;
+  if (gated() && waiting().length) return toast('Still waiting for ' + names(waiting()) + ' to press ready.');
+  if (s.step + 1 >= WELCOME.length) return toast('That\u2019s the last one. Press ' + (ui.view === 'tv' ? 'Round 1' : 'Go to round 1') + ' when everyone has voted.');
+  H.welNext();
+}
+const KEYS = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 };
+P.lookBack = () => ruleStep(-1); P.lookOn = () => ruleStep(1);
+
 /* ---------- pieces used on more than one screen ---------- */
 const timer = () => '<div class="tm" role="timer" aria-label="Time left"><div class="tm-track"><div class="tm-bar"></div><span class="tm-s">' + SLEIGH + '</span></div><b class="tm-num"></b></div>';
 // The order the paper comes off in: a fixed shuffle, with the giveaway squares of our own pictures saved until last.
@@ -489,10 +503,8 @@ function playView() {
   let h = '<header class="top">' + who(me.id) + (st === 'lobby' || st === 'welcome' ? '' : '<span class="place">' + ordinal(mine.rank) + '</span><b class="score">' + fmt(mine.t) + '</b>') + '</header>';
   if (st === 'lobby') return h + '<div class="card mid"><h1>You\'re in!</h1><p>Look at the TV. The host starts the show when everyone has joined.</p><button class="alt" data-act="edit">Change my answers</button></div>' + tease() + steps('How it works', [['selfie', 'Watch the TV', 'The questions show up there.'], ['buzz', 'Answer on your phone', 'Tap an answer, then lock it in. Fast is good.'], ['gift', 'Guard your secrets', 'Your phone gives you one every round. Hide it.']], true);
   if (st === 'welcome') {
-    const w = WELCOME[s.step] || WELCOME[0], v = privOf(me.id).vote;
-    if (w.k === 'vote') return h + '<div class="card mid"><h1>' + w.t + '</h1><div class="tf"><button class="opt c0' + (v === 'naughty' ? ' sel' : '') + '" data-act="vote" data-k="naughty" aria-pressed="' + (v === 'naughty') + '">Naughty</button><button class="opt c1' + (v === 'nice' ? ' sel' : '') + '" data-act="vote" data-k="nice" aria-pressed="' + (v === 'nice') + '">Nice</button></div></div>' + rxBar();
-    if (w.k === 'meet') return h + '<div class="card secret mid"><h2>Your elf name is</h2><p class="mission">' + esc(elfName(me.id)) + '</p><p>Stand up and give everyone a wave.</p></div>' + rxBar();
-    return h + '<div class="card"><h1>' + (w.k === 'host' ? esc(hostName()) : w.t) + '</h1>' + (w.k === 'host' ? hostStar() : '') + (w.c ? '<ol class="tour">' + w.c.map(c => '<li class="on">' + tourCard(c) + '</li>').join('') + '</ol>' + (w.foot ? '<p>' + w.foot[1] + '</p>' : '') : '<ol class="how">' + w.l.map(x => '<li><span>' + esc(hn(x)) + '</span></li>').join('') + '</ol>') + '</div>' + (w.k === 'ask' ? readyBtn() : '<p class="stuck">Got a question? Ask ' + esc(hostName()) + '.</p>' + rxBar());
+    if (ui.look !== undefined && ui.lookLive !== s.step) ui.look = undefined; const at = ui.look === undefined ? s.step : ui.look;
+    return phoneRules(WELCOME[at] || WELCOME[0], at, s.step, h);
   }
   if (st === 'intro') {
     const pr = privOf(me.id), bet = (pr.bet || {})[s.r], jk = pr.joker;
@@ -594,13 +606,7 @@ function tvView() {
   if (!ui.tvOn) return '<button class="tvgo" data-act="tvon">' + title() + '<span>Click to go full screen and switch the sound on</span></button>';
   if (st === 'lobby') { const ids = order(); if (!doors()) return '<div class="lobby shut"><div class="joinside">' + title() + '<p class="scan">The doors open soon. Find a seat, charge your phone and hide the good biscuits.</p>' + tease() + '</div>' + SANTA + '</div>'; return '<div class="lobby">' + '<div class="marquee"><div class="qrside">' + qr(520) + '<p>' + esc((S.config.joinUrl || '').replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</p></div></div><div class="joinside">' + title() + '<p class="scan">Scan with your phone camera to play</p><div class="crowd">' + (ids.map(id => '<div>' + av(id) + '<b>' + esc(pname(id)) + '</b></div>').join('') || '<p>Who will be first in?</p>') + '</div>' + tease() + '</div>' + SANTA + '</div>'; }
   if (st === 'welcome') {
-    const w = WELCOME[s.step] || WELCOME[0], ln = '<ol class="lines">' + w.l.map((x, i) => '<li class="' + (i <= ui.line ? 'on' : '') + '">' + esc(hn(x)) + '</li>').join('') + '</ol>';
-    if (w.k === 'hello') return '<section class="wel">' + title() + ln + '</section>' + santaCol('open', 'hello');
-    if (w.k === 'host') return '<section class="wel hosty">' + hostStar() + '<div><p class="pre">' + w.t + '</p><h1>' + esc(hostName()) + '</h1>' + ln + '</div></section>' + santaCol('host', 'h');
-    if (w.k === 'meet') return '<section class="sheet mid"><h1>' + w.t + '</h1><p class="lead">' + w.l.join(' ') + '</p><div class="crowd big elves">' + order().map(id => '<div>' + av(id) + '<b>' + esc(pname(id)) + '</b><span>' + esc(elfName(id)) + '</span></div>').join('') + '</div></section>' + santaCol('meet', 'm');
-    if (w.k === 'vote') { const g = k => order().filter(id => privOf(id).vote === k); return '<section class="sheet mid"><h1>' + w.t + '</h1><p class="lead">' + w.l[0] + '</p><div class="ballot">' + [['naughty', 'Naughty', 'c0'], ['nice', 'Nice', 'c1']].map(x => '<div class="opt ' + x[2] + '"><b>' + x[1] + '</b><div>' + g(x[0]).map(id => av(id)).join('') + '</div></div>').join('') + '</div></section>' + santaCol('meet', 'v'); }
-    if (w.c) return '<section class="sheet tourp"><h1>' + w.t + '</h1><ol class="tour n' + w.c.length + '">' + w.c.map((c, i) => '<li class="' + (i <= ui.line ? 'on' : '') + '">' + tourCard(c) + '</li>').join('') + '</ol>' + (w.foot ? '<p class="foot">' + (w.foot[0] ? actArt(w.foot[0]) : '') + '<span>' + w.foot[1] + '</span></p>' : '') + '</section><aside class="host-santa"><p class="bubble joke">' + esc(joke()) + '</p><div class="portrait sm">' + hostArt() + '</div></aside>';
-    return '<section class="sheet wrule"><h1>' + w.t + '</h1>' + ln + (w.k === 'ask' ? readyRow() : '') + '</section><aside class="host-santa"><p class="bubble">' + (w.k === 'ask' ? 'Ask me anything. Except my age.' : esc(hostName()) + ' will explain.') + '</p><div class="portrait sm">' + hostArt() + '</div></aside>';
+    return tvRules(WELCOME[s.step] || WELCOME[0], s.step || 0);
   }
   if (st === 'intro') {
     const top = '<div class="itop">' + icon(s.rd.type) + '<div><p>' + (s.chk ? 'Next up, round ' : 'Round ') + (s.r + 1) + ' of ' + s.rn + '</p><h1>' + esc(s.rd.name) + '</h1></div></div>';
@@ -856,6 +862,7 @@ function render() {
   const app = $('#app'), b = document.body, mode = ui.view === 'tv' && me.isHost ? 'tv' : ui.view === 'host' && me.isHost ? 'host' : 'play';
   if (b.dataset.mode !== mode) b.dataset.mode = mode;
   const pl = mode === 'host' ? '' : placeNow(), sc = $('#scene'); if (sc.dataset.k !== pl) { sc.dataset.k = pl; sc.innerHTML = pl ? sceneSvg(pl) : ''; b.dataset.place = pl; }
+  const s0 = st0(), tour = s0.status === 'welcome' && mode !== 'host' && (mode !== 'tv' || (ui.tvOn && !(innerHeight > innerWidth && innerWidth < 800))); if (tour) { b.dataset.tour = '1'; if (ui.lastStep !== s0.step) { app.dataset.dir = s0.step < ui.lastStep ? 'back' : 'on'; ui.lastStep = s0.step; } } else delete b.dataset.tour;
   const html = view(), key = mode + screenKey() + ui.tab; lastKey = tickKey();
   if (html !== lastHtml) {
     const keep = {}, ae = document.activeElement; app.querySelectorAll('input[id],textarea[id]').forEach(el => { if (el.type !== 'file' && !el.dataset.bind) keep[el.id] = el.value; });
@@ -867,7 +874,7 @@ function render() {
     app.querySelectorAll('[data-qr]').forEach(el => { if (window.QRCode) new QRCode(el, { text: el.dataset.qr, width: Number(el.dataset.size), height: Number(el.dataset.size), correctLevel: QRCode.CorrectLevel.M }); });
     if (key !== lastFresh) { if (mode === 'play' && lastFresh) window.scrollTo(0, 0); lastFresh = key; announce(); if (mode === 'play') { const x = eff(); if (x === 'open' || x === 'burst') buzz(80); if (x === 'court') { const v = st0().verdict, mine = st0().who === me.id; if (!v) buzz(mine ? [60, 60, 60, 60, 200] : 60); else if (mine) { Burst.fire(v === 'yes' ? 'nice' : 'naughty', innerWidth / 2, 220, 90); Fx.play(v === 'yes' ? 'tada' : 'trombone'); buzz(v === 'yes' ? [40, 40, 140] : 300); } } if (x === 'reveal' && st0().cur) { const won = ((S.scores.q[st0().cur.id] || {})[me.id] || 0) > 0; if (won) Burst.fire('nice', innerWidth / 2, 190, 40); Fx.play(won ? 'chime' : 'trombone'); } if (x === 'reveal' && st0().cur && ((S.scores.q[st0().cur.id] || {})[me.id] || 0) > 0) buzz([40, 40, 140]); } if (mode === 'tv') cue(); }
   }
-  paintAll(); tickDom(); dress(); if (NN.drawn) NN.drawn();
+  paintAll(); tickDom(); dress(); ruleSpot(); if (NN.drawn) NN.drawn();
 }
 const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
 function announce() { const s = st0(), c = s.cur, st = eff(); if (ui.view !== 'play' || !S.players[me.id]) return; $('#live').textContent = st === 'open' && c ? 'New question. ' + c.prompt : st === 'closed' ? 'Time is up.' : ''; }
@@ -936,7 +943,7 @@ async function boot() {
   window.addEventListener('message', ev => { const d = $('#trybox'); if (d && ev.origin === location.origin && ev.data && ev.data.tryClose) d.close(); });
   document.addEventListener('click', onClick); document.addEventListener('input', onInput); document.addEventListener('change', onInput);
   document.addEventListener('toggle', ev => { if (ev.target.id === 'peekd') ui.peek = ev.target.open; if (ev.target.id === 'snowd') ui.snowOpen = ev.target.open; if (ev.target.id === 'secd') ui.secOpen = ev.target.open; }, true);
-  document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && (ev.target.id || '').startsWith('fib_')) P.fib(); if (ev.key === 'Enter' && ev.target.id === 'pin') pinIn(); if (ui.view === 'tv' && ev.key === 'm') { Fx.flip(); toast(Fx.want() ? 'Sound on' : 'Sound off'); } });
+  document.addEventListener('keydown', ev => { if (KEYS[ev.key] && !ev.repeat && !ev.altKey && !ev.ctrlKey && !ev.metaKey && st0().status === 'welcome' && !ev.target.closest('input,textarea,select')) { ev.preventDefault(); return ruleStep(KEYS[ev.key]); } if (ev.key === 'Enter' && (ev.target.id || '').startsWith('fib_')) P.fib(); if (ev.key === 'Enter' && ev.target.id === 'pin') pinIn(); if (ui.view === 'tv' && ev.key === 'm') { Fx.flip(); toast(Fx.want() ? 'Sound on' : 'Sound off'); } });
   if (!await store.init()) { ui.failed = 'Check the Wi-Fi, then reload this page.'; return render(); }
   const h = (location.hash || '').slice(1); ui.view = ['host', 'tv'].includes(h) ? h : 'play'; ui.goJoin = h === 'join';
   const got = k => { S.loaded[k] = 1; if (S.loaded.state && S.loaded.players && S.loaded.scores) ui.ready = true; schedule(); };
@@ -948,7 +955,7 @@ async function boot() {
   ['answers', 'priv', 'secret', 'signup', 'pics'].forEach(k => store.onCol(k, o => { S[k] = o; schedule(); }));
   store.onCol('draws', o => { S.draws = o; if (ui.view === 'tv') paintAll(); });
   if (NN.boot) NN.boot(); hostReady(); window.addEventListener('hashchange', () => location.reload());
-  setTimeout(() => { if (ui.view !== 'host') Object.values(PICS).map(p => (/href="([^"]+)/.exec(p[1]) || [])[1]).concat(Object.values(CLUES)).filter(Boolean).forEach(u => { new Image().src = u; }); }, 2500); // fetch the pictures early, so none is late to its own unwrapping
+  setTimeout(() => { if (ui.view !== 'host') preloadRules(); if (ui.view !== 'host') Object.values(PICS).map(p => (/href="([^"]+)/.exec(p[1]) || [])[1]).concat(Object.values(CLUES)).filter(Boolean).forEach(u => { new Image().src = u; }); }, 2500); // fetch the pictures early, so none is late to its own unwrapping
   window.addEventListener('resize', () => { if (ui.view === 'tv') schedule(); });
   setInterval(tick, 200); setInterval(() => { if (me.isHost && ui.view === 'host') schedule(); }, 20000);
 }

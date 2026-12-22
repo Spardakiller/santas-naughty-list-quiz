@@ -53,3 +53,10 @@ After the accusations, everyone who claimed their mission goes on trial (`H.cour
 
 ## Rule for every change
 The players are two children and three adults. Before publishing, look at every change on all three screens: a small phone (375 wide), the TV (16:9, nothing cut off, readable from the sofa) and the host page. Each phone screen should make it obvious what to tap, and any screen where people wait shows a comment about the host (`JOKES` in `app.js`). The opening act's picture cards are the `c` lists in `WELCOME`.
+
+## The ten opening screens
+What they say is `WELCOME` in `app.js`. How they look is `theme/rules.js` (cards, titles, badges, progress) and `theme/rules.css` (stage, garland, gold, glass and movement), so a change there shows on all ten.
+
+- **To swap an icon:** put a square PNG or WebP with a clear background in `public/assets/rules`, then change its name in `RULE_ICONS` at the top of `rules.js`. You can also pick how it moves and its glow colour there.
+- **Moving through them:** arrow keys, Page Up and Page Down, swiping, or Back and Next on the TV. The host's page does the same. Players can only look back on their own phone.
+- The 3D pictures were modelled in `tools/rules-art` (three.js, then `pack.py`). That folder isn't published.
