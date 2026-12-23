@@ -30,3 +30,9 @@ function elfBanner(p, rev) {
   const n = esc(pname(p.t)), [t, say] = rev ? (p.hit ? ['The jinx worked!', n + ' got it wrong.'] : ['The jinx failed!', n + ' got it right.']) : ['The Secret Elf strikes!', p.k === 'jinx' ? 'Somebody has been jinxed. Get it wrong and the elf scores.' : POWERS[p.k].hit.replace('{n}', n)];
   return '<div class="struck">' + ruleIcon('pw-' + p.k) + '<img class="peeper" src="' + RULE_ART + 'elf.webp" alt=""><b>' + t + '</b><p>' + say + '</p></div>';
 }
+
+/* Half time: a clock, the top three so far, and the voice's words as he says them. */
+function halfTv(s) {
+  const top = board().slice(0, 3), say = HALF_SAY[Math.max(0, ui.line)];
+  return '<section class="sheet half">' + ruleTitle('Half time!') + '<div class="halfrow"><div class="halfart">' + ruleIcon('snack') + '</div><div class="halfclock"><span>Back in</span><b class="hclock">' + halfLeft() + '</b><i class="halfup" hidden>Back to your seats!</i></div><ol class="lb halftop">' + top.map(r => '<li><b class="rk">' + r.rank + '</b>' + who(r.id) + '<b class="tot">' + fmt(r.t) + '</b></li>').join('') + '</ol></div><p class="halfsay">' + say + '</p>' + (s.nextUp ? '<p class="lead">Next up: <b>' + esc(s.nextUp) + '</b></p>' : '') + '</section>' + santaCol('half', s.r);
+}

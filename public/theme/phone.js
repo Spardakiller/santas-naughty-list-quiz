@@ -3,7 +3,7 @@
    Each screen fits a small phone without scrolling: a top bar, the main part, then a dock with the three tricks and the Lock in button.
    This file only draws. The rules and scores are all in app.js. Styles are in phone.css. */
 
-const FITS = ['write', 'wrote', 'ready', 'count', 'reading', 'open', 'closed', 'reveal', 'mystery', 'telling', 'burst', 'burstend', 'accuse', 'accused'];
+const FITS = ['write', 'wrote', 'ready', 'count', 'reading', 'open', 'closed', 'reveal', 'mystery', 'telling', 'burst', 'burstend', 'accuse', 'accused', 'half'];
 const fits = () => !!S.players[me.id] && !showing() && (FITS.includes(eff()) || (eff() === 'intro' && !st0().chk));
 
 /* What Sir Adam says about each round, and the rules cut down to phone size. The points must match TYPES in app.js. */
@@ -122,6 +122,7 @@ function resultPage(h, c, a, mineQ, mine) {
   return page(h, '<div class="result ' + (g > 0 ? 'good' : 'bad') + '" role="status"><h1>' + m + '</h1><p class="plus">' + (g > 0 ? '+<span data-count="' + g + '">' + fmt(g) + '</span>' : 'No points') + '</p>' + (say ? '<p class="say">' + say + '</p>' : '') + (rv.text ? '<p class="was">The answer: <b>' + esc(rv.text) + '</b></p>' : '') + (bonus.length ? '<p class="bonus">' + bonus.map(x => '<span>' + x + '</span>').join('') + '</p>' : '') + '<p class="rank">You are ' + ordinal(mine.rank) + ' with ' + fmt(mine.t) + '</p></div>' +
     (canThrowNow() ? '<button class="throwb" data-act="trick" data-k="snow">' + actArt('snow') + '<span>Throw a snowball<small>Pick your victim</small></span></button>' : snowAir(me.id) ? '<p class="eyes ice2">Your snowball hits ' + esc(pname(snowAir(me.id))) + ' next!</p>' : '') + rxBar(), '', { cls: 'results' });
 }
+const halfPhone = (h, mine) => page(h, '<div class="rintro">' + ruleIcon('snack') + '<h1>Half time!</h1></div><div class="card mid halfcard"><p>Back in</p><p class="hclock">' + halfLeft() + '</p><p class="big halfup" hidden><b>Back to your seats!</b></p><p>Go and get a snack. You\u2019re ' + ordinal(mine.rank) + ' with ' + fmt(mine.t) + ' points.</p></div>' + rxBar() + tease(), '', { nodock: true, cls: 'howto' });
 const redPage = (big, mid, small) => '<div class="redpage"><div class="pulse" aria-hidden="true"></div>' + big + mid + small + '</div>';
 const mysteryPage = () => redPage('<h1>Mystery interruption!</h1>', '<p class="bcount">' + brewing() + '</p>', '<p class="huge2">Phones down!</p><p>Eyes on the TV. First to do it wins 100 points.</p>');
 const listenPage = () => redPage('<h1>Santa says</h1>', '<p class="dots" aria-hidden="true"><i></i><i></i><i></i></p>', '<p class="huge2">Listen!</p>');
