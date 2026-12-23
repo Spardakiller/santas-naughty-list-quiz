@@ -45,3 +45,10 @@ function dashTv(s, c) {
   const bub = zing.replace(/^(True|False)! ?/, '') || (d.i < 0 ? 'Let\u2019s find out who was guessing.' : d.i >= d.n ? 'And the scores are\u2026' : 'True or false?');
   return '<section class="sheet q3 s-dash lightning rev"><div class="qtop"><span class="tab3">' + ruleIcon('r-lightning') + esc(s.rd.name) + '</span><span class="pill">' + Math.min(d.n, Math.max(1, d.i + 1)) + ' of ' + d.n + '</span></div><div class="qmain"><ol class="truths">' + rows + '</ol></div><div class="crew">' + crew + '</div></section><aside class="host-santa"><p class="bubble">' + esc(bub) + '</p>' + SANTA3 + '</aside>';
 }
+
+/* The goodbye page, the false finish, and the cheeky bit after it. */
+function byeTv() {
+  const x = byePart();
+  if (x > 1 && x < 5) return '<section class="theend' + (x > 2 ? ' oops' : '') + '"><h1>The End</h1><p class="halfsay' + (x > 2 && ui.line >= 0 ? '' : ' off') + '">' + (x === 4 ? BYE_CHEEK : BYE_GONE)[Math.max(0, ui.line)] + '</p></section>';
+  return '<section class="winner bye">' + ruleTitle('Merry Christmas!') + '<p class="hny">and a very happy New Year</p><div class="byefaces">' + order().map(id => '<div>' + av(id) + '<b>' + esc(pname(id)) + '</b></div>').join('') + '</div><p class="halfsay">' + (x === 1 ? BYE_SAY[Math.max(0, ui.line)] : 'Love from ' + esc(hostName()) + '. Now, who\u2019s washing up?') + '</p></section>' + SANTA3;
+}

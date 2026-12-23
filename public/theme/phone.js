@@ -3,7 +3,7 @@
    Each screen fits a small phone without scrolling: a top bar, the main part, then a dock with the three tricks and the Lock in button.
    This file only draws. The rules and scores are all in app.js. Styles are in phone.css. */
 
-const FITS = ['write', 'wrote', 'ready', 'count', 'reading', 'open', 'closed', 'reveal', 'mystery', 'telling', 'burst', 'burstend', 'accuse', 'accused', 'half', 'dash'];
+const FITS = ['write', 'wrote', 'ready', 'count', 'reading', 'open', 'closed', 'reveal', 'mystery', 'telling', 'burst', 'burstend', 'accuse', 'accused', 'half', 'dash', 'bye'];
 const fits = () => !!S.players[me.id] && !showing() && (FITS.includes(eff()) || (eff() === 'intro' && !st0().chk));
 
 /* What Sir Adam says about each round, and the rules cut down to phone size. The points must match TYPES in app.js. */
@@ -19,7 +19,7 @@ const ROUND_SAY = {
 /* ---------- top bar ---------- */
 function phoneTop(mine) {
   const s = st0(), c = s.cur, k = S.scores.streak[me.id] || 0, early = ['lobby', 'welcome'].includes(s.status);
-  const at = early ? '' : c && c.n && c.type !== 'lightning' ? 'Round ' + (s.r + 1) + ', question ' + c.n + ' of ' + c.of : s.rd && s.status !== 'final' ? 'Round ' + (s.r + 1) + ' of ' + s.rn : '';
+  const at = early ? '' : c && c.n && c.type !== 'lightning' ? 'Round ' + (s.r + 1) + ', question ' + c.n + ' of ' + c.of : s.rd && !['final', 'bye'].includes(s.status) ? 'Round ' + (s.r + 1) + ' of ' + s.rn : '';
   return '<header class="top">' + av(me.id) + '<div class="tn"><b>' + esc(pname(me.id)) + '</b>' + (at ? '<small>' + at + '</small>' : '') + '</div>' + (!early && k >= 3 ? '<span class="flame" role="img" aria-label="Hot streak: ' + k + ' in a row"><i>🔥</i>' + k + '</span>' : '') + (early ? '' : '<span class="tp2"><b class="score">' + fmt(mine.t) + '</b><small>' + ordinal(mine.rank) + '</small></span>') + '</header>';
 }
 const clockRow = c => '<div class="trow">' + (['open', 'write', 'accuse'].includes(eff()) ? timer() : '') + (c && c.gold ? '<span class="x2">Double points</span>' : '') + '</div>';
@@ -129,6 +129,7 @@ function dashPage(h, c, a) {
   if (d.i < 0 || d.i >= n) return page(h, '<div class="rintro">' + ruleIcon('r-lightning') + '<h1>' + (d.i < 0 ? 'Pens down!' : 'That\u2019s the lot!') + '</h1></div><div class="card mid dashc"><p class="big">' + (d.i < 0 ? 'Watch the TV for the answers.' : 'You got ' + hits + ' of ' + n + ' right.') + '</p></div>');
   return page(h, '<div class="card mid dashc' + (d.out ? k === 1 ? ' yes' : ' no' : '') + '"><p class="cnt">' + (d.i + 1) + ' of ' + n + '</p><h2 class="q tall">' + esc(c.items[d.i]) + '</h2><p>' + (mine === undefined ? 'You didn\u2019t reach this one.' : 'You said <b>' + (mine ? 'True' : 'False') + '</b>') + '</p><p class="lockstamp' + (d.out && !s.dash.truth[d.i] ? ' f' : '') + '">' + (d.out ? s.dash.truth[d.i] ? 'True!' : 'False!' : '\u2026') + '</p><p class="big">' + (d.out ? k === 1 ? '\u2713 You were right!' : k === 0 ? 'No points lost.' : '\u2717 You were wrong!' : 'Wait for it') + '</p><p>' + hits + ' right so far</p></div>');
 }
+const byePhone = (h, mine) => { const x = byePart(), off = x > 1 && x < 5; return page(h, '<div class="rintro">' + ruleIcon(off ? 'sulk' : 'santa') + '<h1>' + (off ? 'The End' : 'Merry Christmas!') + '</h1></div><div class="card mid halfcard">' + (off ? '<p class="big">' + (x === 2 ? 'Off you go, then.' : 'Hang on. Who\u2019s that talking?') + '</p>' : '<p class="big">And a very happy New Year, ' + esc(pname(me.id)) + '!</p><p>You came ' + ordinal(mine.rank) + ' with ' + fmt(mine.t) + ' points. Thank you for playing.</p>') + '</div>' + (off ? '' : rxBar()), '', { nodock: true, cls: 'howto' }); };
 const redPage = (big, mid, small) => '<div class="redpage"><div class="pulse" aria-hidden="true"></div>' + big + mid + small + '</div>';
 const mysteryPage = () => redPage('<h1>Mystery interruption!</h1>', '<p class="bcount">' + brewing() + '</p>', '<p class="huge2">Phones down!</p><p>Eyes on the TV. First to do it wins 100 points.</p>');
 const listenPage = () => redPage('<h1>Santa says</h1>', '<p class="dots" aria-hidden="true"><i></i><i></i><i></i></p>', '<p class="huge2">Listen!</p>');

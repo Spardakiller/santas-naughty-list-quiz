@@ -136,3 +136,10 @@ html:has([data-fit]){overflow:hidden;overscroll-behavior:none}
 [data-mode=play] .dashc{margin:0!important;gap:.5rem}[data-mode=play] .dashc .q{min-height:4.2em;display:grid;place-items:center}[data-mode=play] .dashc .cnt{opacity:.9}[data-mode=play] .dashc.yes{border-color:#8ff5bd}[data-mode=play] .dashc.no{border-color:#ff9aa8}
 @media (prefers-reduced-motion:reduce){.fresh .truths .cur1,.fresh .truths .cur1 b{animation:none!important}}
 [data-mode=play] .dashc .lockstamp.f{color:#ffb3bd;border-color:#ff9aa8;background:#4a0d1e}
+
+/* the ending */
+[data-mode=tv] .winner .winsay{font-size:1.4em;min-height:0;padding:.45em 1.1em;margin:0}
+[data-mode=tv] .bye{gap:1.1em}[data-mode=tv] .bye .hny{font:700 2.6em/1.1 var(--display);color:#ffe08a;text-shadow:0 .06em 0 #7d4a08,0 .14em .2em rgba(5,4,34,.6)}[data-mode=tv] .byefaces{display:flex;flex-wrap:wrap;justify-content:center;gap:1em 1.6em}[data-mode=tv] .byefaces div{display:grid;justify-items:center;gap:.3em}[data-mode=tv] .byefaces .av{font-size:2.4em}[data-mode=tv] .byefaces b{font-size:1.3em}
+[data-mode=tv] .theend{position:fixed;inset:0;z-index:40;background:#05040f;color:#fff;display:grid;place-content:center;justify-items:center;gap:1.6em;text-align:center}[data-mode=tv] .theend h1{font:700 7em/1 var(--display);color:#fff}.fresh .theend:not(.oops){animation:lightsout 1.2s ease-out}@keyframes lightsout{from{opacity:0}}[data-mode=tv] .theend .off{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.fresh .theend{animation:none!important}}
+[data-mode=tv] .winner:not(.bye){gap:.4em}[data-mode=tv] .winner:not(.bye) .rtitle{font-size:3.7em}[data-mode=tv] .winner:not(.bye) .champ .av{font-size:3.3em}[data-mode=tv] .winner:not(.bye) .lead{font-size:1.2em}[data-mode=tv] .winner:not(.bye) .lb:has(>:nth-child(5)){grid-template-columns:repeat(3,1fr);max-width:none}[data-mode=tv] .winner .winsay{min-height:3.2em;max-width:30em}
