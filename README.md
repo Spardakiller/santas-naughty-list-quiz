@@ -97,5 +97,5 @@ Work goes on `dev`, with a commit message that tells Netlify to skip it. `main` 
 - **Festive Fibs** questions are read out first (`hear`), then the clock starts. `FIB_GO` holds the line after each question.
 - **The Secret Elf reveal** waits on `elfsoon` until the host presses *Unmask*. `ELF_SOON` is the build-up, `ELF_YES` and `ELF_NO` are said when they were caught or got away.
 - **Scenery and characters** are pictures in `assets/scene` and `assets/chars`, styled in `theme/scenery.css`.
-- **Children's bonus:** `KID_BONUS` points for everyone who joined as a child, on the scores before the last round. The host presses the button. `KID_SAY` is the speech.
+- **Children's bonus:** `KID_BONUS` points for everyone who joined as a child, and for Amber and Lila by name, on the scores before the last round. The host presses the button. `KID_SAY` is the speech.
 - **Catching the elf:** `SPOT_PAY` is what each right guess pays, by how many got it (100, 75, 50, 25). They count as caught when at least half of the other players got it (`elfCaught`).
