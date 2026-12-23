@@ -30,3 +30,25 @@ function elfBanner(p, rev) {
   const n = esc(pname(p.t)), [t, say] = rev ? (p.hit ? ['The jinx worked!', n + ' got it wrong.'] : ['The jinx failed!', n + ' got it right.']) : ['The Secret Elf strikes!', p.k === 'jinx' ? 'Somebody has been jinxed. Get it wrong and the elf scores.' : POWERS[p.k].hit.replace('{n}', n)];
   return '<div class="struck">' + ruleIcon('pw-' + p.k) + '<img class="peeper" src="' + RULE_ART + 'elf.webp" alt=""><b>' + t + '</b><p>' + say + '</p></div>';
 }
+
+/* Half time: a clock, the top three so far, and the voice's words as he says them. */
+function halfTv(s) {
+  const top = board().slice(0, 3), say = HALF_SAY[Math.max(0, ui.line)];
+  return '<section class="sheet half">' + ruleTitle('Half time!') + '<div class="halfrow"><div class="halfart">' + ruleIcon('snack') + '</div><div class="halfclock"><span>Back in</span><b class="hclock">' + halfLeft() + '</b><i class="halfup" hidden>Back to your seats!</i></div><ol class="lb halftop">' + top.map(r => '<li><b class="rk">' + r.rank + '</b>' + who(r.id) + '<b class="tot">' + fmt(r.t) + '</b></li>').join('') + '</ol></div><p class="halfsay">' + say + '</p>' + (s.nextUp ? '<p class="lead">Next up: <b>' + esc(s.nextUp) + '</b></p>' : '') + '</section>' + santaCol('half', s.r);
+}
+
+/* Sleigh Dash answers, one at a time. Rows keep their places from the start, so nothing jumps as they appear. */
+function dashTv(s, c) {
+  const d = dashing(), at = d.out ? d.i : d.i - 1, zing = d.i >= 0 && d.i < d.n && d.out ? dashZing(d.i) : '';
+  const rows = c.items.map((x, i) => { const show = i <= d.i, out = i <= at, t = s.dash.truth[i]; return '<li class="' + (!show ? 'wait' : out ? t ? 't' : 'f' : 'ask') + (i === d.i ? ' cur1' : '') + '"' + (show ? '' : ' aria-hidden="true"') + '><b>' + (out ? t ? 'True' : 'False' : '?') + '</b><span>' + esc(x) + '</span></li>'; }).join('');
+  const crew = order().map(id => { const m = s.dash.marks[id] || [], hits = m.slice(0, Math.max(0, at + 1)).filter(x => x === 1).length, k = d.out && d.i < d.n ? m[d.i] : null; return '<div class="mem in' + (k === 1 ? ' hit' : k === null ? '' : ' miss') + '">' + av(id) + '<b>' + esc(pname(id)) + '</b><em>' + (k === null ? '' : k === 1 ? '\u2713 ' : k === 0 ? '\u2013 ' : '\u2717 ') + hits + ' right</em></div>'; }).join('');
+  const bub = zing.replace(/^(True|False)! ?/, '') || (d.i < 0 ? 'Let\u2019s find out who was guessing.' : d.i >= d.n ? 'And the scores are\u2026' : 'True or false?');
+  return '<section class="sheet q3 s-dash lightning rev"><div class="qtop"><span class="tab3">' + ruleIcon('r-lightning') + esc(s.rd.name) + '</span><span class="pill">' + Math.min(d.n, Math.max(1, d.i + 1)) + ' of ' + d.n + '</span></div><div class="qmain"><ol class="truths">' + rows + '</ol></div><div class="crew">' + crew + '</div></section><aside class="host-santa"><p class="bubble">' + esc(bub) + '</p>' + SANTA3 + '</aside>';
+}
+
+/* The goodbye page, the false finish, and the cheeky bit after it. */
+function byeTv() {
+  const x = byePart();
+  if (x > 1 && x < 5) return '<section class="theend' + (x > 2 ? ' oops' : '') + '"><h1>The End</h1><p class="halfsay' + (x > 2 && ui.line >= 0 ? '' : ' off') + '">' + (x === 4 ? BYE_CHEEK : BYE_GONE)[Math.max(0, ui.line)] + '</p></section>';
+  return '<section class="winner bye">' + ruleTitle('Merry Christmas!') + '<p class="hny">and a very happy New Year</p><div class="byefaces">' + order().map(id => '<div>' + av(id) + '<b>' + esc(pname(id)) + '</b></div>').join('') + '</div><p class="halfsay">' + (x === 1 ? BYE_SAY[Math.max(0, ui.line)] : 'Love from ' + esc(hostName()) + '. Now, who\u2019s washing up?') + '</p></section>' + SANTA3;
+}

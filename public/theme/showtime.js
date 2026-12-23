@@ -48,11 +48,11 @@ const Gauge = { x: 50, v: 0, goal: 50, until: 0, busy: false, last: 0,
     this.v = (this.v + (goal - this.x) * k * dt) * Math.pow(damp, dt); this.x = Math.max(0, Math.min(100, this.x + this.v * dt)); el.style.setProperty('--p', this.x.toFixed(2)); el.style.setProperty('--tilt', Math.max(-24, Math.min(24, -this.v * 2.6)).toFixed(1) + 'deg');
   } };
 
-/* ---------- sound switch: phones stay quiet during the show unless someone turns them on, because the TV makes the noise ---------- */
+/* ---------- the TV's sound switch. Phones are always silent, so they don't have one ---------- */
 const Fx = { pref: null,
   load() { try { this.pref = localStorage.getItem('nn-sound'); } catch (e) {} },
-  want() { return this.pref ? this.pref === 'on' : document.body.dataset.mode === 'tv' || !document.querySelector('.top'); },
-  play(k) { if (document.body.dataset.mode !== 'play' || !this.want()) return; Sound.on(); Sound.muted = false; Sound.play(k); },
+  want() { return this.pref !== 'off'; },
+  play() {}, // phones never make a noise: every sound comes from the TV, so it can be heard
   sync() { const b = document.getElementById('snd'), w = this.want(); if (document.body.dataset.mode === 'tv') Sound.muted = !w; if (b.getAttribute('aria-pressed') !== String(w)) { b.setAttribute('aria-pressed', w); b.setAttribute('aria-label', w ? 'Turn the sound off' : 'Turn the sound on'); } },
   flip() { this.pref = this.want() ? 'off' : 'on'; try { localStorage.setItem('nn-sound', this.pref); } catch (e) {} this.sync(); Sound.on(); if (this.pref === 'on') Sound.play('chime'); }
 };
@@ -75,4 +75,4 @@ function dress() { document.querySelectorAll('.steps:not(.done):not(.in)').forEa
 Fx.load(); Snow.size(); addEventListener('resize', () => Snow.size()); if (!calm.matches) requestAnimationFrame(t => Snow.draw(t)); requestAnimationFrame(t => Gauge.step(t));
 addEventListener('scroll', () => document.documentElement.style.setProperty('--py', (Math.max(-28, -scrollY * .05)).toFixed(1) + 'px'), { passive: true });
 document.getElementById('snd').addEventListener('click', e => { e.stopPropagation(); Fx.flip(); });
-document.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b || b.disabled || b.id === 'snd' || document.body.dataset.mode !== 'play') return; buzz(12); Fx.play(b.matches('.did,.joinbig,.go') ? 'boing' : 'tap'); }, { passive: true });
+document.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b || b.disabled || b.id === 'snd' || document.body.dataset.mode !== 'play') return; buzz(12); }, { passive: true });

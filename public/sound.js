@@ -16,14 +16,6 @@ const Sound = {
     const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = type; f.frequency.value = freq; g.gain.value = vol;
     s.connect(f); f.connect(g); g.connect(c.destination); s.start(c.currentTime + at);
   },
-  // An original little sleigh-ride loop. It speeds up when the clock is nearly out.
-  music(on, fast) {
-    if (!on || !this.ok()) { if (this.loop) { clearInterval(this.loop); this.loop = 0; } return; }
-    this.step = fast ? .1 : .135; if (this.loop) return; this.n = 0; this.t = this.ctx.currentTime + .1;
-    const chords = [[48, 64, 67, 72], [45, 64, 69, 72], [41, 65, 69, 72], [43, 62, 67, 71]], hop = [1, 3, 2, 3, 1, 2, 3, 2], hz = m => 440 * Math.pow(2, (m - 69) / 12);
-    this.loop = setInterval(() => { const c = this.ctx; if (this.t < c.currentTime) this.t = c.currentTime + .05; while (this.t < c.currentTime + .35) { const i = this.n % 64, ch = chords[Math.floor(i / 16)], at = this.t - c.currentTime;
-      if (i % 4 === 0) this.note(hz(ch[0] + (i % 8 ? 7 : 0)), at, .2, .13, 'triangle'); if (i % 2 === 0) this.note(hz(ch[hop[(i / 2) % 8]] + 12), at, .13, .045, 'square'); if (i % 4 === 2) this.noise(at, .06, .07, 7000); if (i % 16 === 14) this.note(hz(ch[3] + 24), at, .2, .05, 'sine'); this.n++; this.t += this.step; } }, 90);
-  },
   // A big daft air horn: three quick parps and a long one that droops at the end. The compressor stops it crackling on TV speakers.
   horn() {
     const c = this.ctx, t0 = c.currentTime + .03, out = c.createGain(), sq = c.createDynamicsCompressor(), f = c.createBiquadFilter(); out.gain.value = .65; f.type = 'peaking'; f.frequency.value = 1500; f.Q.value = .8; f.gain.value = 9; f.connect(sq); sq.connect(out); out.connect(c.destination);
@@ -44,6 +36,7 @@ const Sound = {
     if (k === 'secret') [220, 262, 311, 370].forEach((f, i) => this.note(f, i * .2, .5, .16, 'triangle'));
     if (k === 'raspberry') { for (let i = 0; i < 9; i++) this.note(95 - i * 4, i * .06, .07, .22, 'sawtooth'); }
     // Phone and teaser sounds, all made on the spot with the Web Audio API.
+    if (k === 'gavel') { this.note(150, 0, .22, .5, 'sine', 50); this.noise(0, .12, .5, 900, 'lowpass'); this.note(98, .02, .6, .25, 'triangle', 60); }
     if (k === 'tap') this.note(520, 0, .06, .1, 'sine', 760);
     if (k === 'boing') { this.note(170, 0, .32, .26, 'sine', 520); this.note(520, .1, .3, .12, 'triangle', 210); }
     if (k === 'chime') [1047, 1319, 1568].forEach((f, i) => this.note(f, i * .07, .5, .13, 'sine'));
