@@ -379,7 +379,7 @@
    "name": "Sleigh Dash",
    "type": "lightning",
    "secs": 60,
-   "on": false,
+   "on": true,
    "qs": [
     {
      "prompt": "Christmas Island is a real place.",
@@ -447,16 +447,11 @@
  "crimes": [
   "Somebody ate all the best chocolates and put the empty wrappers back in the tin.",
   "Somebody trumped during the King's speech and blamed the dog. There is no dog.",
-  "Somebody peeked at their presents, then wrapped them back up with plasters.",
-  "Somebody hid nine sprouts in another guest's handbag.",
-  "Somebody photocopied their bottom at the North Pole office party.",
   "Somebody licked every mince pie so nobody else would want one.",
   "Somebody told the turkey what happens on the 25th.",
-  "Somebody wore the same Christmas pants for all twelve days.",
   "Somebody put a moustache on every angel in the school nativity.",
   "Somebody swapped Santa's boots for flippers. He did the whole of Europe like that.",
-  "Somebody used the reindeer's toothbrush. All of them, actually.",
-  "Somebody fell asleep in the trifle and was served to four people."
+  "Somebody used the reindeer's toothbrush. All of them, actually."
  ],
  "missions": [
   "Get another player to say the word 'sprout'.",

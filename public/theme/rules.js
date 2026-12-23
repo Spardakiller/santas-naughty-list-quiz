@@ -1,5 +1,5 @@
 'use strict';
-/* RULES: the ten opening screens, on the TV and on phones. This file only draws them. What they say is WELCOME in app.js.
+/* RULES: the opening screens, on the TV and on phones. This file only draws them. What they say is WELCOME in app.js.
 
    >>> TO SWAP AN ICON: put a square PNG or WebP with a clear background in public/assets/rules and change its name below.
    move: spin (needs a strip of 24 frames), wiggle, flicker, bob, swing or peek. glow: the colour behind it. */
@@ -11,6 +11,7 @@ const RULE_ICONS = {
   mission: ['mission.webp', 'swing', '#ff5a6e'], elf: ['elf.webp', 'peek', '#3cc985'], accuse: ['accuse.webp', 'swing', '#ffc83d'],
   joker: ['joker.webp', 'swing', '#ff5a6e'], snow: ['snow.webp', 'bob', '#8fd2ff'], bet: ['bet.webp', 'bob', '#ffc83d'],
   peek: ['peek.webp', 'peek', '#ffc83d'], sulk: ['sulk.webp', 'swing', '#6f8dff'], trump: ['trump.webp', 'wiggle', '#a8dc6a'],
+  voice: ['voice.webp', 'sway', '#ffc83d'], sherry: ['sherry.webp', 'sway', '#ff8a3c'],
   ask: ['ask.webp', 'bob', '#ff5a6e'], host: ['host.webp', 'swing', '#ffc83d'], ready: ['ready.webp', 'bob', '#3cc985'],
   naughty: ['naughty.webp', 'wiggle', '#ff5a3c'], nice: ['nice.webp', 'bob', '#3cc985']
 };
@@ -40,15 +41,26 @@ function ruleCards(w) {
 }
 const ruleFoot = w => w.foot ? '<p class="rfoot" data-n="' + w.c.length + '">' + (w.foot[0] ? ruleIcon(w.foot[0]) : '') + '<span>' + w.foot[1] + '</span></p>' : '';
 
+/* A pretend phone, for showing people where things are. Each part has the number of the line that is about it, so it lights up with the voice.
+   tour: a question, with every part named. mission: My secret, open, with the button that claims it. */
+function mockPhone(kind) {
+  const top = n => '<div class="mk-top"' + (n < 0 ? '' : ' data-n="' + n + '"') + '><img src="assets/chars/penguin.webp" alt=""><span><b>You</b><small>Round 1, question 1</small></span><em>250<small>2nd</small></em></div>', trick = (a, t, s, c) => '<span class="mk-tr ' + (c || '') + '">' + actArt(a) + '<b>' + t + '<small>' + s + '</small></b></span>';
+  if (kind === 'mission') return '<div class="mock mis" aria-hidden="true">' + top(-1) + '<div class="mk-tray"><small>My secret</small><p data-n="0">Get two people to high-five you.</p><div class="mk-btn" data-n="2">I\u2019ve done it!</div><i class="mk-tap"></i></div><div class="mk-bar">' + trick('mission', 'My secret', 'Open', 'hot') + trick('snow', 'Snowball', '1 left') + trick('joker', 'Joker', 'Saved') + '</div></div>';
+  return '<div class="mock" aria-hidden="true">' + top(0) + '<div class="mk-q" data-n="1"><div class="mk-clock"><i></i><b>48</b></div><p>Who ate the last mince pie?</p><div class="mk-opts"><span>Santa</span><span>The dog</span><span class="on">Grandma</span><span>Nobody saw</span></div></div><div class="mk-lock" data-n="2">Lock in: Grandma</div><div class="mk-bar" data-n="3">' + trick('mission', 'My secret', 'Open') + trick('snow', 'Snowball', '1 left') + trick('joker', 'Joker', 'Saved') + '</div></div>';
+}
+const stepCard = (c, n) => ruleCard({ html: '<b class="num">' + (n + 1) + '</b><div><h2>' + c[1] + '</h2><p>' + c[3] + '</p></div>' }, n, 'stepc');
 function tvRules(w, step) {
   const ids = order();
   let mid = '<ol class="gcards n' + (w.c || w.l).length + '">' + ruleCards(w) + '</ol>' + ruleFoot(w), name = w.t, small;
   if (w.k === 'hello') { name = 'The Naughty or Nice Show'; small = ['The', 'or', 'Show']; }
   if (w.k === 'host') mid = '<div class="rhost">' + hostStar() + '<div><h2 class="hname">' + esc(hostName()) + '</h2><ol class="gcards slim">' + ruleCards(w) + '</ol></div></div>';
+  if (w.k === 'voice') mid = '<div class="rvoice"><div class="vstage">' + ruleIcon('voice') + '</div><ol class="gcards slim payslip">' + ruleCards(w) + '</ol></div>';
+  if (w.k === 'tour') mid = '<div class="rtour"><ol class="gcards slim">' + w.c.slice(0, 2).map(stepCard).join('') + '</ol>' + mockPhone('tour') + '<ol class="gcards slim">' + w.c.slice(2).map((c, n) => stepCard(c, n + 2)).join('') + '</ol></div>';
+  if (w.k === 'mission') mid = '<div class="rtour two"><ol class="gcards slim">' + w.c.map(stepCard).join('') + '</ol>' + mockPhone('mission') + '</div>';
   if (w.k === 'meet') mid = '<p class="rlead">' + w.l.join(' ') + '</p><ol class="gcards elfs n' + ids.length + '">' + ids.map((id, n) => ruleCard({ html: av(id) + '<b>' + esc(pname(id)) + '</b><span class="pill">' + esc(elfName(id)) + '</span>' }, n)).join('') + '</ol>';
   if (w.k === 'vote') mid = '<p class="rlead">' + w.l[0] + '</p><ol class="gcards n2 votes">' + [['naughty', 'Naughty'], ['nice', 'Nice']].map((x, n) => ruleCard({ icon: x[0], title: x[1], html: '<div class="voters">' + ids.filter(id => privOf(id).vote === x[0]).map(id => av(id)).join('') + '</div>' }, n)).join('') + '</ol>';
   if (w.k === 'ask') mid += readyRow();
-  const santa = ['hello', 'host', 'meet', 'vote'].includes(w.k), say = w.k === 'ask' ? 'Ask me anything. Except my age.' : w.k === 'rules' ? hostName() + ' will explain.' : santa ? steady(QUIPS[w.k === 'host' ? 'host' : w.k === 'hello' ? 'open' : 'meet'], w.k) : JOKES[(step * 7) % JOKES.length].replace(/\{h\}/g, hostName());
+  const santa = ['hello', 'host', 'voice', 'meet', 'vote'].includes(w.k), say = w.k === 'voice' ? 'He gets like this every year.' : w.k === 'ask' ? 'Ask me anything. Except my age.' : w.k === 'rules' ? hostName() + ' will explain.' : santa ? steady(QUIPS[w.k === 'host' ? 'host' : w.k === 'hello' ? 'open' : 'meet'], w.k) : JOKES[(step * 7) % JOKES.length].replace(/\{h\}/g, hostName());
   return '<section class="opening r-' + w.k + (w.foot ? ' hasfoot' : '') + '">' + ruleTitle(name, small) + '<div class="rbody">' + mid + '</div><footer class="rdeck"><div class="chat"><div class="face3">' + (santa ? SANTA : hostArt()) + '</div><p class="' + (w.c ? 'joke' : '') + '">' + esc(say) + '</p></div>' + ruleTracker(step, WELCOME.length) + '</footer></section>';
 }
 
@@ -56,7 +68,8 @@ function tvRules(w, step) {
 function phoneRules(w, at, live, h) {
   const now2 = at === live, v = privOf(me.id).vote;
   let mid = '<ol class="gcards">' + ruleCards(w) + '</ol>' + ruleFoot(w), after = '<p class="stuck">Got a question? Ask ' + esc(hostName()) + '.</p>' + rxBar();
-  if (w.k === 'host') mid = hostStar() + mid;
+  if (w.k === 'host') mid = hostStar() + mid; if (w.k === 'voice') mid = '<div class="vstage">' + ruleIcon('voice') + '</div>' + mid;
+  if (w.k === 'tour' || w.k === 'mission') mid = mockPhone(w.k) + '<ol class="gcards">' + w.c.map(stepCard).join('') + '</ol>';
   if (w.k === 'meet') mid = '<ol class="gcards">' + ruleCard({ html: '<h2>Your elf name is</h2><p class="mission">' + esc(elfName(me.id)) + '</p><p>Stand up and give everyone a wave.</p>' }, 0, 'mid') + '</ol>';
   if (w.k === 'vote') { mid = '<div class="gcards ballots">' + [['naughty', 'Naughty'], ['nice', 'Nice']].map((x, n) => '<button class="gcard ballotb' + (v === x[0] ? ' sel' : '') + '" style="--i:' + n + '" data-act="vote" data-k="' + x[0] + '" aria-pressed="' + (v === x[0]) + '">' + snowCap(n) + ruleIcon(x[0]) + '<b>' + x[1] + '</b><em>' + (v === x[0] ? '\u2713 Your vote' : 'Tap to vote') + '</em></button>').join('') + '</div>'; after = rxBar(); }
   if (w.k === 'ask' && now2) after = readyBtn();
@@ -73,4 +86,4 @@ document.addEventListener('pointerdown', e => { const c = document.body.dataset.
 let swipeAt = null;
 document.addEventListener('touchstart', e => { swipeAt = document.body.dataset.tour && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
 document.addEventListener('touchend', e => { if (!swipeAt) return; const t = e.changedTouches[0], x = t.clientX - swipeAt[0], y = t.clientY - swipeAt[1]; swipeAt = null; if (Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y)) ruleStep(x < 0 ? 1 : -1); }, { passive: true });
-const preloadRules = () => ['garland.webp', 'lights-1.webp', 'lights-2.webp', 'snowcap.webp'].concat(ui.view === 'tv' ? [] : ['splat.webp', 'ball.webp']).concat(Object.keys(RULE_ICONS).filter(k => ui.view === 'tv' || !/^pw-|gavel/.test(k)).map(k => RULE_ICONS[k][0])).forEach(f => { new Image().src = RULE_ART + f; });
+const preloadRules = () => ['garland.webp', 'lights-1.webp', 'lights-2.webp', 'snowcap.webp'].concat(['splat.webp', 'ball.webp']).concat(Object.keys(RULE_ICONS).filter(k => ui.view === 'tv' || !/^pw-|gavel/.test(k)).map(k => RULE_ICONS[k][0])).forEach(f => { new Image().src = RULE_ART + f; });
