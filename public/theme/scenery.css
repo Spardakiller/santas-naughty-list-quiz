@@ -99,3 +99,9 @@
 /* the TV title sits on one line in the lobby when there is room */
 [data-mode=tv] .moon{width:7vw}
 [data-mode=tv] .opening{padding-top:10.4vh}[data-mode=tv] .opening:not(.r-hello) .rtitle{font-size:2.95em}
+/* opening screens: smaller pictures on the cards, so the snow and the cards always sit clear of the title */
+[data-mode=tv] .opening:not(.r-hello):not(.r-check):not(.r-how) .rbody{padding-top:1.4vh}
+[data-mode=tv] :is(.r-play,.r-extra) .gcard .ric{width:5.4em;height:5.4em}[data-mode=tv] :is(.r-play,.r-extra) .gcard{padding-block:.75em .9em}
+[data-mode=tv] .r-secret .gcard .ric{width:3.5em;height:3.5em}[data-mode=tv] .r-secret .gcard{padding-block:.6em .7em}[data-mode=tv] .r-secret .gcard .pill{margin:.3em 0 .45em}[data-mode=tv] .r-secret .rbody{gap:.9vh}
+[data-mode=tv] .r-power .gcard .ric{width:4.3em;height:4.3em}[data-mode=tv] .r-ask .gcard .ric{width:3.9em;height:3.9em}[data-mode=tv] .r-ask .gcard .gtext{min-height:4.6em}
+[data-mode=tv] :is(.r-secret,.r-power):not(.r-hello) .rtitle{font-size:2.65em!important}[data-mode=tv] .r-power .gcard{padding-block:.65em .75em}
