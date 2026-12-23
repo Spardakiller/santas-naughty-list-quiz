@@ -148,3 +148,21 @@
 
 /* the rules screen also has to fit the ready row, so its cards are a little shorter */
 [data-mode=tv] .r-how .rbody{gap:1.200vh}[data-mode=tv] .r-how .steps3{gap:.7em}[data-mode=tv] .r-how .steps3 .gcard{padding-block:.55em;min-height:0}[data-mode=tv] .r-how .steps3 .gcard p{font-size:1.450em;line-height:1.15}[data-mode=tv] .r-how .rtitle{font-size:2.700em}[data-mode=tv] .r-how .rfoot{font-size:1.100em}
+
+/* the Secret Elf reveal */
+[data-mode=tv]:has(.elfsoon) #scene,[data-mode=tv]:has(.elfsoon) #garland{filter:brightness(.3) saturate(.8);transition:filter 1s}
+[data-mode=tv] .elfsoon{grid-column:1/-1;align-self:center;display:flex;flex-direction:column;align-items:center;gap:2.2em;text-align:center;color:#fff}[data-mode=tv] .elfsoon .rtitle{font-size:4.6em}
+[data-mode=tv] .lineup{display:flex;flex-wrap:wrap;justify-content:center;gap:1.4em 2.2em}[data-mode=tv] .lineup>div{display:grid;justify-items:center;gap:.5em}[data-mode=tv] .lineup .av{font-size:3.3em}[data-mode=tv] .lineup b{font:700 1.5em var(--display)}
+[data-mode=tv] .elfsoon:has(.lineup>:nth-child(7)) .lineup .av{font-size:2.3em}
+[data-mode=tv] .elfsoon:not(.rolling) .lineup .av{filter:brightness(.32) saturate(.5)}[data-mode=tv] .elfsoon:not(.rolling) .lineup>div{animation:shifty 2.6s ease-in-out calc(var(--i)*-.7s) infinite alternate}@keyframes shifty{from{transform:translateX(-.35em)}to{transform:translateX(.35em)}}
+[data-mode=tv] .rolling .lineup>div{animation:hunt calc(var(--n)*.17s) steps(1) calc(var(--i)*.17s) infinite;opacity:.3}@keyframes hunt{0%{opacity:1;transform:scale(1.22);filter:drop-shadow(0 0 1.6em #ffe08a)}18%,100%{opacity:.3;transform:none;filter:none}}
+[data-mode=tv] .fresh .step2 .unmask .champ{animation:elfpop .9s cubic-bezier(.2,1.6,.4,1) both}@keyframes elfpop{from{transform:scale(.1) rotate(-40deg);opacity:0}}
+[data-mode=tv] .fresh .step2 .unmask .stamp{animation-delay:1.7s}[data-mode=tv] .fresh .step2 .elfsum{animation:elfsum .7s 3.6s both}@keyframes elfsum{from{opacity:0;transform:translateY(1.5em)}}
+@media(prefers-reduced-motion:reduce){[data-mode=tv] .lineup>div,[data-mode=tv] .fresh .step2 :is(.champ,.stamp,.elfsum){animation:none!important;opacity:1!important}}
+
+/* the children's bonus */
+[data-mode=tv] .race .boost{border-radius:.8em;background:linear-gradient(90deg,rgba(255,224,138,.3),rgba(255,224,138,.06));box-shadow:0 0 0 .1em rgba(255,212,94,.75)}[data-mode=tv] .race .boost .gain{font-size:1.5em}[data-mode=tv] .board .halfsay{font-size:1.45em;min-height:0;padding:.5em 1.1em;align-self:center;margin-top:.3em}
+
+/* the door slams on the very last screen */
+[data-mode=tv] .slammed{animation:doorslam .55s linear}@keyframes doorslam{0%{transform:translate(0,0)}12%{transform:translate(-1.1em,.5em) rotate(-.7deg)}28%{transform:translate(.9em,-.4em) rotate(.6deg)}46%{transform:translate(-.5em,.25em)}66%{transform:translate(.3em,-.1em)}100%{transform:none}}@media(prefers-reduced-motion:reduce){[data-mode=tv] .slammed{animation:none}}
+[data-mode=tv] .bye .byefaces .av{font-size:3.1em}[data-mode=tv] .bye:has(.byefaces>:nth-child(7)) .av{font-size:2.3em}[data-mode=tv] .bye{gap:1.7em}

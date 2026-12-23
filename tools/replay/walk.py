@@ -53,7 +53,7 @@ try:
         if r==0:
             if pg.evaluate("st0().status")=='court': ev(PV+"P('p3',{court:{[st0().r+'_0']:'y'}});render()");snap(nm('court'));ev("H.award()");snap(nm('court-yes'),2300);ev("H.verdict(false)");snap(nm('court-no'),2300)
             while pg.evaluate("st0().status")=='court': ev("H.award();H.nextCase()")
-            snap(nm('missions'),3500);ev("H.secNext()");snap(nm('bets'),3500);ev("H.secNext()");snap(nm('elf'))
+            snap(nm('missions'),3500);ev("H.secNext()");snap(nm('bets'),3500);ev("H.secNext();if(st0().status==='elfsoon')H.secNext()");snap(nm('elf'))
             if pg.evaluate("st0().status")=='secrets': ev("H.secNext()")
         else: ev("H.toBoard()")
         if r in(0,2,5): snap(nm('board'),2800)
