@@ -99,3 +99,5 @@ Work goes on `dev`, with a commit message that tells Netlify to skip it. `main` 
 - **Scenery and characters** are pictures in `assets/scene` and `assets/chars`, styled in `theme/scenery.css`.
 - **Children's bonus:** `KID_BONUS` points for everyone who joined as a child, and for Amber and Lila by name, on the scores before the last round. The host presses the button. `KID_SAY` is the speech.
 - **Catching the elf:** `SPOT_PAY` is what each right guess pays, by how many got it (100, 75, 50, 25). They count as caught when at least half of the other players got it (`elfCaught`).
+- **Meet the players** (`theme/intros.js`): each player's nickname, stats and speech, matched by first name. Anyone else is a mystery guest. Selfies are saved at 540 pixels so they stay sharp on the TV.
+- **Test players** on the host page stand in for the family (`FAMILY`). A real player with the same name replaces their stand-in. The practice page still uses `BOTS`.

@@ -4,7 +4,7 @@
    This file only draws. The rules and scores are all in app.js. Styles are in phone.css. */
 
 const FITS = ['write', 'wrote', 'ready', 'count', 'reading', 'open', 'closed', 'reveal', 'mystery', 'telling', 'burst', 'burstend', 'accuse', 'accused', 'half', 'dash', 'bye', 'hearing', 'elfsoon'];
-const fits = () => !!S.players[me.id] && !showing() && (FITS.includes(eff()) || (eff() === 'intro' && !st0().chk));
+const fits = () => !!S.players[me.id] && !showing() && (FITS.includes(eff()) || (eff() === 'intro' && !st0().chk) || (meeting() && ui.look === undefined));
 
 /* What Sir Adam says about each round, and the rules cut down to phone size. The points must match TYPES in app.js. */
 const ROUND_SAY = {
@@ -167,6 +167,7 @@ function phoneFresh(x) {
   if (x === 'count' && c.gold && ui.goldAt !== c.id) { ui.goldAt = c.id; return feel('gold', [60, 40, 60, 40, 180]); }
   if (x === 'open') { if (ui.openAt !== c.id) { ui.openAt = c.id; buzz(80); } return; }
   if (x === 'dash') { const d = dashing(); if (d.out && d.i < d.n) { const k = (s.dash.marks[me.id] || [])[d.i]; buzz(k === 1 ? [40, 40, 140] : 50); } return; }
+  if (x === 'welcome' && meeting() && introIds()[(s.who || 0) - 1] === me.id) return buzz([80, 60, 80, 60, 300]);
   if (x === 'burst') return buzz([300, 100, 300]);
   if (x === 'mystery') return buzz([200, 80, 200, 80, 500]);
   if (x === 'reveal' && c && !S.scores.void[c.id]) {
