@@ -168,7 +168,7 @@ const telling = () => { const s = st0(); return s.status === 'burst' && !!s.word
 let voiceSecs = {};
 const tellMs = d => S.config.mute ? 0 : Math.round(1000 * (2.1 + (voiceSecs['Santa says!'] || 1.2) + (voiceSecs[d] || 1 + d.length * .065)));
 /* Festive Fibs: the voice reads the question first. s.hear is when he finishes, and only then do the clock and the fib boxes start. */
-const FIB_GO = ["Now, lie to me.", "Make something up. Be convincing.", "Go on. Fib like you mean it."], hearing = () => { const s = st0(); return s.status === 'write' && !!s.hear && !s.paused && now() < s.hear; };
+const FIB_GO = ["Now, lie to me.", "Make something up. Be convincing.", "Go on. Fib like you mean it.", "Fibs at the ready!", "Lie like you’re hiding the last mince pie.", "Last one. Make it a whopper."], hearing = () => { const s = st0(); return s.status === 'write' && !!s.hear && !s.paused && now() < s.hear; };
 const hearMs = (c, i) => { const ms = t => 1000 * (voiceSecs[t] || 1 + t.length * .065); return S.config.mute ? 0 : Math.round(2000 + ms(c.prompt) + ms(FIB_GO[i % FIB_GO.length])); };
 const eff = () => { const s = st0(); if (hearing()) return 'hearing'; if (counting()) return 'count'; if (reading()) return 'reading'; if (brewing()) return 'mystery'; if (telling()) return 'telling'; return TIMED[s.status] && !s.paused && remaining() <= 0 ? TIMED[s.status] : s.status; };
 const ansOf = (id, qid) => { const d = S.answers[id]; return (d && d.e === st0().epoch && d.a && d.a[qid]) || null; };
@@ -1125,6 +1125,10 @@ async function hostReady() {
   // Every question gets at least a minute. Quizzes saved before that rule still hold the shorter clocks.
   const qz = S.quiz || store.cache.get('host/quiz'); if (qz && qz.rounds.some(r => (r.secs || 0) < MIN_SECS)) { const q = clone(qz); q.rounds.forEach(r => { r.secs = Math.max(MIN_SECS, r.secs || 0); }); S.quiz = q; store.set('host/quiz', q).catch(saveErr); }
   // Doodles that gave away, or copied, a picture from round 1. Only the original wording is swapped, so anything the host has changed stays.
+  // The Festive Fibs round grew from three questions to six. Add the new ones to a saved quiz once, and only if its fibs were never changed.
+  const fq = S.quiz || store.cache.get('host/quiz'); if (fq && !fq.sixFibs && fq.rounds.some(r => r.type === 'fib' && r.qs.map(x => x.id).join() === 'fib1,fib2,fib3')) fetch('questions.json').then(r => r.json()).then(d => {
+    const add = d.rounds.find(r => r.type === 'fib').qs.slice(3), q = clone(S.quiz || fq), r = q.rounds.find(x => x.type === 'fib'); if (q.sixFibs || !r || r.qs.length !== 3) return; r.qs = r.qs.concat(add); q.sixFibs = true; S.quiz = q; store.set('host/quiz', q).catch(saveErr); render();
+  }).catch(() => {});
   const dq = S.quiz || store.cache.get('host/quiz'), isOld = o => !!OLD_DOODLES[o]; if (dq && dq.rounds.some(r => r.type === 'doodle' && r.qs.some(x => (x.options || []).some(isOld)))) { const q = clone(dq); q.rounds.forEach(r => { if (r.type === 'doodle') r.qs.forEach(x => { x.options = (x.options || []).map(o => OLD_DOODLES[o] || o); }); }); S.quiz = q; store.set('host/quiz', q).catch(saveErr); }
   if (!store.cache.has('game/state')) setState({ status: 'lobby', epoch: now() });
   const c = store.cache.get('game/config') || {}; if (!c.joinUrl) { S.config = Object.assign({}, c, { joinUrl: auto }); await store.set('game/config', S.config).catch(saveErr); } else S.config = clone(c); /* on a page load S.config is still empty here, and ideas() saves all of it, so start from what is stored */ if (S.quiz) ideas();

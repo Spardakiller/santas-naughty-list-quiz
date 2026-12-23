@@ -235,6 +235,45 @@
      ],
      "note": "It is called the Tió de Nadal. It wears a little red hat and has no idea what is coming.",
      "id": "fib3"
+    },
+    {
+     "prompt": "In Iceland, a giant cat is said to gobble up anybody who hasn't been given something for Christmas. What is it?",
+     "truth": "New clothes",
+     "decoys": [
+      "A cuddle from Grandma",
+      "A fish finger",
+      "A haircut",
+      "A bedtime story",
+      "A turnip"
+     ],
+     "note": "So be grateful for those socks. They could save your life.",
+     "id": "fib4"
+    },
+    {
+     "prompt": "In the Mexican city of Oaxaca, there's a big carving contest every 23rd of December. What do they carve?",
+     "truth": "Radishes",
+     "decoys": [
+      "Blocks of butter",
+      "Giant toenails",
+      "Bars of soap",
+      "Stale mince pies",
+      "The mayor's furniture"
+     ],
+     "note": "The winner gets a cash prize. The radish goes all floppy.",
+     "id": "fib5"
+    },
+    {
+     "prompt": "In Ukraine, people hang something on the Christmas tree to bring good luck. What is it?",
+     "truth": "Spider webs",
+     "decoys": [
+      "Old spoons",
+      "Tiny trousers",
+      "Onion rings",
+      "Raw carrots",
+      "Grandad's socks"
+     ],
+     "note": "Finally, a good excuse for never dusting.",
+     "id": "fib6"
     }
    ]
   },
