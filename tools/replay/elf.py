@@ -39,14 +39,14 @@ try:
         except Exception: check(False,'waiting for '+(what or js));return False
     hv("H.start();");time.sleep(.3)
     def opensec():
-        elf.wait_for_selector('#secd')
-        if not elf.query_selector('#secd[open]'): elf.click('#secd summary')
+        elf.wait_for_selector('[data-act=trick][data-k=secret]')
+        if not elf.query_selector('#tray'): elf.click('[data-act=trick][data-k=secret]')
         elf.wait_for_timeout(150)
     def round_(r,pw,victim=vic,vid='p1'):
         hv(f"order().forEach(id=>{{S.answers={{}};store.set('answers/'+id,{{e:0,a:{{}}}})}});H.intro({r});gset({{elf:'p0',pw:'{pw}',gold:-1,burstAt:-1}});order().forEach((id,i)=>put(id,Object.assign({{}},S.secret[id],{{elf:id==='p0',pw:id==='p0'?'{pw}':'',mission:id==='p0'?'':'Yawn until somebody else yawns.'}})));")
         until(elf,f"(secOf('p0')||{{}}).pw==='{pw}'&&st0().r==={r}");elf.wait_for_timeout(500);(elf.query_selector('[data-act=peek]') and elf.click('[data-act=peek]'));elf.wait_for_timeout(200);check(pw_name[pw] in elf.inner_text('#app'),pw+': elf sees their power before the round')
         if pw=='flip': elf.screenshot(path='elf/elf-check.png',full_page=True)
-        hv("H.toRules()");until(elf,"!st0().chk");opensec();elf.click(f'#secd [data-act=prank][data-id={vid}]');until(host,"(privOf('p0').prank||{})[st0().r]",what='host hears the elf')
+        hv("H.toRules()");until(elf,"!st0().chk");opensec();elf.click(f'#tray [data-act=prank][data-id={vid}]');until(host,"(privOf('p0').prank||{})[st0().r]",what='host hears the elf')
         if pw=='flip': elf.screenshot(path='elf/elf-pick.png',full_page=True)
     pw_name={'flip':'Upside Down','blizzard':'Blizzard','jumble':'Jumble','elfish':'Elf Speak','jinx':'Jinx'}
     def openq(i): hv(f"H.openQ({i})");[until(x,"eff()==='open'",what='question opens') for x in(vic,by,elf,tv)]
@@ -82,7 +82,7 @@ try:
     # --- jinx, working and failing, over three goes
     round_(1,'jinx')
     for i,wrong in enumerate((True,False,True)):
-        if i: elf.wait_for_timeout(700);opensec();elf.click('#secd [data-act=prank][data-id=p1]');until(host,f"privOf('p0').prank[1].n==={i+1}")
+        if i: elf.wait_for_timeout(700);opensec();elf.click('#tray [data-act=prank][data-id=p1]');until(host,f"privOf('p0').prank[1].n==={i+1}")
         openq(i);check(vic.evaluate(MESS)=='' and 'got you' not in vic.inner_text('#app'),'jinx: victim is not told');leak=vic.evaluate("JSON.stringify(S.state.prank)");check('p1' not in leak,'jinx: victim not named in what phones receive')
         ans=host.evaluate("curQ().answer");pickopt(vic,(ans+1)%4 if wrong else ans)
         if i<2: tvcheck(f'jinx-{i}','Somebody has been jinxed')
@@ -98,13 +98,13 @@ try:
         vic.screenshot(path=f'elf/sp-{int(max(0,T)):04d}.png')
         if 1200<T<2600: vic.set_viewport_size({'width':320,'height':568})
         elif T>2600: vic.set_viewport_size({'width':390,'height':844})
-        o=vic.evaluate("document.documentElement.scrollWidth-innerWidth");check(o<=0,f'splat fits across ({o})')
+        o=vic.evaluate("document.documentElement.scrollWidth-innerWidth");check(o<=0,f'splat fits across ({o})');check(vic.evaluate("document.documentElement.scrollHeight<=innerHeight+1"),'splat: no scrolling')
         time.sleep(.06 if T<900 or T>4000 else .4)
     vic.set_viewport_size({'width':390,'height':844});until(vic,"document.querySelector('.mess.flip')",8000,'prank follows the snowball');check(host.evaluate("snowUsedN('p2')")==1,'snowball counted');tvcheck('with-snowball','upside down')
     # --- a player claims a mission: the host's live list, their note, and mission court
-    hv("H.close();H.reveal();ui.tab='game';render();");by.wait_for_selector('#secd');by.wait_for_timeout(500)
-    if not by.query_selector('#secd[open]'): by.click('#secd summary')
-    by.wait_for_timeout(200);by.click('#secd [data-act=done]');check(until(host,"document.querySelector('.watch tr.new')",5000,'claim turns gold') and 'Lottie' in host.inner_text('.watch tr.new'),'host list: claim shows at the top');check('Lottie says they' in host.inner_text('#toast'),'host list: pop-up names the claimer');check('Upside Down' in host.inner_text('.watch'),'host list: elf and power');host.screenshot(path='elf/host-watch.png',full_page=True)
+    hv("H.close();H.reveal();ui.tab='game';render();");by.wait_for_selector('[data-act=trick][data-k=secret]');by.wait_for_timeout(500)
+    if not by.query_selector('#tray'): by.click('[data-act=trick][data-k=secret]')
+    by.wait_for_timeout(200);by.click('#tray [data-act=done]');check(until(host,"document.querySelector('.watch tr.new')",5000,'claim turns gold') and 'Lottie' in host.inner_text('.watch tr.new'),'host list: claim shows at the top');check('Lottie says they' in host.inner_text('#toast'),'host list: pop-up names the claimer');check('Upside Down' in host.inner_text('.watch'),'host list: elf and power');host.screenshot(path='elf/host-watch.png',full_page=True)
     host.click('.watch [data-act=saw][data-id=p2][data-v=y]');host.wait_for_timeout(400);check(not host.query_selector('.watch tr.new'),'host list: noted');check('watch' not in tv.inner_text('#app').lower().split() and not tv.query_selector('.watch'),'TV never shows the list')
     hv("H.court(0)");until(host,"st0().status==='court'");check('you saw it' in host.inner_text('.mynote'),'court: the note comes back');until(tv,"st0().status==='court'");tv.wait_for_timeout(1200);check('your note' not in tv.inner_text('#app').lower(),'TV hides the note');tv.screenshot(path='elf/tv-zcourt.png');host.screenshot(path='elf/host-court.png');host.click('[data-act=award]');host.wait_for_timeout(300);check(host.evaluate("S.scores.q['m_1'].p2")==50,'court: 50 points awarded')
     # --- the host is told who, and the longest name still fits on every kind of question

@@ -187,6 +187,11 @@ const revealed = (n, f) => { const o = shuffledTiles(n), k = Math.floor(f * 25);
 function shuffledTiles(seed) { let a = 7; for (const c of String(seed)) a = (a * 33 + c.charCodeAt(0)) % 233280; const o = [...Array(24).keys()]; for (let i = 23; i > 0; i--) { a = (a * 9301 + 49297) % 233280; const j = Math.floor(a / 233280 * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; }
 const peeled = () => { const s = st0(); return s.status === 'reveal' ? 25 : Math.max(0, Math.floor((1 - remaining() / (s.dur || 1)) * 25) + 1); };
 
+// Opening cards where the voice says more than the card shows: [what is on the card]: what he says. Each needs a recording.
+const SPOKEN = {
+  'No sulking. Grown-ups, this means you.': 'No sulking! Russell. Grace. Michelle. Yes, we’re looking at you. Lila and Amber, you’re perfect. Please keep an eye on the grown-ups.',
+  'All clear? Press I’m ready on your phone.': 'All clear? Press I’m ready on your phone. Or we can sit here in silence all day. I’ve got nowhere to be. I’m a voice.'
+};
 /* ---------- what the TV voice says on the how-to-play screen: an opener, then one line for each rule in TYPES ----------
    Each line has a recording in assets/voice. Change a line and it needs recording again. The scores must match the rules. */
 const CHEEK = {
@@ -438,9 +443,9 @@ const P = {
   },
   edit() { const p = S.players[me.id]; ui.join = { av: p.av, kid: !!p.kid }; ui.edit = true; render(); },
   pick(d) { const c = st0().cur; if (eff() !== 'open' || locked()) return; ui.sel = { q: c.id, i: Number(d.i) }; render(); },
-  lock() { const c = st0().cur; if (!c || eff() !== 'open' || locked() || !ui.sel || ui.sel.q !== c.id) return; submit(c.id, { v: ui.sel.i, f: Math.round(remaining() / st0().dur * 100) / 100 }); },
-  fib() { const c = st0().cur, v = ($('#fib_' + c.id).value || '').trim(); if (!v) return toast('Type a fib first, or tap "Give me an idea".'); submit(c.id, { fib: v.slice(0, 60) }); },
-  idea() { const q = st0().cur, l = (S.config.ideas || {})[q.id] || []; const i = $('#fib_' + q.id); if (i && l.length) { ui.idea = ((ui.idea || Math.floor(Math.random() * 9)) + 1); i.value = l[ui.idea % l.length]; } },
+  lock() { const c = st0().cur; if (!c || eff() !== 'open' || locked() || !ui.sel || ui.sel.q !== c.id) return; feel('lock', [30, 30, 110]); submit(c.id, { v: ui.sel.i, f: Math.round(remaining() / st0().dur * 100) / 100 }); },
+  fib() { const c = st0().cur, v = ($('#fib_' + c.id).value || '').trim(); if (!v) return toast('Type a fib first, or tap "Give me an idea".'); feel('lock', [30, 30, 110]); submit(c.id, { fib: v.replace(/\s+/g, ' ').slice(0, 60) }); },
+  idea() { const q = st0().cur, l = (S.config.ideas || {})[q.id] || []; const i = $('#fib_' + q.id); if (i && l.length) { ui.idea = ((ui.idea || Math.floor(Math.random() * 9)) + 1); i.value = l[ui.idea % l.length]; fibCount(); } },
   lt(d) { const c = st0().cur; if (!c || eff() !== 'open' || frozen()) return; const a = ((ansOf(me.id, c.id) || {}).v || []).slice(); if (a.length >= c.items.length) return; a.push(d.k === '1'); submit(c.id, { v: a }); },
   ready() {
     const x = secOf(me.id), s = st0(); if (!gated()) return; const on = isReady(me.id);
@@ -450,11 +455,12 @@ const P = {
   vote(d) { if (st0().status === 'welcome') upd({ vote: d.k }); },
   peek() { ui.open = st0().r + ':' + st0().epoch; render(); },
   bet(d) { if (st0().status === 'intro' && st0().chk) inR('bet', d.id); }, acc(d) { if (eff() === 'accuse') inR('acc', d.id); },
-  done() { const d = !(privOf(me.id).done || {})[st0().r]; if (['court', 'secrets', 'board', 'final'].includes(st0().status)) return; inR('done', d && claim()); if (d) { ui.secOpen = false; toast('Noted. Keep a straight face. You\u2019ll be judged after the round.'); buzz(60); } render(); },
+  done() { const d = !(privOf(me.id).done || {})[st0().r]; if (['court', 'secrets', 'board', 'final'].includes(st0().status)) return; inR('done', d && claim()); if (d) { ui.tray = null; toast('Noted. Keep a straight face. You\u2019ll be judged after the round.'); buzz(60); } render(); },
   prank(d) { const s = st0(), x = secOf(me.id), p = (privOf(me.id).prank || {})[s.r] || { n: 0 }, got = s.pn || 0; if (!x || !x.elf || got >= PRANKS || d.id === me.id) return; upd({ prank: Object.assign({}, privOf(me.id).prank, { [s.r]: { n: p.n > got ? p.n : got + 1, t: d.id } }) }); toast('Sneaky. ' + pname(d.id) + ' gets it next.'); buzz(40); },
   jury(d) { const s = st0(); if (s.status === 'court' && !s.verdict && s.who !== me.id) upd({ court: Object.assign({}, privOf(me.id).court, { [s.r + '_' + s.ci]: d.k }) }); },
   joker() { const p = privOf(me.id); if (st0().status !== 'intro' || !st0().chk) return; if (p.joker === undefined || p.joker === null) upd({ joker: st0().r }); else if (p.joker === st0().r) upd({ joker: null }); },
-  snow(d) { if (canThrow()) upd({ snow: { t: d.id, n: snowUsedN(me.id) } }); },
+  snow(d) { if (!canThrow()) return; ui.tray = null; feel('snow', [30, 30, 90]); toast('Snowball away! ' + pname(d.id) + ' gets it next.'); upd({ snow: { t: d.id, n: snowUsedN(me.id) } }); },
+  trick(d) { ui.tray === d.k ? trickClose() : trickOpen(d.k); }, trickoff() { trickClose(); },
   rx(d) { if (!S.players[me.id] || now() - lastRx < 600) return; lastRx = now(); const n = ((S.players[me.id].rx || {}).n || 0) + 1; seenRx[me.id] = n; floatRx(d.k); store.set('players/' + me.id, Object.assign({}, S.players[me.id], { rx: { k: d.k, n } })).catch(() => {}); },
   pen(d) { Pad.pen = Number(d.k); render(); }, undo() { Pad.strokes.pop(); Pad.send(true); }, wipe() { Pad.strokes = []; Pad.send(true); }
 };
@@ -469,7 +475,7 @@ const Pad = { strokes: [], q: null, pen: 0, t: 0, down: null,
   at(e) { const r = $('#pad').getBoundingClientRect(), f = v => Math.max(0, Math.min(100, Math.round(v * 1000) / 10)); return [f((e.clientX - r.left) / r.width), f((e.clientY - r.top) / r.height)]; },
   bind(cv) {
     if (cv.dataset.on) return; cv.dataset.on = 1;
-    cv.addEventListener('pointerdown', e => { if (eff() !== 'open') return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} Pad.down = e.pointerId; Pad.strokes.push([Pad.pen, Pad.pen === 7 ? 22 : 5, ...Pad.at(e)]); Pad.send(); });
+    cv.addEventListener('pointerdown', e => { if (eff() !== 'open') return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} Pad.down = e.pointerId; Pad.strokes.push([Pad.pen, Pad.pen === 7 ? 22 : 6.5, ...Pad.at(e)]); Pad.send(); });
     cv.addEventListener('pointermove', e => { if (Pad.down !== e.pointerId || eff() !== 'open') return; const k = Pad.strokes[Pad.strokes.length - 1], p = Pad.at(e); if (!k || Math.hypot(k[k.length - 2] - p[0], k[k.length - 1] - p[1]) < .7) return; k.push(...p); Pad.send(); });
     ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, () => { Pad.down = null; Pad.send(true); }));
   }
@@ -552,7 +558,7 @@ function joinForm() {
     '<div class="card secret"><h2>Top secret</h2><p>Don\'t show anyone. This will be used against you later.</p>' + ASKS.map((q, i) => '<label for="j' + q[0] + '">' + q[1] + (i > 1 ? ' <small>(skip it if you are stuck)</small>' : '') + '<input id="j' + q[0] + '" maxlength="60" autocomplete="off" placeholder="' + q[2] + '" value="' + esc(g[q[0]] || '') + '"></label>').join('') + '</div><button class="go" data-act="join">' + (p.name ? 'Save' : 'Join the show') + '</button>';
 }
 // Mission court starts straight after the accusations, so anyone who hasn't claimed gets one more nudge.
-const lastChance = () => { const x = secOf(me.id); return x && !x.elf && x.mission && !(privOf(me.id).done || {})[st0().r] ? '<div class="card secret"><h2>Last chance to claim!</h2><p>Did you do your secret mission?</p><p class="mission">' + esc(x.mission) + '</p><button data-act="done" aria-pressed="false">Yes, I\u2019ve done it!</button><p class="hint">If you didn\u2019t, do nothing.</p></div>' : ''; };
+const lastChance = () => { const x = secOf(me.id); return x && !x.elf && x.mission && !(privOf(me.id).done || {})[st0().r] ? '<button class="alt claimnow" data-act="trick" data-k="secret"><span>Did you do your mission?<small>Last chance to claim it!</small></span></button>' : ''; };
 const CLAIM_STEPS = '<ol class="claims"><li><b>1</b><span><strong>Keep it secret.</strong> Don\u2019t show or tell anyone.</span></li><li><b>2</b><span><strong>Do it during the round,</strong> while everyone is playing.</span></li><li><b>3</b><span><strong>Then claim it.</strong> Open <strong>My secret</strong> on this phone and tap <strong>I\u2019ve done it!</strong></span></li></ol><p class="noclaim">No claim, no points! It\u2019s worth 50, and everyone votes on it after the round.</p>';
 function secretCard() {
   const s = st0(), x = secOf(me.id), d = !!(privOf(me.id).done || {})[s.r]; if (!x || (!x.elf && !x.mission)) return '';
@@ -560,11 +566,10 @@ function secretCard() {
   if (x.elf) return '<div class="card secret"><h2>You are the Secret Elf</h2>' + elfPanel() + '</div>';
   return '<div class="card secret"><h2>Your secret mission</h2><p class="mission">' + esc(x.mission) + '</p>' + CLAIM_STEPS + '</div>';
 }
-function snowCard() { if (!canThrow()) { const t = snowAir(me.id); return t ? '<div class="card ice"><p>Your snowball is on its way to <b>' + esc(pname(t)) + '</b>. It lands on the next question.</p></div>' : ''; } return '<details class="card ice" id="snowd"' + (ui.snowOpen ? ' open' : '') + '><summary>Throw ' + (snowLeft(me.id) > 1 ? 'a snowball' : 'your snowball') + '</summary><p>It covers someone\'s answers for the first 5 seconds of the next question. You have ' + snowLeft(me.id) + ' left, and you get another if you win a round.</p>' + faces('snow', null, others()) + '</details>'; }
 function playView() {
   const s = st0(), st = eff(), p = S.players[me.id], c = s.cur; if (showing()) return teaser(); if (!p || (ui.edit && st === 'lobby')) return title() + joinForm();
   const rows = board(), mine = rows.find(r => r.id === me.id) || { rank: 1, t: 0 };
-  let h = '<header class="top">' + who(me.id) + (st === 'lobby' || st === 'welcome' ? '' : '<span class="place">' + ordinal(mine.rank) + '</span><b class="score">' + fmt(mine.t) + '</b>') + '</header>';
+  const h = phoneTop(mine);
   if (st === 'lobby') return h + '<div class="card mid"><h1>You\'re in!</h1><p>Look at the TV. The host starts the show when everyone has joined.</p><button class="alt" data-act="edit">Change my answers</button></div>' + tease() + steps('How it works', [['selfie', 'Watch the TV', 'The questions show up there.'], ['buzz', 'Answer on your phone', 'Tap an answer, then lock it in. Fast is good.'], ['gift', 'Guard your secrets', 'Your phone gives you one every round. Hide it.']], true);
   if (st === 'welcome') {
     if (ui.look !== undefined && ui.lookLive !== s.step) ui.look = undefined; const at = ui.look === undefined ? s.step : ui.look;
@@ -572,17 +577,16 @@ function playView() {
   }
   if (st === 'intro') {
     const pr = privOf(me.id), bet = (pr.bet || {})[s.r], jk = pr.joker;
-    if (!s.chk) return h + '<div class="card head"><p>Round ' + (s.r + 1) + ' of ' + s.rn + '</p><h1>' + esc(s.rd.name) + '</h1></div><div class="card"><h2>How this round works</h2><ul class="rules">' + TYPES[s.rd.type].how.map(x => '<li><span>' + x + '</span></li>').join('') + '</ul></div>' + readyBtn() + '<section class="tricks">' + pocket() + '</section>';
+    if (!s.chk) return roundPage(h);
     const opened = ui.open === s.r + ':' + s.epoch, hd = (n, t, ok, opt) => '<h2 class="stepn"><i class="' + (ok ? 'ok' : '') + '">' + (ok ? '\u2713' : n) + '</i>' + t + (opt ? '<em>Up to you</em>' : '') + '</h2>'; let n = 1;
     return h + '<div class="card head"><p>Next up: ' + esc(s.rd.name) + '</p><h1>Pre-round check</h1></div>' + secretCard().replace(/<h2>(.*?)<\/h2>/, (m, t) => hd(n++, t, opened)) +
       (others().length ? '<div class="card">' + hd(n++, 'Bet on a winner', bet, true) + '<p>' + (bet ? 'You\u2019re backing <b>' + esc(pname(bet)) + '</b>. Tap someone else to change.' : 'Tap who you think will score most this round. Get it right for 75 points.') + '</p>' + faces('bet', bet, others()) + '</div>' : '') +
       (jk === undefined || jk === null || jk === s.r ? '<div class="card">' + hd(n++, 'Play your joker?', jk === s.r, true) + '<p>' + (jk === s.r ? 'It\u2019s on! Your points from this round\u2019s questions are doubled.' : 'It doubles your points from this round\u2019s questions. You only get one for the whole show, so you can save it.') + '</p><button class="alt" data-act="joker" aria-pressed="' + (jk === s.r) + '">' + (jk === s.r ? 'Take it back' : 'Play my joker now') + '</button></div>' : '') + readyBtn();
   }
-  if (st === 'count') return h + '<div class="card mid countc' + (c.gold ? ' golden' : '') + '"><h2>' + (c.gold ? 'Golden question! Double points' : 'Get ready') + '</h2><p class="countn">' + counting() + '</p></div>';
-  if (st === 'mystery') return h + '<div class="card burstc mid"><h1>Mystery interruption!</h1><p class="bcount">' + brewing() + '</p><p class="big"><b>Phones down. Eyes on the TV!</b></p><p>A challenge is about to appear. Be the first to do it and win 100 points.</p></div>';
-  if (st === 'burst') return h + '<div class="card burstc"><h1>Santa says</h1><p class="mission">' + esc(s.dare) + '</p><p class="big"><b>Phones down, go!</b></p><p>There\u2019s nothing to tap. ' + esc(hostName()) + ' is watching to see who\u2019s first. The winner gets 100 points.</p></div>';
-  if (st === 'burstend') { const w = (s.podium || [])[0]; return h + (w === me.id ? gainCard(100, 'You were first!') : '<div class="card mid court">' + (w ? '<div class="case">' + av(w) + '</div><h1>' + esc(pname(w)) + ' was first!</h1><p>They get 100 points.</p>' : '<h1>Nobody won that one</h1><p>' + esc(hostName()) + ' is not impressed.</p>') + '</div>') + rxBar() + tease(); }
-  if (st === 'accuse' || st === 'accused') { const elf = (secOf(me.id) || {}).elf, a = (privOf(me.id).acc || {})[s.r]; return h + '<div class="card"><h1>' + (elf ? 'Act natural' : 'Who was the Secret Elf?') + '</h1>' + (elf ? '<p>They are all guessing who you are. Look confused. Blame someone else.</p>' : st === 'accuse' ? timer() + '<p>Somebody has been playing pranks with elf magic. Catch them for 50 points.</p><p class="todo">' + (a ? 'You accused ' + esc(pname(a)) + '. Tap someone else to change.' : 'Tap who you think it was.') + '</p>' + faces('acc', a, others()) : '<p>' + (a ? 'You accused ' + esc(pname(a)) + '.' : 'You didn\'t accuse anyone.') + ' Look at the TV.</p>') + '</div>' + lastChance(); }
+  if (st === 'count') return page(h, '<div class="card mid countc' + (c.gold ? ' golden' : '') + '"><h2>' + (c.gold ? 'Golden question! Double points' : 'Get ready') + '</h2><p class="countn">' + counting() + '</p></div>');
+  if (st === 'mystery') return mysteryPage(); if (st === 'burst') return phonesDown();
+  if (st === 'burstend') { const w = (s.podium || [])[0]; return page(h, (w === me.id ? gainCard(100, 'You were first!') : '<div class="card mid court">' + (w ? '<div class="case">' + av(w) + '</div><h1>' + esc(pname(w)) + ' was first!</h1><p>They get 100 points.</p>' : '<h1>Nobody won that one</h1><p>' + esc(hostName()) + ' is not impressed.</p>') + '</div>') + rxBar() + tease()); }
+  if (st === 'accuse' || st === 'accused') { const elf = (secOf(me.id) || {}).elf, a = (privOf(me.id).acc || {})[s.r]; return page(h, '<div class="card"><h1>' + (elf ? 'Act natural' : 'Who was the Secret Elf?') + '</h1>' + (elf ? '<p>They are all guessing who you are. Look confused. Blame someone else.</p>' : st === 'accuse' ? timer() + '<p>Somebody has been playing pranks with elf magic. Catch them for 50 points.</p><p class="todo">' + (a ? 'You accused ' + esc(pname(a)) + '. Tap someone else to change.' : 'Tap who you think it was.') + '</p>' + faces('acc', a, others()) : '<p>' + (a ? 'You accused ' + esc(pname(a)) + '.' : 'You didn\'t accuse anyone.') + ' Look at the TV.</p>') + '</div>' + lastChance()); }
   if (st === 'court') {
     const m = s.sec.missions.find(x => x.id === s.who) || {}, mine2 = s.who === me.id, v = (privOf(me.id).court || {})[s.r + '_' + s.ci], brief = '<div class="brief"><small>' + (mine2 ? 'Your' : esc(pname(s.who)) + '\u2019s') + ' secret mission</small><b>' + esc(m.m) + '</b></div>';
     if (s.verdict) return h + (mine2 ? gainCard(s.verdict === 'yes' ? 50 : 0, s.verdict === 'yes' ? 'Mission complete! They believed you.' : 'Busted! Nobody\u2019s buying it.') : '<div class="card mid court"><div class="case">' + av(s.who) + '</div><p class="stamp ' + s.verdict + '">' + (s.verdict === 'yes' ? 'Guilty of genius!' : 'Busted!') + '</p><p>' + (s.verdict === 'yes' ? esc(pname(s.who)) + ' gets 50 points.' : 'No points for ' + esc(pname(s.who)) + '.') + '</p></div>') + rxBar();
@@ -594,51 +598,13 @@ function playView() {
   if (st === 'final') { const done = finDone(), i = rows.length - rows.findIndex(r => r.id === me.id); return h + (done ? '<div class="card"><h1>' + (mine.rank === 1 ? 'You won! Top of the nice list!' : 'You came ' + ordinal(mine.rank)) + '</h1>' + scoreList() + '</div>' : (s.fin || 0) >= i ? '<div class="card mid"><h1>You came ' + ordinal(mine.rank) + '</h1><p>' + fmt(mine.t) + ' points.</p></div>' : '<div class="card mid"><h1>Eyes on the TV</h1><p>Places are being read out from last to first.</p></div>') + rxBar() + tease(); }
   if (!c) return h;
   const mineQ = isAuthor(me.id, c), a = ansOf(me.id, c.id);
-  if (st === 'write' || st === 'wrote') {
-    h += '<div class="card">' + (st === 'write' ? timer() : '') + '<h2 class="q">' + esc(c.prompt) + '</h2>';
-    if (a && a.fib) return h + '<div class="yours">\u2713 Your fib is in<b>' + esc(a.fib) + '</b></div><p>Keep a straight face. Next, you\u2019ll hunt for the true answer.</p></div>' + tease();
-    if (st === 'write') h += '<p class="todo">Don\u2019t answer it! Make up a lie that sounds true.</p><label for="fib_' + c.id + '">Your fake answer<input id="fib_' + c.id + '" maxlength="60" autocomplete="off"></label><button class="alt" data-act="idea">Give me an idea</button><button class="go" data-act="fib">Send my fib</button>';
-    else h += '<p>Time is up. Look at the TV.</p>'; return h + '</div>';
-  }
-  if (st === 'ready') return h + (c.drawer === me.id ? '<div class="card secret"><h2>You are the artist!</h2><p>Hide your phone. You are drawing:</p><p class="mission">' + esc(((secOf(me.id) || {}).words || {})[c.id] || '') + '</p><p class="hint">No letters or numbers. Get ready: the clock starts when the host says go.</p></div>' : '<div class="card mid"><h1>' + esc(pname(c.drawer)) + ' is drawing</h1><p>Watch the TV. When you know what it is, tap it here.</p></div>' + tease()) + (c.drawer === me.id ? '' : snowCard());
-  if (st === 'reveal') {
-    const g = (S.scores.q[c.id] || {})[me.id] || 0, rv = s.reveal; let m = '';
-    if (S.scores.void[c.id]) return h + '<div class="card mid"><h1>Question cancelled</h1><p>The host said no points for this one.</p></div>' + rxBar();
-    if (mineQ) m = c.type === 'naughty' || c.selfie ? (g ? 'You fooled them!' : 'You looked guilty.') : (g ? 'A masterpiece!' : 'Ahead of your time.');
-    else if (c.type === 'lightning') m = 'All done'; else m = a && a.v === rv.idx ? 'Correct!' : a && a.v !== undefined ? 'Wrong!' : 'Too slow!';
-    const bad = !g; h += '<div class="card mid gainc ' + (bad ? 'bad' : 'good') + '"><h1>' + m + '</h1><p class="plus">' + (g > 0 ? '+' + fmt(g) : 'No points') + '</p>' + (rv.text ? '<p>The answer: <b>' + esc(rv.text) + '</b></p>' : '') + ((S.scores.streak[me.id] || 0) >= 3 && !mineQ ? '<p>' + S.scores.streak[me.id] + ' in a row: 25 bonus points 🔥</p>' : '') + (c.gold && g ? '<p>Golden question: points doubled</p>' : '') + (rv.jokers.includes(me.id) && g ? '<p>Joker played: points doubled</p>' : '') + '<p class="hint">You are ' + ordinal(mine.rank) + ' with ' + fmt(mine.t) + '</p></div>';
-    return h + rxBar() + snowCard();
-  }
-  if (c.type === 'doodle' && c.drawer === me.id) return h + '<div class="card pad">' + (st === 'open' ? timer() : '') + '<p class="draw">Draw this, with no letters or numbers<b>' + esc(((secOf(me.id) || {}).words || {})[c.id] || '') + '</b></p><canvas id="pad" class="sketch" width="600" height="600" aria-label="Drawing area"></canvas><div class="pens" role="group" aria-label="Pens">' + INKS.map((x, i) => '<button data-act="pen" data-k="' + i + '" class="pen' + (Pad.pen === i ? ' on' : '') + '" style="--ink:' + x + '" aria-label="' + INK_NAMES[i] + '" aria-pressed="' + (Pad.pen === i) + '">' + (i === 7 ? 'Rub' : '') + '</button>').join('') + '</div><div class="row"><button class="alt" data-act="undo">Undo</button><button class="alt" data-act="wipe">Start again</button></div></div>';
-  h += '<div class="card">' + (st === 'open' ? timer() : '');
-  // --t is how far through the 5 seconds we are, so a redraw picks the animation up where it was. The answers aren't on the page until it ends.
-  if (frozen()) { const t = Math.max(0, s.dur - remaining()); return h + '<div class="splat" style="--t:-' + Math.round(t) + 'ms"><i class="ball" aria-hidden="true"></i><div class="mush"><h1>Splat!</h1><p><b>' + s.frozen[me.id].map(id => esc(pname(id))).join(' and ') + '</b> got you! Sliding off in ' + Math.max(1, Math.ceil((5000 - t) / 1000)) + '.</p></div>' + '<i class="bit" aria-hidden="true"></i>'.repeat(9) + '</div></div>'; }
-  if (c.type === 'lightning') {
-    const arr = (a && a.v) || []; if (st !== 'open' || arr.length >= c.items.length) return h + '<h1>' + (st === 'open' ? 'All done!' : 'Time is up!') + '</h1><p>You answered ' + arr.length + ' of ' + c.items.length + '.</p></div>';
-    return h + '<p class="hint">' + (arr.length + 1) + ' of ' + c.items.length + '</p><h2 class="q tall">' + esc(said(c.items[arr.length])) + '</h2>' + mess('<div class="tf"><button class="opt c1" data-act="lt" data-k="1">True</button><button class="opt c0" data-act="lt" data-k="0">False</button></div>') + '</div>';
-  }
-  const lockd = locked(), HEAD = { picture: 'What\u2019s under the paper?', naughty: 'Who did it?' }, DO = { picture: 'Tap what you think it is.', emoji: 'Work out the clue, then tap your answer.', naughty: 'Use the evidence. Tap who you think did it.', fib: 'One is true and the rest are fibs. Tap the true one.', doodle: 'Tap what you think it is.' };
-  h += '<h2 class="q">' + (c.type === 'naughty' && mineQ ? 'This one is about you!' : c.selfie ? 'Who\u2019s under the paper?' : HEAD[c.type] || esc(c.prompt)) + '</h2>'; if (c.type === 'naughty' && !mineQ) h += '<p>' + esc(c.crime || c.prompt) + '</p>';
-  if (mineQ) return h + '<p class="big">Look innocent. You score 40 for everyone who blames somebody else.</p><p class="hint">Tap your phone and frown, as if you are choosing.</p></div>';
-  if (c.type === 'emoji') h += clueArt(c); if (c.type === 'picture') h += wrapPic(c, 'mini'); if (c.type === 'naughty') h += '<p class="clue1">' + (EVIDENCE[c.kind] || EVIDENCE.snack)[1] + ': ' + '<b>' + esc(c.clue) + '</b></p>';
-  if (st === 'open' && !lockd) h += '<p class="todo">' + (c.selfie ? 'Tap whose face it is.' : DO[c.type] || 'Tap your answer.') + '</p>';
-  h += mess(options(c, 'play'));
-  if (lockd) return h + '<div class="yours">\u2713 Locked in<b>' + esc(c.options[a.v]) + '</b></div></div>' + (st === 'open' ? '<p class="stuck">Waiting for the others.</p>' : '') + tease(); if (st === 'open') { const on = ui.sel && ui.sel.q === c.id; h += '<div class="lockbar"><button class="go" data-act="lock"' + (on ? '' : ' disabled') + '>' + (on ? 'Lock in: ' + esc(said(c.options[ui.sel.i])) : 'Tap an answer first') + '</button></div>'; } else h += '<p class="big mid">Time is up!</p>';
-  return h + '</div>' + (st === 'open' ? '' : tease());
+  if (st === 'write' || st === 'wrote') return fibPage(h, c, a);
+  if (st === 'ready') return page(h, c.drawer === me.id ? '<div class="card secret"><h2>You are the artist!</h2><p>Hide your phone. You are drawing:</p><p class="mission">' + esc(((secOf(me.id) || {}).words || {})[c.id] || '') + '</p><p class="hint">No letters or numbers. Get ready: the clock starts when the host says go.</p></div>' : '<div class="card mid"><h1>' + esc(pname(c.drawer)) + ' is drawing</h1><p>Watch the TV. When you know what it is, tap it here.</p></div>' + (canThrowNow() ? '<button class="throwb" data-act="trick" data-k="snow">' + actArt('snow') + '<span>Throw a snowball<small>Pick your victim</small></span></button>' : '') + tease());
+  if (st === 'reveal') return resultPage(h, c, a, mineQ, mine);
+  if (c.type === 'doodle' && c.drawer === me.id) return st === 'open' ? artistPage(h, c) : page(h, '<div class="card mid"><h1>Pens down!</h1><p>Let\u2019s see what they made of it.</p></div>' + tease());
+  return questionPage(h, c, a, mineQ);
 }
-// The secret, folded away on every screen during the round. It looks the same for the elf, so a glance gives nothing away.
-const POCKET = ['write', 'wrote', 'ready', 'open', 'closed', 'reveal', 'burstend', 'accuse', 'accused'];
-function pocket() {
-  const x = secOf(me.id), d = !!(privOf(me.id).done || {})[st0().r]; if (!x || (!x.elf && !x.mission)) return '';
-  return '<details class="card secret pocket" id="secd"' + (ui.secOpen ? ' open' : '') + '><summary>' + actArt('mission') + '<span>My secret<small>Done it? Claim it in here</small></span><em>Tap here</em></summary>' + (x.elf ? '<p><b>You are the Secret Elf.</b></p>' + elfPanel() : '<p class="mission">' + esc(x.mission) + '</p><button data-act="done" class="' + (d ? 'done' : '') + '" aria-pressed="' + d + '">' + (d ? '\u2713 Claimed (tap to take it back)' : 'I\u2019ve done it!') + '</button><p class="hint">' + (d ? 'Claimed! You\u2019ll go on trial after the round, and everyone votes.' : 'Do it first, then tap the button before the round ends. <b>No claim, no points!</b> It\u2019s worth 50.') + '</p>') + '</details>';
-}
-// Everything a player has up their sleeve, always in the same place, always saying when it can be used.
-function tricks() {
-  const s = st0(), st = eff(), jk = privOf(me.id).joker, t = snowAir(me.id), flying = !!t, sl = snowLeft(me.id), row = (k, name, say, cls) => '<div class="trick ' + (cls || '') + '">' + actArt(k) + '<div><b>' + name + '</b>' + say + '</div></div>', shown = (st === 'reveal' || (st === 'ready' && s.cur && s.cur.drawer !== me.id)) && (canThrow() || flying);
-  return '<section class="tricks"><h2>Your tricks</h2>' + pocket() + (shown ? '' : canThrow() ? row('snow', 'Snowball' + (sl > 1 ? 's' : '') + ': ' + sl + ' left', 'You can throw ' + (sl > 1 ? 'one' : 'it') + ' after the answer.') : flying ? row('snow', 'Snowball on its way', 'It hits ' + esc(pname(t)) + ' on the next question.' + (sl > 0 ? ' You have ' + sl + ' more.' : ''), 'on') : row('snow', 'Snowball: none left', s.r + 1 < s.rn ? 'Win a round to get another.' : 'You\u2019ve thrown them all.', 'off')) +
-    (jk === s.r ? row('joker', 'Joker: on', 'Your points are doubled this round.', 'on') : jk === undefined || jk === null ? row('joker', 'Joker: saved', 'You can play it before the next round.') : row('joker', 'Joker: used', 'That was your only one.', 'off')) + '</section>';
-}
-const gainCard = (g, w) => '<div class="card mid gainc ' + (g ? 'good' : '') + '"><p class="plus">' + (g ? '+' + fmt(g) : '0') + '</p><p>' + w + '</p></div>';
+const gainCard = (g, w) => '<div class="card mid gainc ' + (g ? 'good' : '') + '"><p class="plus">' + (g ? '+<span data-count="' + g + '">' + fmt(g) + '</span>' : '0') + '</p><p>' + w + '</p></div>';
 const title = () => '<div class="logo" role="img" aria-label="The Naughty or Nice Show"><span>The</span> Naughty <i>or</i> Nice <span>Show</span></div>';
 
 const hostArt = () => S.config.hostPic && S.pics.host ? '<div class="hphoto"><img src="' + esc(S.pics.host.d) + '" alt="">' + CROWN + '</div>' : '<img src="' + SIR_ADAM + '" alt="Your host in a crown and a red bow tie">';
@@ -950,13 +916,15 @@ function view() {
   if (ui.failed) return '<div class="card"><h1>Can\'t reach the show</h1><p>' + esc(ui.failed) + '</p></div>';
   if (!ui.ready) return '<div class="card"><h1>Waking up Santa</h1><p>Connecting to the show.</p></div>';
   if (!me.isHost && ui.view !== 'play') return title() + '<div class="card"><h1>Host the show</h1><label for="pin">Host PIN<input id="pin" inputmode="numeric" autocomplete="off" maxlength="12"></label><button class="go" data-act="pin">Open the host page</button></div>';
-  return ui.view === 'tv' && me.isHost ? tvView() : ui.view === 'host' && me.isHost ? hostView() : playView() + (S.players[me.id] && POCKET.includes(eff()) ? tricks() : '');
+  return ui.view === 'tv' && me.isHost ? tvView() : ui.view === 'host' && me.isHost ? hostView() : playView();
 }
 function render() {
   const app = $('#app'), b = document.body, mode = ui.view === 'tv' && me.isHost ? 'tv' : ui.view === 'host' && me.isHost ? 'host' : 'play';
   if (b.dataset.mode !== mode) b.dataset.mode = mode;
   const pl = mode === 'host' ? '' : placeNow(), sc = $('#scene'); if (sc.dataset.k !== pl) { sc.dataset.k = pl; sc.innerHTML = pl ? sceneSvg(pl) : ''; b.dataset.place = pl; }
   const s0 = st0(), tour = s0.status === 'welcome' && mode !== 'host' && (mode !== 'tv' || (ui.tvOn && !(innerHeight > innerWidth && innerWidth < 800))); if (tour) { b.dataset.tour = '1'; if (ui.lastStep !== s0.step) { app.dataset.dir = s0.step < ui.lastStep ? 'back' : 'on'; ui.lastStep = s0.step; } } else delete b.dataset.tour; if (tour || mode === 'tv') b.dataset.fest = '1'; else delete b.dataset.fest;
+  if (ui.tray && ui.trayAt !== trayKey()) ui.tray = null;
+  if (mode === 'play' && fits()) b.dataset.fit = eff(); else delete b.dataset.fit; if (mode === 'play' && s0.cur && s0.cur.gold && ['open', 'closed', 'reveal'].includes(s0.status)) b.dataset.gold = '1'; else delete b.dataset.gold;
   const html = view(), key = mode + screenKey() + ui.tab; lastKey = tickKey();
   if (html !== lastHtml) {
     const keep = {}, ae = document.activeElement; app.querySelectorAll('input[id],textarea[id]').forEach(el => { if (el.type !== 'file' && !el.dataset.bind) keep[el.id] = el.value; });
@@ -966,9 +934,9 @@ function render() {
     for (const id in keep) { const el = document.getElementById(id); if (el && keep[id] !== '') el.value = keep[id]; }
     if (f) { const el = app.querySelector(f); if (el) { el.focus({ preventScroll: true }); try { if (pos != null) el.setSelectionRange(pos, pos); } catch (e) {} } }
     app.querySelectorAll('[data-qr]').forEach(el => { if (window.QRCode) new QRCode(el, { text: el.dataset.qr, width: Number(el.dataset.size), height: Number(el.dataset.size), correctLevel: QRCode.CorrectLevel.M }); });
-    if (key !== lastFresh) { if ((mode === 'play' || (mode === 'host' && ui.tab === 'game')) && lastFresh) window.scrollTo(0, 0); lastFresh = key; if (mode === 'play' && prankOn()) { const e = $('.pranked'); if (e) setTimeout(() => e.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60); } /* a prank only lasts seconds, so take them straight to it */ announce(); if (mode === 'play') { const x = eff(); if (x === 'open' || x === 'burst') buzz(80); if (x === 'mystery') buzz([200, 80, 200, 80, 500]); if (x === 'court') { const v = st0().verdict, mine = st0().who === me.id; if (!v) buzz(mine ? [60, 60, 60, 60, 200] : 60); else if (mine) { Burst.fire(v === 'yes' ? 'nice' : 'naughty', innerWidth / 2, 220, 90); Fx.play(v === 'yes' ? 'tada' : 'trombone'); buzz(v === 'yes' ? [40, 40, 140] : 300); } } if (x === 'reveal' && st0().cur) { const won = ((S.scores.q[st0().cur.id] || {})[me.id] || 0) > 0; if (won) Burst.fire('nice', innerWidth / 2, 190, 40); Fx.play(won ? 'chime' : 'trombone'); } if (x === 'reveal' && st0().cur && ((S.scores.q[st0().cur.id] || {})[me.id] || 0) > 0) buzz([40, 40, 140]); } if (mode === 'tv') cue(); }
+    if (key !== lastFresh) { if ((mode === 'play' || (mode === 'host' && ui.tab === 'game')) && lastFresh) window.scrollTo(0, 0); lastFresh = key; announce(); if (mode === 'play') { const x = eff(); phoneFresh(x); if (x === 'court') { const v = st0().verdict, mine = st0().who === me.id; if (!v) buzz(mine ? [60, 60, 60, 60, 200] : 60); else if (mine) { Burst.fire(v === 'yes' ? 'nice' : 'naughty', innerWidth / 2, 220, 90); Fx.play(v === 'yes' ? 'tada' : 'trombone'); buzz(v === 'yes' ? [40, 40, 140] : 300); } } } if (mode === 'tv') cue(); }
   }
-  paintAll(); tickDom(); dress(); ruleSpot(); if (NN.drawn) NN.drawn();
+  paintAll(); tickDom(); dress(); ruleSpot(); if (mode === 'play') phoneAfter(); if (NN.drawn) NN.drawn();
 }
 const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
 function announce() { const s = st0(), c = s.cur, st = eff(); if (ui.view !== 'play' || !S.players[me.id]) return; $('#live').textContent = st === 'open' && c ? 'New question. ' + c.prompt : st === 'closed' ? 'Time is up.' : ''; }
@@ -988,7 +956,7 @@ function narrate(lines, first) {
 let cueKey = '';
 function cue() { // sound effects, big screen only
   const s = st0(), st = eff(), k = screenKey(); if (!ui.tvOn || cueKey === k) return; cueKey = k; const rv = s.reveal; hush();
-  if (st === 'welcome') { const w = WELCOME[s.step] || WELCOME[0]; Sound.play(w.k === 'host' ? 'roll' : w.k === 'hello' ? 'intro' : 'bells'); return setTimeout(() => { if (screenKey() === k) narrate(w.l.map(hn), w.k === 'host' ? w.t + ', ' + hostName() + '!' : w.k === 'hello' ? 'Merry Christmas, everybody! And welcome! If anyone is already asleep on the sofa, give them a poke!' : w.t); }, w.k === 'host' ? 2700 : 600); }
+  if (st === 'welcome') { const w = WELCOME[s.step] || WELCOME[0]; Sound.play(w.k === 'host' ? 'roll' : w.k === 'hello' ? 'intro' : 'bells'); return setTimeout(() => { if (screenKey() === k) narrate(w.l.map(x => SPOKEN[x] || hn(x)), w.k === 'host' ? w.t + ', ' + hostName() + '!' : w.k === 'hello' ? 'Merry Christmas, everybody! And welcome! If anyone is already asleep on the sofa, give them a poke!' : w.t); }, w.k === 'host' ? 2700 : 600); }
   if (st === 'count') Sound.play(s.cur.gold && counting() === 3 ? 'win' : 'beep'); else if (st === 'mystery') { Sound.play('horn'); setTimeout(() => { if (screenKey() === k) narrate([], 'Stop everything! It\u2019s a mystery interruption!'); }, 1000); } else if (st === 'burst') { Sound.play('tada'); narrate(clips[s.dare] ? [s.dare] : [], 'Santa says!'); } else if (st === 'burstend') { const w = (s.podium || []).length; Sound.play(w ? 'win' : 'sad'); if (w) [0, 350, 700].forEach((t, i) => setTimeout(() => Burst.fire('nice', innerWidth * (.4 + (i - 1) * .2), innerHeight * .45, 90), t + 300)); } else if (st === 'intro') { Sound.play('intro'); const c = !s.chk && CHEEK[s.rd.type]; if (c) setTimeout(() => { if (screenKey() === k) narrate(c.slice(1), c[0]); }, 900); } else if (st === 'open' && s.prank) { Sound.play('raspberry'); setTimeout(() => Sound.play('boing'), 500); } else if (st === 'open' || st === 'write') Sound.play('go'); else if (st === 'reveal') Sound.play(rv.right || rv.dark ? 'win' : 'sad'); else if (st === 'accuse') Sound.play('secret'); else if (st === 'court') { Sound.play(s.verdict === 'yes' ? 'win' : s.verdict === 'no' ? 'sad' : 'roll'); if (s.verdict === 'yes') [0, 350, 700].forEach((t, i) => setTimeout(() => Burst.fire('nice', innerWidth * (.4 + (i - 1) * .2), innerHeight * .45, 90), t + 400)); if (s.verdict === 'no') Burst.fire('naughty', innerWidth * .4, innerHeight * .6, 70); } else if (st === 'secrets') Sound.play(s.step === 2 ? 'win' : 'secret'); else if (st === 'board') Sound.play('bells'); else if (st === 'final' && s.winAt && !finDone()) { if (rolled !== s.winAt) { rolled = s.winAt; Sound.play('roll'); } } else if (st === 'final' && (s.fin || 0) > 0 && !finDone()) Sound.play((s.fin === 1) ? 'raspberry' : 'pop'); else if (finDone()) { confetti(); Burst.fire('nice', innerWidth * .4, innerHeight * .4, 140); }
 }
 function confetti() { const cols = ['#d3203a', '#ffc83d', '#0f7048', '#8ecbf5', '#ff6fa3', '#fff']; let h = ''; for (let i = 0; i < 90; i++) h += '<i class="conf" style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + cols[i % 6] + ';animation-duration:' + (2.6 + Math.random() * 3).toFixed(2) + 's;animation-delay:' + (Math.random() * 2).toFixed(2) + 's"></i>'; const o = $('#over'); o.insertAdjacentHTML('beforeend', h); setTimeout(() => o.querySelectorAll('.conf').forEach(x => x.remove()), 8000); }
@@ -1005,6 +973,12 @@ function tickDom() {
   if (c && c.type === 'picture' && s.status === 'open') { const off = new Set(paperOrder(c).slice(0, peeled())); document.querySelectorAll('.tiles i').forEach(i => i.classList.toggle('off', off.has(Number(i.dataset.t)))); }
   if (sec !== lastSec) { lastSec = sec; if (ui.view === 'tv' && sec > 0 && sec <= 5 && !s.paused) Sound.play('tick'); }
 }
+// Phones can't see each other's answers, so this tells them who has finished: names only, and the TV already shows it.
+function publishInn() {
+  const s = st0(), c = s.cur; if (!me.isHost || ui.view !== 'host' || !c || !['open', 'write'].includes(s.status)) return;
+  const k = s.epoch + ':' + s.status + ':' + c.id, ids = order().filter(id => { const a = ansOf(id, c.id) || {}; return s.status === 'write' ? a.fib : c.type === 'lightning' ? (a.v || []).length >= c.items.length : a.v !== undefined; });
+  if (S.inn && S.inn.k === k && S.inn.ids.join() === ids.join()) return; S.inn = { k, ids }; store.set('game/inn', S.inn).catch(() => {});
+}
 function publishRounds() {
   if (!me.isHost || ui.view !== 'host' || !S.quiz || !S.loaded.config) return; const on = live().map(r => r.type);
   if (JSON.stringify(on) !== JSON.stringify(S.config.rounds)) { S.config = Object.assign({}, S.config, { rounds: on }); store.set('game/config', S.config).catch(() => {}); }
@@ -1012,8 +986,8 @@ function publishRounds() {
 function tick() {
   if (clip) clip.muted = Sound.muted; if (!ui.ready) return; tickDom(); if (tickKey() !== lastKey) render(); const s = st0(), c = s.cur;
   if (ui.sel && c && ui.sel.q === c.id && eff() === 'closed' && s.status !== 'reveal' && !locked() && S.players[me.id]) { const i = ui.sel.i; ui.sel = null; submit(c.id, { v: i, f: 0 }); } // picked but not locked still counts
-  if (ui.view === 'tv' && ui.tvOn) Sound.music(!S.config.quiet && !s.paused && ['open', 'write', 'burst', 'intro'].includes(eff()), !['intro', 'burst'].includes(s.status) && remaining() < 8000);
-  publishRounds();
+  if (ui.view === 'tv' && ui.tvOn) Sound.music(!S.config.quiet && !s.paused && (['open', 'write', 'burst'].includes(eff()) || (s.status === 'intro' && s.chk)), !['intro', 'burst'].includes(s.status) && remaining() < 8000);
+  publishRounds(); publishInn();
   if (!me.isHost || ui.view !== 'host' || closing || s.paused) return;
   // The clock running out ends a question. Everybody answering doesn't: the host decides when to move on, and allIn tells them when they can.
   if (s.status === 'open' && c && remaining() <= 0 && now() - s.endsAt > 500) H.close();
@@ -1050,13 +1024,13 @@ async function boot() {
   const dig = ev => { const b = ev.target.closest && $('.bliz'); if (!b || !st0().cur) return; const e = document.elementFromPoint(ev.clientX, ev.clientY); if (!e || e.parentNode !== b) return; const q = st0().cur.id; if (!ui.dig || ui.dig.q !== q) ui.dig = { q, s: new Set() }; const l = [...b.children], i = l.indexOf(e), w = Math.round(b.clientWidth / e.offsetWidth) || 5; [i, i % w ? i - 1 : i, i % w < w - 1 ? i + 1 : i, i - w, i + w].forEach(k => { if (l[k]) { ui.dig.s.add(k); l[k].classList.add('off'); } }); if (ui.dig.s.size >= l.length * .75) { ui.dug = q; buzz(40); schedule(); } };
   document.addEventListener('pointermove', dig); document.addEventListener('pointerdown', dig);
   document.addEventListener('click', onClick); document.addEventListener('input', onInput); document.addEventListener('change', onInput);
-  document.addEventListener('toggle', ev => { if (ev.target.id === 'snowd') ui.snowOpen = ev.target.open; if (ev.target.id === 'secd') ui.secOpen = ev.target.open; }, true);
-  document.addEventListener('keydown', ev => { if (KEYS[ev.key] && !ev.repeat && !ev.altKey && !ev.ctrlKey && !ev.metaKey && st0().status === 'welcome' && !ev.target.closest('input,textarea,select')) { ev.preventDefault(); return ruleStep(KEYS[ev.key]); } if (ev.key === 'Enter' && (ev.target.id || '').startsWith('fib_')) P.fib(); if (ev.key === 'Enter' && ev.target.id === 'pin') pinIn(); if (ui.view === 'tv' && ev.key === 'm') { Fx.flip(); toast(Fx.want() ? 'Sound on' : 'Sound off'); } });
+  document.addEventListener('keydown', ev => { if (KEYS[ev.key] && !ev.repeat && !ev.altKey && !ev.ctrlKey && !ev.metaKey && st0().status === 'welcome' && !ev.target.closest('input,textarea,select')) { ev.preventDefault(); return ruleStep(KEYS[ev.key]); } if (ev.key === 'Enter' && (ev.target.id || '').startsWith('fib_')) { ev.preventDefault(); P.fib(); } if (ev.key === 'Enter' && ev.target.id === 'pin') pinIn(); if (ui.view === 'tv' && ev.key === 'm') { Fx.flip(); toast(Fx.want() ? 'Sound on' : 'Sound off'); } });
   if (!await store.init()) { ui.failed = 'Check the Wi-Fi, then reload this page.'; return render(); }
   const h = (location.hash || '').slice(1); ui.view = ['host', 'tv'].includes(h) ? h : 'play'; ui.goJoin = h === 'join';
   const got = k => { S.loaded[k] = 1; if (S.loaded.state && S.loaded.players && S.loaded.scores) ui.ready = true; schedule(); };
   store.onDoc('game/state', d => { S.state = d; got('state'); });
   store.onDoc('game/scores', d => { S.scores = Object.assign(blank(), d || {}); got('scores'); });
+  store.onDoc('game/inn', d => { S.inn = d; schedule(); });
   store.onDoc('game/config', d => { const was = S.loaded.config && !doors(); S.config = d || {}; S.loaded.config = 1; schedule(); if (was && doors() && ui.view === 'play' && !S.players[me.id]) { toast('The doors are open! Get in here!'); buzz([80, 60, 80, 60, 200]); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
   store.onDoc('host/quiz', d => { S.quiz = d; schedule(); }); store.onDoc('host/gen', d => { S.gen = d; schedule(); });
   store.onCol('players', o => { Object.keys(o).forEach(id => { const r = o[id].rx, n = (r && r.n) || 0; if (seenRx[id] !== undefined && n > seenRx[id] && ui.view === 'tv') floatRx(r.k); seenRx[id] = n; }); const more = Object.keys(o).length > Object.keys(S.players).length && S.loaded.players; S.players = o; if (more && ui.view === 'tv') Sound.play('pop'); got('players'); });

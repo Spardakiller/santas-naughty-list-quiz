@@ -81,3 +81,11 @@ When a prank lands, `elfBanner` in `theme/bigscreen.js` hangs a purple sign abov
 ## Branches
 Work goes on `dev`, with a commit message that tells Netlify to skip it. `main` is the live site, and only changes when the host says "push live".
 - **Clocks:** every question gets at least `MIN_SECS` (60). Only the clock or the host ends one, never everybody answering.
+
+## The phone during a round
+`theme/phone.js` draws it and `theme/phone.css` styles it; the rules and scores stay in `app.js`. Each screen is exactly as tall as the phone (`body[data-fit]`): top bar, main part, then the dock with the three tricks and Lock in. Pictures shrink first, so the answers always fit. Check changes at 375x667 and 375x553 (an iPhone SE with the browser bar showing).
+
+- **Phones never make a sound.** Every sound comes from the TV. Phones buzz where they can (not iPhones) and always show a coloured glow as well (`feel`).
+- **My secret looks the same for everyone** until it's opened, so it can't give away the elf.
+- **Who is still thinking** comes from the host page, which publishes the names of who has finished in `game/inn`. Phones never receive each other's answers.
+- `SPOKEN` in `app.js` lets the TV voice say more than an opening card shows. Each line needs its own recording.
