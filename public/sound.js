@@ -36,6 +36,7 @@ const Sound = {
     if (k === 'secret') [220, 262, 311, 370].forEach((f, i) => this.note(f, i * .2, .5, .16, 'triangle'));
     if (k === 'raspberry') { for (let i = 0; i < 9; i++) this.note(95 - i * 4, i * .06, .07, .22, 'sawtooth'); }
     // Phone and teaser sounds, all made on the spot with the Web Audio API.
+    if (k === 'gavel') { this.note(150, 0, .22, .5, 'sine', 50); this.noise(0, .12, .5, 900, 'lowpass'); this.note(98, .02, .6, .25, 'triangle', 60); }
     if (k === 'tap') this.note(520, 0, .06, .1, 'sine', 760);
     if (k === 'boing') { this.note(170, 0, .32, .26, 'sine', 520); this.note(520, .1, .3, .12, 'triangle', 210); }
     if (k === 'chime') [1047, 1319, 1568].forEach((f, i) => this.note(f, i * .07, .5, .13, 'sine'));
