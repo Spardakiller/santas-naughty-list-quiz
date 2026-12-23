@@ -3,7 +3,7 @@
    Each screen fits a small phone without scrolling: a top bar, the main part, then a dock with the three tricks and the Lock in button.
    This file only draws. The rules and scores are all in app.js. Styles are in phone.css. */
 
-const FITS = ['write', 'wrote', 'ready', 'count', 'reading', 'open', 'closed', 'reveal', 'mystery', 'telling', 'burst', 'burstend', 'accuse', 'accused', 'half', 'dash', 'bye'];
+const FITS = ['write', 'wrote', 'ready', 'count', 'reading', 'open', 'closed', 'reveal', 'mystery', 'telling', 'burst', 'burstend', 'accuse', 'accused', 'half', 'dash', 'bye', 'hearing', 'elfsoon'];
 const fits = () => !!S.players[me.id] && !showing() && (FITS.includes(eff()) || (eff() === 'intro' && !st0().chk));
 
 /* What Sir Adam says about each round, and the rules cut down to phone size. The points must match TYPES in app.js. */
@@ -65,6 +65,10 @@ const longest = l => { const n = Math.max(...l.map(x => String(x).length)); retu
 const poster = (c, part) => '<div class="poster"><h2>Wanted</h2><p class="deed">' + esc(c.crime || c.prompt) + '</p>' + (part === 1 ? '' : '<p class="evid">' + (EVIDENCE[c.kind] || EVIDENCE.snack)[1] + ': <b>' + (part === 2 ? '\u2026' : esc(c.clue)) + '</b></p>') + '</div>';
 // The Naughty List is read out first. Nothing to tap until it finishes.
 const readingPage = (h, c) => page(h, '<div class="card qcard t-naughty">' + clockRow(c) + poster(c, reading()) + '<div class="listen2"><p class="dots" aria-hidden="true"><i></i><i></i><i></i></p><p class="big">Listen to the TV</p><p>The names appear when he\u2019s finished.</p></div></div>');
+// Festive Fibs: the question is read out before anyone can start typing.
+const hearPage = (h, c) => page(h, '<div class="card qcard">' + clockRow(c) + '<h2 class="q small">' + esc(c.prompt) + '</h2><div class="listen2"><p class="dots" aria-hidden="true"><i></i><i></i><i></i></p><p class="big">Listen to the TV</p><p>You can write your fib when he\u2019s finished.</p></div></div>');
+// The same for everybody, elf included, so a glance gives nothing away.
+const elfSoonPhone = h => page(h, '<div class="rintro">' + ruleIcon('elf') + '<h1>The Secret Elf reveal</h1></div><div class="card mid"><p class="big">' + (rolling() ? 'Drum roll\u2026' : 'Who has been fooling you?') + '</p><p>Eyes on the TV!</p></div>' + rxBar(), '', { nodock: true, cls: 'howto' });
 function roundPage(h) {
   const s = st0(), r = ROUND_SAY[s.rd.type], on = isReady(me.id);
   return page(h, '<div class="rintro">' + ruleIcon('r-' + s.rd.type) + '<h1>' + esc(s.rd.name) + '</h1></div><div class="says"><div class="tp">' + hostArt() + '</div><p>' + r[0] + '</p></div><ol class="card short">' + r[1].map((x, i) => '<li><b>' + (i + 1) + '</b><span>' + x + '</span></li>').join('') + '</ol>' + (on ? '<p class="eyes">Waiting for the others.</p>' : ''),

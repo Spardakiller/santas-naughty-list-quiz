@@ -76,7 +76,7 @@ try:
                 if y==3: vic.screenshot(path='elf/vic-blizzard-wiped.png')
             vic.mouse.up();until(vic,f"!({MESS})",2500,'blizzard: wiped clear');pickopt(vic,1);until(host,"(ansOf('p1',st0().cur.id)||{}).v===1",what='blizzard: can answer after wiping')
         tvcheck(pw,{'flip':'upside down','blizzard':'snowed in','jumble':'sit still','elfish':'elf language'}[pw]);hv("H.close();H.reveal()");until(tv,"eff()==='reveal'");tv.wait_for_timeout(300);check(tv.query_selector('.struck') is None,pw+': banner goes once the answer shows')
-        hv("H.court(0);while(st0().status==='court')H.court(st0().ci+1);H.secNext();H.secNext()");check(host.evaluate("S.scores.q['e_'+st0().r].p0")==25,pw+': elf gets 25');until(tv,"st0().step===2")
+        hv("H.court(0);while(st0().status==='court')H.court(st0().ci+1);H.secNext();H.secNext();H.secNext()");check(host.evaluate("S.scores.q['e_'+st0().r].p0")==25,pw+': elf gets 25');until(tv,"st0().step===2")
         if pw=='flip': tv.wait_for_timeout(1300);tv.screenshot(path='elf/tv-unmasked.png')
         check(pw_name[pw] in tv.inner_text('.unmask'),pw+': named at the reveal')
     # --- jinx, working and failing, over three goes
@@ -87,7 +87,7 @@ try:
         ans=host.evaluate("curQ().answer");pickopt(vic,(ans+1)%4 if wrong else ans)
         if i<2: tvcheck(f'jinx-{i}','Somebody has been jinxed')
         check('Auntie' not in tv.inner_text('.struck'),'jinx: TV keeps the name secret');until(host,"(ansOf('p1',st0().cur.id)||{}).v!==undefined");hv("H.close();H.reveal()");until(tv,"eff()==='reveal'");tvcheck(f'jinx-{i}-answer','worked' if wrong else 'failed')
-    check('goes used' in elf.inner_text('#app') or elf.evaluate("st0().pn")==3,'jinx: three goes used');hv("H.court(0);while(st0().status==='court')H.court(st0().ci+1);H.secNext();H.secNext()");check(host.evaluate("S.scores.q['e_1'].p0")==100,'jinx: elf gets 50 for each of the two that worked')
+    check('goes used' in elf.inner_text('#app') or elf.evaluate("st0().pn")==3,'jinx: three goes used');hv("H.court(0);while(st0().status==='court')H.court(st0().ci+1);H.secNext();H.secNext();H.secNext()");check(host.evaluate("S.scores.q['e_1'].p0")==100,'jinx: elf gets 50 for each of the two that worked')
     # --- a snowball and a prank together: snow first, then the prank
     elf.evaluate("()=>{upd({prank:{}})}");until(host,"!(privOf('p0').prank||{})[1]");time.sleep(.6)
     round_(1,'flip');hv("store.set('priv/p2',Object.assign({},privOf('p2'),{snow:{t:'p1',n:snowUsedN('p2')}}))");time.sleep(.3);openq(0);check(until(vic,"document.querySelector('.splat')",2000,'splat') and not vic.evaluate(MESS),'snowball first');

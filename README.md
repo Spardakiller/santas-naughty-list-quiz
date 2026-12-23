@@ -94,3 +94,7 @@ Work goes on `dev`, with a commit message that tells Netlify to skip it. `main` 
 - **Half time** (`half`) follows the scores after any round marked half-time. `HALF_MINS` sets the clock and `HALF_SAY` is what the voice says. Nothing starts until the host presses the button.
 - **Sleigh Dash answers** (`dash`) are read out one at a time, then the scores follow. `DASH_ZING` holds the joke for each statement, matched on its exact wording. A reworded statement is read by the browser's own voice and just gets "True!" or "False!". `dashQs` mixes the order.
 - **The ending** (`bye`): after the winner, *Say goodbye* plays `BYE_SAY`, goes dark on "The End", then plays `BYE_GONE`, a raspberry and `BYE_CHEEK`. `WIN_NAMES` lists the names with a recording.
+- **Festive Fibs** questions are read out first (`hear`), then the clock starts. `FIB_GO` holds the line after each question.
+- **The Secret Elf reveal** waits on `elfsoon` until the host presses *Unmask*. `ELF_SOON` is the build-up, `ELF_YES` and `ELF_NO` are said when they were caught or got away.
+- **Scenery and characters** are pictures in `assets/scene` and `assets/chars`, styled in `theme/scenery.css`.
+- **Children's bonus:** `KID_BONUS` points for everyone who joined as a child, on the scores before the last round. The host presses the button. `KID_SAY` is the speech.

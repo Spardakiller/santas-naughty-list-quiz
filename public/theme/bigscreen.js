@@ -49,6 +49,12 @@ function dashTv(s, c) {
 /* The goodbye page, the false finish, and the cheeky bit after it. */
 function byeTv() {
   const x = byePart();
-  if (x > 1 && x < 5) return '<section class="theend' + (x > 2 ? ' oops' : '') + '"><h1>The End</h1><p class="halfsay' + (x > 2 && ui.line >= 0 ? '' : ' off') + '">' + (x === 4 ? BYE_CHEEK : BYE_GONE)[Math.max(0, ui.line)] + '</p></section>';
-  return '<section class="winner bye">' + ruleTitle('Merry Christmas!') + '<p class="hny">and a very happy New Year</p><div class="byefaces">' + order().map(id => '<div>' + av(id) + '<b>' + esc(pname(id)) + '</b></div>').join('') + '</div><p class="halfsay">' + (x === 1 ? BYE_SAY[Math.max(0, ui.line)] : 'Love from ' + esc(hostName()) + '. Now, who\u2019s washing up?') + '</p></section>' + SANTA3;
+  if (x > 1 && x < 5) return '<section class="theend' + (x > 2 ? ' oops' : '') + '" data-part="' + x + '"><h1>The End</h1>' + (S.config.mute && x > 2 ? '<p class="halfsay">' + (x === 4 ? BYE_CHEEK : BYE_GONE)[Math.max(0, ui.line)] + '</p>' : '') + '</section>';
+  return '<section class="winner bye" data-part="' + x + '">' + ruleTitle('Merry Christmas!') + '<p class="hny">and a very happy New Year</p><div class="byefaces">' + order().map(id => '<div>' + av(id) + '<b>' + esc(pname(id)) + '</b></div>').join('') + '</div>' + (S.config.mute ? '<p class="halfsay">' + (x === 1 ? BYE_SAY : BYE_OFF)[Math.max(0, Math.min(ui.line, (x === 1 ? BYE_SAY : BYE_OFF).length - 1))] + '</p>' : '') + '</section>' + SANTA3;
+}
+
+/* Before the elf is unmasked: everyone in the shadows, with a spotlight that starts hunting when the drum roll does. */
+function elfSoonTv(s) {
+  const r = rolling(), l = ELF_SOON[s.r % ELF_SOON.length], ids = order();
+  return '<section class="elfsoon' + (r ? ' rolling' : '') + '" style="--n:' + ids.length + '">' + ruleTitle(r ? 'The Secret Elf is\u2026' : 'Who was the Secret Elf?') + '<div class="lineup">' + ids.map((id, i) => '<div style="--i:' + i + '">' + av(id) + '<b>' + esc(pname(id)) + '</b></div>').join('') + '</div><p class="halfsay">' + (r ? 'Drum roll, please!' : l[Math.min(l.length - 1, ui.line + 1)]) + '</p></section>';
 }
