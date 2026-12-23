@@ -247,29 +247,29 @@
    "qs": [
     {
      "options": [
-      "Santa on the loo",
-      "Santa in the bath",
-      "Santa on a trampoline",
-      "Santa stuck in a chimney",
-      "Santa surfing",
-      "Santa in his pants"
+      "An elf asleep in a stocking",
+      "An elf riding a candy cane",
+      "An elf playing the drums",
+      "An elf juggling baubles",
+      "An elf with enormous ears",
+      "An elf on a trampoline"
      ],
      "id": "dood1"
     },
     {
      "options": [
-      "A sprout that has just trumped",
-      "A sprout in love",
-      "A sprout lifting weights",
-      "A sprout on holiday",
-      "A sprout riding a horse",
-      "A sprout crying"
+      "A mince pie that has just trumped",
+      "A mince pie in love",
+      "A mince pie lifting weights",
+      "A mince pie on holiday",
+      "A mince pie riding a horse",
+      "A mince pie crying"
      ],
      "id": "dood2"
     },
     {
      "options": [
-      "A turkey running away",
+      "An owl in sunglasses",
       "A robin with big muscles",
       "A penguin on a skateboard",
       "A chicken in a sleigh",
@@ -280,9 +280,9 @@
     },
     {
      "options": [
-      "A snowman melting",
-      "A snowman with a hot dog",
-      "A snowman with huge feet",
+      "An igloo with a chimney",
+      "A walrus in a top hat",
+      "A seal balancing a ball",
       "A yeti brushing its hair",
       "A polar bear in a scarf",
       "A sheep in a snowstorm"
@@ -291,12 +291,12 @@
     },
     {
      "options": [
-      "A reindeer with a runny nose",
+      "A fox in wellies",
       "A dog wearing antlers",
       "A cat up a Christmas tree",
       "A mouse stealing cheese",
       "A camel in a bobble hat",
-      "A hedgehog in a stocking"
+      "A hedgehog in a crash helmet"
      ],
      "id": "dood5"
     },
@@ -306,7 +306,7 @@
       "Dad fighting the wrapping paper",
       "A baby covered in gravy",
       "An aunt with a giant hat",
-      "An elf on a ladder",
+      "A postman chased by a dog",
       "A king with a cold"
      ],
      "id": "dood6"
@@ -327,7 +327,7 @@
       "A Christmas jumper with six arms",
       "A smelly sock",
       "A pair of enormous pants",
-      "A hat on fire",
+      "A hat with a bird in it",
       "A mitten eating a glove",
       "A very long scarf"
      ],
