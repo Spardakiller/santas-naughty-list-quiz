@@ -36,6 +36,10 @@ const Sound = {
     if (k === 'secret') [220, 262, 311, 370].forEach((f, i) => this.note(f, i * .2, .5, .16, 'triangle'));
     if (k === 'raspberry') { for (let i = 0; i < 9; i++) this.note(95 - i * 4, i * .06, .07, .22, 'sawtooth'); }
     // Phone and teaser sounds, all made on the spot with the Web Audio API.
+    // Unfinished Business: a drum roll that ends on a thump, an envelope tearing, and a roomful of people cheering.
+    if (k === 'drum') { for (let t = 0; t < 2.5; t += .042) this.noise(t, .08, .07 + .3 * (t / 2.5), 1500, 'bandpass'); this.note(120, 2.6, .4, .5, 'sine', 45); this.noise(2.6, .9, .3, 3000); }
+    if (k === 'rip') { [0, .07, .12, .2, .25, .33, .39, .46].forEach((t, i) => this.noise(t, .11, .3 + i * .03, 1900 + i * 420, 'bandpass')); this.noise(.5, .35, .34, 4200); }
+    if (k === 'cheer') { [[700, 0], [1150, .05], [1700, .1], [950, .5], [1400, .8]].forEach(([f, t]) => this.noise(t, 1.9, .3, f, 'bandpass')); for (let i = 0; i < 26; i++) this.noise(.15 + i * .075 + Math.random() * .05, .04, .2, 2200 + Math.random() * 1500, 'bandpass'); [[520, .1], [610, .3], [470, .55], [680, .85]].forEach(([f, t]) => { this.note(f, t, .22, .05, 'sawtooth', f * 1.7); this.note(f * 1.7, t + .2, .4, .045, 'sawtooth', f * 1.25); }); }
     if (k === 'gavel') { this.note(150, 0, .22, .5, 'sine', 50); this.noise(0, .12, .5, 900, 'lowpass'); this.note(98, .02, .6, .25, 'triangle', 60); }
     if (k === 'slam') { for (let i = 0; i < 5; i++) { this.note(92 - i * 3, i * .28, .09, .34 - i * .045, 'sine', 48); this.noise(i * .28, .05, .16 - i * .02, 700, 'lowpass'); } const t = 1.72; this.noise(t, .3, .95, 620, 'lowpass'); this.note(74, t, .5, .8, 'sine', 30); this.note(148, t, .16, .4, 'triangle', 60); [.13, .21, .3, .42].forEach((d, i) => this.noise(t + d, .05, .22 - i * .045, 2400, 'bandpass')); }
     if (k === 'tap') this.note(520, 0, .06, .1, 'sine', 760);

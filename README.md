@@ -63,6 +63,15 @@ What they say is `WELCOME` in `app.js`. How they look is `theme/rules.js` (cards
 - **Moving through them:** Back and Next on the host's page. The TV has no buttons, but arrow keys, Page Up, Page Down and swiping still work there. Players can only look back on their own phone.
 - The 3D pictures were modelled in `tools/rules-art` (three.js, then `pack.py`). That folder isn't published.
 
+## Unfinished Business (the grown-ups' pre-show missions)
+Between the vote and round 1. `theme/unfinished.js` holds all of it, `theme/unfinished.css` the look, and the host edits the missions under **Admin > Pre-show missions**.
+
+- **The missions are never in this repository.** They are in `host/solo` in the database, which `nn_sync` only sends to a signed-in host. A mission is copied into the shared state when its envelope opens (`soloOpen`), and not before. Never put one in a file, a voice line or a commit.
+- **Guesses** go to `priv/<player>`, which only that player and the host can read. The host's marks are in `host/gen`.
+- **The penalty** is one entry, `d_solo`, worked out from the verdicts each time (`soloScore`), so it can't be added twice. Going back or skipping removes it.
+- **Steps** come from `soloSteps`, so anyone who isn't playing is left out.
+- **TV effects** here are only `drum`, `rip`, `cheer` and `trombone`.
+
 ## The rest of the big screen
 The lobby, countdowns, questions, Santa says, mission court, bets, elf, scores and winner share the same stage and glass. `theme/bigscreen.css` holds the look and `theme/bigscreen.js` draws the pre-round check, the round rules and Santa. Every rule there starts with `[data-mode=tv]`, so it can't change phones or the host page. Each round's floor colour is at the top of the CSS file.
 

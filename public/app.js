@@ -92,7 +92,7 @@ function totals(sc = S.scores) { const t = {}; for (const p in S.players) t[p] =
 
 /* ---------- state ---------- */
 const blank = () => ({ q: {}, rq: {}, adj: {}, void: {}, streak: {}, wrong: {}, strike: {}, prev: {} });
-const S = { state: null, scores: blank(), config: {}, players: {}, answers: {}, priv: {}, secret: {}, signup: {}, draws: {}, pics: {}, quiz: null, gen: null, loaded: {} };
+const S = { state: null, scores: blank(), config: {}, players: {}, answers: {}, priv: {}, secret: {}, signup: {}, draws: {}, pics: {}, quiz: null, gen: null, solo: null, loaded: {} };
 const me = { id: null, isHost: false };
 const ui = { view: 'play', tab: 'game', ready: false, failed: '', arm: false, tvOn: false, draft: null, dirty: false, er: 0, eq: -1, join: {} };
 let armT = 0, clockOff = 0, closing = false, lastKey = '', lastFresh = '', lastHtml = '', raf = 0, lastRx = 0, rolled = 0; const seenRx = {};
@@ -101,7 +101,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clone = o => JSON.parse(JSON.stringify(o));
 const now = () => Date.now() + clockOff;
-const fmt = n => Number(n).toLocaleString('en-GB');
+const fmt = n => Number(n).toLocaleString('en-GB').replace('-', '\u2212'); // a proper minus sign
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const steady = (a, seed) => { let h = 0; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return a[h % a.length]; };
@@ -340,7 +340,7 @@ const put = (id, d) => { S.secret = Object.assign({}, S.secret, { [id]: d }); st
 
 const H = {
   start() { if (!live().length) return toast('Switch on at least one round first.'); saveScores(blank()); S.gen = null; S.state = null; /* begin with a clean slate: anything left from the last game, such as a paid children's bonus, would block it in this one */ setState({ status: 'welcome', step: 0, epoch: now(), r: 0, q: -1, cur: null, rd: null, snowUsed: {}, snowWon: {}, frozen: {}, startAt: now(), endsAt: 0 }); },
-  welNext() { if (meeting() && (st0().who || 0) <= introIds().length) return setState({ who: (st0().who || 0) + 1 }); const n = (st0().step || 0) + 1; if (n >= WELCOME.length) return H.begin(); setState({ step: n, who: 0 }); if (WELCOME[n].k === 'vote') H.bots('vote'); if (WELCOME[n].k === 'ask') H.bots('ready'); },
+  welNext() { if (meeting() && (st0().who || 0) <= introIds().length) return setState({ who: (st0().who || 0) + 1 }); const n = (st0().step || 0) + 1; if (n >= WELCOME.length) return H.toSolo(); setState({ step: n, who: 0 }); if (WELCOME[n].k === 'vote') H.bots('vote'); if (WELCOME[n].k === 'ask') H.bots('ready'); },
   welBack() { if (meeting() && st0().who > 0) return setState({ who: st0().who - 1 }); setState({ step: Math.max(0, (st0().step || 0) - 1) }); },
   begin() { S.state = Object.assign({}, st0(), { startAt: now() }); H.intro(0); },
   voice() { S.config = Object.assign({}, S.config, { mute: !S.config.mute }); store.set('game/config', S.config).catch(saveErr); render(); },
@@ -498,11 +498,12 @@ const H = {
   clearBots() { order().filter(id => S.players[id].bot).forEach(H.remove); },
   // Test players: they answer by themselves so the host can rehearse alone.
   bots(stage) {
-    const s = st0(), bs = order().filter(id => S.players[id].bot); if (!bs.length) return; const q = stage === 'vote' || stage === 'ready' || stage === 'court' || stage === 'prank' ? null : curQ(), rd = getRound(s.r);
+    const s = st0(), bs = order().filter(id => S.players[id].bot); if (!bs.length) return; const q = stage === 'vote' || stage === 'ready' || stage === 'court' || stage === 'prank' || stage === 'solo' ? null : curQ(), rd = getRound(s.r);
     bs.forEach((id, i) => setTimeout(() => {
       if (st0().epoch !== s.epoch || st0().r !== s.r) return;
       const ans = p => { const d = S.answers[id], a = d && d.e === s.epoch ? clone(d.a) : {}; a[q.id] = Object.assign({}, a[q.id], p); const doc = { e: s.epoch, a }; S.answers = Object.assign({}, S.answers, { [id]: doc }); store.set('answers/' + id, doc).catch(() => {}); };
       const pv = p => { const d = Object.assign({}, privOf(id), p); S.priv = Object.assign({}, S.priv, { [id]: d }); store.set('priv/' + id, d).catch(() => {}); };
+      if (stage === 'solo') { const [k, of] = soloAt(); if (k === 'guess' && id !== of && st0().so.list.includes(id) && !soloSaid(id, of)) pv({ so: Object.assign({}, privOf(id).so, { [of]: Math.random() < .25 ? { no: 1 } : { t: pick(SOLO_FIBS) } }) }); return; }
       if (stage === 'vote') return pv({ vote: Math.random() < .6 ? 'naughty' : 'nice' });
       if (stage === 'ready') return pv({ ready: Object.assign({}, privOf(id).ready, { [readyKey()]: true }) });
       if (stage === 'intro') setTimeout(() => { if (gated() && st0().r === s.r) pv({ ready: Object.assign({}, privOf(id).ready, { [readyKey()]: true }) }); }, 1500 + i * 1100);
@@ -520,6 +521,8 @@ const H = {
     }, stage === 'open' ? (s.read ? s.read.end - now() : COUNT_MS) + 2500 + i * 1100 + Math.random() * 2500 : stage === 'write' && s.hear ? Math.max(0, s.hear - now()) + 1500 + i * 700 : 500 + i * 300));
   }
 };
+
+Object.assign(H, SOLO_H); // Unfinished Business: see theme/unfinished.js
 
 /* ---------- what players do ---------- */
 function submit(qid, patch) { const s = st0(), d = S.answers[me.id], a = d && d.e === s.epoch && d.a ? clone(d.a) : {}; a[qid] = Object.assign({}, a[qid], patch); const doc = { e: s.epoch, a }; S.answers = Object.assign({}, S.answers, { [me.id]: doc }); store.set('answers/' + me.id, doc).catch(() => toast("Your answer didn't send. Check your Wi-Fi and tap again.")); render(); }
@@ -601,11 +604,11 @@ function ruleStep(d) {
   if (!me.isHost || (ui.view === 'host' && ui.tab !== 'game')) return;
   if (d < 0) return s.step ? H.welBack() : undefined;
   if (gated() && waiting().length) return toast('Still waiting for ' + names(waiting()) + ' to press ready.');
-  if (s.step + 1 >= WELCOME.length && !meeting()) return toast('That\u2019s the last one. Press ' + (ui.view === 'tv' ? 'Round 1' : 'Go to round 1') + ' when everyone has voted.');
+  if (s.step + 1 >= WELCOME.length && !meeting()) return toast('That\u2019s the last one. Carry on from the host page when everyone has voted.');
   H.welNext();
 }
 const KEYS = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 };
-P.lookBack = () => ruleStep(-1); P.lookOn = () => ruleStep(1);
+Object.assign(P, SOLO_P); P.lookBack = () => ruleStep(-1); P.lookOn = () => ruleStep(1);
 
 /* ---------- pieces used on more than one screen ---------- */
 const timer = () => '<div class="tm" role="timer" aria-label="Time left"><div class="tm-track"><div class="tm-bar"></div><span class="tm-s">' + SLEIGH + '</span></div><b class="tm-num"></b></div>';
@@ -683,6 +686,7 @@ function playView() {
     if (meeting() && at === s.step) return introPhone(h);
     return phoneRules(WELCOME[at] || WELCOME[0], at, s.step, h);
   }
+  if (st === 'solo') return soloPhone(h);
   if (st === 'intro') {
     const pr = privOf(me.id), bet = (pr.bet || {})[s.r], jk = pr.joker;
     if (!s.chk) return roundPage(h);
@@ -756,6 +760,7 @@ function tvView() {
     if (meeting()) return introTv();
     return tvRules(WELCOME[s.step] || WELCOME[0], s.step || 0);
   }
+  if (st === 'solo') return soloTv();
   if (st === 'intro') {
     return s.chk ? tvCheck(s) : tvRound(s);
   }
@@ -810,12 +815,12 @@ const btn = (act, t, cls, x) => '<button class="' + (cls || '') + '" data-act="'
 const tabBtns = l => l.map(t => '<button data-act="tab" data-k="' + t[0] + '" class="' + (t[2] ? 'on' : '') + '"' + (t[2] ? ' aria-current="page"' : '') + '>' + t[1] + '</button>').join('');
 function hostView() {
   const s = st0(), st = eff(), c = s.cur, n = order().length; let h = '<nav class="tabs" aria-label="Host pages">' + tabBtns([['game', 'Run the show', ui.tab === 'game'], [ui.sub || 'players', 'Admin', ui.tab !== 'game']]) + btn('openTv', 'Open the big screen', 'alt') + '</nav>';
-  if (ui.tab !== 'game') h += '<nav class="subtabs" aria-label="Admin pages">' + tabBtns([['players', 'Players'], ['questions', 'Questions'], ['actions', 'Player actions'], ['missions', 'Missions and elf'], ['santa', 'Mystery interruptions']].map(t => t.concat(ui.tab === t[0]))) + '</nav>';
+  if (ui.tab !== 'game') h += '<nav class="subtabs" aria-label="Admin pages">' + tabBtns([['players', 'Players'], ['questions', 'Questions'], ['actions', 'Player actions'], ['missions', 'Missions and elf'], ['solo', 'Pre-show missions'], ['santa', 'Mystery interruptions']].map(t => t.concat(ui.tab === t[0]))) + '</nav>';
   if (!S.quiz) return h + '<div class="card"><h2>No questions found</h2><p>Reload this page. If it happens again, check the Wi-Fi.</p></div>';
-  if (ui.tab === 'players') return h + hostPlayers(); if (ui.tab === 'questions') return h + editor(); if (ui.tab === 'actions') return h + actionsGuide(); if (ui.tab === 'missions') return h + missionsGuide(); if (ui.tab === 'santa') return h + santaGuide();
+  if (ui.tab === 'players') return h + hostPlayers(); if (ui.tab === 'questions') return h + editor(); if (ui.tab === 'actions') return h + actionsGuide(); if (ui.tab === 'missions') return h + missionsGuide(); if (ui.tab === 'santa') return h + santaGuide(); if (ui.tab === 'solo') return h + soloAdmin();
   let bar = '', b = '';
   if (st === 'lobby') {
-    b = '<div class="cols"><div class="card"><h2>1. Put this on the TV</h2><p>Open the big screen and drag it onto the TV. Keep this page on your laptop, because it shows the answers.</p>' + btn('openTv', 'Open the big screen') + '</div><div class="card"><h2>2. Get everyone in</h2><p>' + (!doors() ? 'The doors are <b>closed</b>, so the link shows the teaser. Open them when you are ready for people to join.' : n ? plural(n, 'player') + ' in.' : 'Nobody in yet. Everyone scans the code on the TV with their phone camera.') + '</p><div class="crowd sm">' + order().map(id => who(id)).join('') + '</div></div></div><div class="card"><h2>3. Check the rounds</h2><ul class="rounds">' + S.quiz.rounds.map((r, i) => '<li class="' + (r.on ? '' : 'off') + '">' + icon(r.type) + '<span><b>' + esc(r.name) + '</b><small>' + (r.on ? 'About ' + mins(r) + ' minutes' + (r.half ? ', then half-time' : '') : 'Off') + '</small></span>' + btn('up', '↑', 'sm alt', ' data-id="' + r.id + '" aria-label="Move ' + esc(r.name) + ' up"' + (i ? '' : ' disabled')) + btn('toggleRound', r.on ? 'Turn off' : 'Turn on', 'sm ' + (r.on ? 'alt' : ''), ' data-id="' + r.id + '"') + '</li>').join('') + '</ul><p>About <b>' + live().reduce((m, r) => m + mins(r), 0) + ' minutes</b> in total with ' + (n || 5) + ' players.</p></div>' +
+    b = '<div class="cols"><div class="card"><h2>1. Put this on the TV</h2><p>Open the big screen and drag it onto the TV. Keep this page on your laptop, because it shows the answers.</p>' + btn('openTv', 'Open the big screen') + '</div><div class="card"><h2>2. Get everyone in</h2><p>' + (!doors() ? 'The doors are <b>closed</b>, so the link shows the teaser. Open them when you are ready for people to join.' : n ? plural(n, 'player') + ' in.' : 'Nobody in yet. Everyone scans the code on the TV with their phone camera.') + '</p><div class="crowd sm">' + order().map(id => who(id)).join('') + '</div></div></div><div class="card"><h2>3. Check the rounds</h2><ul class="rounds">' + S.quiz.rounds.map((r, i) => '<li class="' + (r.on ? '' : 'off') + '">' + icon(r.type) + '<span><b>' + esc(r.name) + '</b><small>' + (r.on ? 'About ' + mins(r) + ' minutes' + (r.half ? ', then half-time' : '') : 'Off') + '</small></span>' + btn('up', '↑', 'sm alt', ' data-id="' + r.id + '" aria-label="Move ' + esc(r.name) + ' up"' + (i ? '' : ' disabled')) + btn('toggleRound', r.on ? 'Turn off' : 'Turn on', 'sm ' + (r.on ? 'alt' : ''), ' data-id="' + r.id + '"') + '</li>').join('') + '</ul><p>About <b>' + live().reduce((m, r) => m + mins(r), 0) + ' minutes</b> in total with ' + (n || 5) + ' players.</p><p>Pre-show missions: <b>' + ((S.solo || {}).on ? plural(soloCast().length, 'grown-up') + ' ready' : 'off') + '</b>. ' + btn('tab', 'Check them', 'sm alt', ' data-k="solo"') + '</p></div>' +
       '<div class="card"><h2>Share the link early</h2><p>Send people <b>' + esc((S.config.joinUrl || '').replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</b> now. They get a teaser page, and the Join button says no until you open the doors.</p><label for="showat">When is the show? This adds a countdown (optional)<input id="showat" type="datetime-local" value="' + esc(S.config.showAt ? localTime(S.config.showAt) : '') + '"></label><div class="row">' + btn('saveTime', 'Save the time', 'alt sm') + btn('doors', doors() ? 'Close the doors again' : 'Open the doors', 'alt sm') + '</div></div>' +
       '<div class="card"><h2>4. Your star billing</h2><div class="starbill"><div class="portrait sm">' + hostArt() + '</div><div><label for="hostname">Your stage name<input id="hostname" maxlength="30" value="' + esc(hostName()) + '"></label><div class="row">' + btn('saveHost', 'Save name', 'alt sm') + btn('voice', S.config.mute ? 'Turn the TV voice on' : 'Turn the TV voice off', 'alt sm') + (S.config.hostPic ? btn('hostPicOff', 'Go back to the main picture', 'alt sm') : '') + '</div><label for="hostpic">Use a different photo (it gets a paper crown)<input id="hostpic" type="file" accept="image/*" data-hostpic="1"></label></div></div></div>' +
       '<div class="card"><h2>Rehearse with your own phone</h2><div class="reh">' + (S.config.joinUrl ? '<div class="qr" data-qr="' + esc(S.config.joinUrl.replace(/[#?].*$/, '') + '?backstage#join') + '" data-size="336"></div>' : '') + '<div><ol class="how"><li><b>1</b><span>Scan this private code with your phone and join as a player. Join as <strong>Russell</strong> to see everyone\u2019s introduction. It works with the doors shut, so don\u2019t share it.</span></li><li><b>2</b><span>Add the test players: Michelle, Grace, Lila and Amber. They answer by themselves.</span></li><li><b>3</b><span>Press <strong>Start a private rehearsal</strong> at the bottom. You host here and play on your phone.</span></li></ol><div class="row">' + btn('addBots', 'Add test players', 'alt') + btn('clearBots', 'Remove test players', 'alt') + '</div><p class="hint">Afterwards, go to Admin, then Players. Press Reset the show, remove yourself, then come back here to remove the test players.</p></div></div></div>' +
@@ -824,8 +829,9 @@ function hostView() {
   } else if (st === 'welcome' && meeting()) {
     const ids = introIds(), i = s.who || 0, solo = i > 0 && i <= ids.length, next = ids[i];
     b = '<div class="card head"><p>Opening act, ' + (s.step + 1) + ' of ' + WELCOME.length + '</p><h1>' + (solo ? 'Introducing ' + esc(pname(ids[i - 1])) : i ? 'Your players' : 'Meet the players') + '</h1></div><div class="card"><h2>Your cue</h2><p class="big">' + (solo ? 'Get ' + esc(pname(ids[i - 1])) + ' to stand up and take a bow. Press the button when the voice has finished and the cheering stops.' : i ? 'A big cheer for everybody!' : 'The voice introduces everyone, one at a time. You press the button for each.') + '</p><h2>The voice says</h2><ol class="how">' + introSay().map((x, k) => '<li><b>' + (k + 1) + '</b><span>' + esc(x) + '</span></li>').join('') + '</ol></div>';
-    bar = btn('welNext', next ? 'Introduce ' + esc(pname(next)) : i <= ids.length ? 'Everyone together' : 'Next: how to play', 'go') + btn('welBack', 'Back', 'alt') + btn('begin', 'Skip to round 1', 'alt');
-  } else if (st === 'welcome') { const w = WELCOME[s.step] || WELCOME[0], vs = order().filter(id => privOf(id).vote).length; b = '<div class="card head"><p>Opening act, ' + (s.step + 1) + ' of ' + WELCOME.length + '</p><h1>' + (w.k === 'host' ? 'Your big entrance' : w.t) + '</h1></div><div class="card"><h2>Your cue</h2><p class="big">' + w.say + '</p><h2>On the TV</h2><ol class="how">' + w.l.map((x, i) => '<li><b>' + (i + 1) + '</b><span>' + esc(hn(x)) + '</span></li>').join('') + '</ol>' + '' + (w.k === 'vote' ? '<p>' + vs + ' of ' + n + ' have voted.</p>' : '') + '</div>' + (w.k === 'ask' ? readyCard() : ''); bar = (w.k === 'ask' ? gate('welNext', 'Next') : btn('welNext', s.step + 1 < WELCOME.length ? 'Next' : 'Go to round 1', 'go')) + (s.step ? btn('welBack', 'Back', 'alt') : '') + (s.step + 1 < WELCOME.length ? btn('begin', 'Skip to round 1', 'alt') : ''); }
+    bar = btn('welNext', next ? 'Introduce ' + esc(pname(next)) : i <= ids.length ? 'Everyone together' : 'Next: how to play', 'go') + btn('welBack', 'Back', 'alt') + (soloDue() ? btn('toSolo', 'Skip to Unfinished Business', 'alt') : btn('begin', 'Skip to round 1', 'alt'));
+  } else if (st === 'welcome') { const w = WELCOME[s.step] || WELCOME[0], vs = order().filter(id => privOf(id).vote).length; b = '<div class="card head"><p>Opening act, ' + (s.step + 1) + ' of ' + WELCOME.length + '</p><h1>' + (w.k === 'host' ? 'Your big entrance' : w.t) + '</h1></div><div class="card"><h2>Your cue</h2><p class="big">' + w.say + '</p><h2>On the TV</h2><ol class="how">' + w.l.map((x, i) => '<li><b>' + (i + 1) + '</b><span>' + esc(hn(x)) + '</span></li>').join('') + '</ol>' + '' + (w.k === 'vote' ? '<p>' + vs + ' of ' + n + ' have voted.</p>' : '') + '</div>' + (w.k === 'ask' ? readyCard() : ''); bar = (w.k === 'ask' ? gate('welNext', 'Next') : btn('welNext', s.step + 1 < WELCOME.length ? 'Next' : soloDue() ? 'Next: Unfinished Business' : 'Go to round 1', 'go')) + (s.step ? btn('welBack', 'Back', 'alt') : '') + (s.step + 1 < WELCOME.length ? (soloDue() ? btn('toSolo', 'Skip to Unfinished Business', 'alt') : btn('begin', 'Skip to round 1', 'alt')) : ''); }
+  else if (st === 'solo') [b, bar] = soloHost();
   else if (st === 'intro' && s.chk) { b = hostHead('Pre-round check. Get everyone to open their secret, place a bet and think about their joker.') + '<div class="card"><p>' + order().filter(id => (privOf(id).bet || {})[s.r]).length + ' of ' + n + ' have placed a bet. ' + (order().filter(id => privOf(id).joker === s.r).map(id => esc(pname(id))).join(' and ') || 'Nobody') + (order().filter(id => privOf(id).joker === s.r).length > 1 ? ' have' : ' has') + ' played a joker.</p></div>'; bar = gate('toRules', 'Show how to play') + btn('nextRound', 'Skip this round', 'alt'); }
   else if (st === 'intro') { b = hostHead(S.config.mute ? 'Read out how the round works.' : 'The TV voice explains the round. Start when it has finished, or whenever you like.') + '<div class="card"><ol class="how">' + TYPES[s.rd.type].how.map((x, i) => '<li><b>' + (i + 1) + '</b><span>' + x + '</span></li>').join('') + '</ol></div>'; bar = gate('startRound', 'Start round ' + (s.r + 1)) + btn('nextRound', 'Skip this round', 'alt'); }
   else if (['burst', 'mystery', 'telling'].includes(st)) {
@@ -856,17 +862,18 @@ function hostView() {
     b = hostHead(c.type === 'lightning' ? '' : 'Question ' + c.n + ' of ' + c.of) + '<div class="card">' + (st === 'open' || st === 'write' ? timer() : st === 'count' ? '<p class="big">Starting in ' + counting() + '</p>' : st === 'reading' ? '<p class="big">Being read out now. The names and the clock come next.</p>' : st === 'hearing' ? '<p class="big">Reading the question out. The clock starts when he\u2019s finished.</p>' : st === 'dash' ? '<p class="big">Reading the answers out: ' + Math.min(c.items.length, Math.max(1, dashing().i + 1)) + ' of ' + c.items.length + '</p><p>The scores follow by themselves.</p>' : '') + (c.crime ? crime(c) : '') + '<h2 class="q">' + esc(c.prompt) + (c.emoji ? ' ' + c.emoji : '') + '</h2>' + (c.options && c.type !== 'picture' && c.type !== 'doodle' ? '' : '') + '<p class="ans">Answer: <b>' + esc(c.type === 'lightning' ? (st === 'dash' ? 'on the TV now' : 'see the TV at the end') : c.type === 'fib' ? q.truth : q.options[q.answer]) + '</b></p>' + (st === 'reveal' ? (q.note ? '<p>' + esc(q.note) + '</p>' : '') : '<p>' + (st === 'ready' ? 'Check ' + esc(pname(c.drawer)) + ' has seen what to draw.' : got + ' of ' + need.length + (s.status === 'write' ? ' fibs in' : ' locked in')) + (s.paused ? ' (paused)' : '') + '</p>' + (allIn ? '<p class="allin" role="status">Everyone has answered! Move on when you\u2019re ready.</p>' : '')) + '</div>' + (st === 'reveal' ? '<div class="card">' + scoreList(true) + btn('void', S.scores.void[c.id] ? 'Count this question again' : 'Cancel this question', 'alt sm') + '</div>' : '');
     if (st === 'ready') bar = btn('draw', 'Start drawing', 'go'); else if (st === 'write' || st === 'wrote') bar = btn('mix', allIn || st === 'wrote' ? 'Show the answers' : 'Show the answers early', allIn || st === 'wrote' ? 'go' : 'alt') + ctl(st, s); else if (st === 'open' || st === 'count') bar = btn('close', allIn ? 'Everyone\u2019s in. End the question' : 'End the question early', allIn ? 'go' : 'alt') + ctl(st, s); else if (st === 'hearing') bar = btn('skipRead', 'Skip to the clock', 'alt'); else if (st === 'reading') bar = btn('skipRead', 'Skip to the names', 'alt'); else if (st === 'closed') bar = c.type === 'lightning' ? btn('dash', 'Read out the answers', 'go') : btn('reveal', 'Reveal the answer', 'go'); else if (st === 'dash') bar = btn('reveal', 'Skip to the scores', 'alt'); else bar = btn('next', c.n < c.of && c.type !== 'lightning' ? 'Next question' : 'End the round', 'go');
   }
-  b = hostAlerts() + b; if (st !== 'lobby') b = '<div class="show' + (watching() || st === 'court' ? ' busy' : '') + '"><div>' + b + (watching() ? secretsCard() : '') + '</div><aside>' + nowPanel() + '</aside></div>';
+  b = hostAlerts() + b; if (st !== 'lobby') b = '<div class="show' + (watching() || st === 'court' || st === 'solo' ? ' busy' : '') + '"><div>' + b + (watching() ? secretsCard() : '') + '</div><aside>' + nowPanel() + '</aside></div>';
   return h + b + '<div class="bar">' + bar + '</div>';
 }
 // Down the side of the host page: who is doing what, the scores, and what comes next.
 function nowPanel() {
   const s = st0(), st = eff(), c = s.cur, rows = board(), scored = rows.some(r => r.t), w = s.status === 'welcome', vote = w && (WELCOME[s.step] || {}).k === 'vote', secs = live();
   const chip = id => { const y = (t, f, ok) => '<em class="' + (ok ? 'y' : '') + '">' + (ok ? t : f) + '</em>', a = c && ansOf(id, c.id) || {};
+    if (s.status === 'solo') { const [k, of] = soloAt(); return k === 'guess' && s.so.list.includes(id) && id !== of ? y('Finished', 'Thinking', soloSaid(id, of)) : ''; }
     if (vote) return y('Voted', 'Not voted', privOf(id).vote); if (gated()) return y('Ready', 'Not ready', isReady(id)); if (s.status === 'court') { if (id === s.who) return '<em>On trial</em>'; const v = (privOf(id).court || {})[s.r + '_' + s.ci]; return y(v === 'y' ? 'Yes' : 'No', 'Thinking', v); } if (s.status === 'accuse') return (secOf(id) || {}).elf ? '<em>Secret Elf</em>' : y('Accused', 'Deciding', (privOf(id).acc || {})[s.r]);
     if (!c || !['open', 'write', 'closed'].includes(s.status) || st === 'count' || st === 'reading' || st === 'hearing') return ''; if (c.drawer === id) return '<em>Drawing</em>'; if (isAuthor(id, c)) return '<em>' + (c.type === 'naughty' ? 'Did it!' : 'In the photo') + '</em>';
     return y('Locked in', st === 'closed' || st === 'wrote' ? 'Too slow' : 'Thinking', s.status === 'write' ? a.fib : c.type === 'lightning' ? (a.v || []).length >= c.items.length : a.v !== undefined); };
-  const at = s.status === 'bye' ? secs.length + 1 : s.status === 'final' ? secs.length : w ? -1 : s.r, nx = w ? WELCOME[(s.step || 0) + 1] : null;
+  const at = s.status === 'bye' ? secs.length + 1 : s.status === 'final' ? secs.length : w || s.status === 'solo' ? -1 : s.r, nx = w ? WELCOME[(s.step || 0) + 1] : null;
   return '<div class="card"><h2>' + (scored ? 'Scores' : 'Who\u2019s playing') + '</h2><ol class="now">' + rows.map(r => '<li>' + (scored ? '<b class="rk">' + r.rank + '</b>' : '') + '<span class="nm' + (S.players[r.id] && S.players[r.id].bot ? ' bot' : '') + '">' + who(r.id) + '</span>' + chip(r.id) + (scored ? '<b class="t">' + fmt(r.t) + '</b>' : '') + '</li>').join('') + '</ol></div>' +
     '<div class="card"><h2>Coming up</h2>' + (nx ? '<p class="nextup">Next on the TV: <b>' + (nx.k === 'host' ? 'Your big entrance' : nx.t) + '</b></p>' : '') + '<ol class="runs">' + secs.map((r, i) => '<li class="' + (i === at ? 'on' : i < at ? 'done' : '') + '">' + icon(r.type) + '<span>' + esc(r.name) + '</span><em>' + (i < at ? 'Done' : i === at ? 'Now' : mins(r) + ' min') + '</em></li>' + (r.half ? '<li class="' + (i < at ? 'done' : '') + '"><span>&nbsp;Half-time</span></li>' : '')).join('') + '<li class="' + (at === secs.length ? 'on' : '') + '"><span>&nbsp;The final countdown</span></li></ol></div>';
 }
@@ -881,7 +888,7 @@ const claimAt = id => { const c = claimOf(id); return c ? c.t || 1 : 0; };
 const claimed = id => { const c = claimOf(id), at = c && c.t ? new Date(c.t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : ''; return [c && c.q ? 'question ' + c.q : '', at].filter(Boolean).join(', '); };
 const noteOn = id => { const n = ((S.gen || {}).saw || {})[st0().r + '_' + id]; return n && n.t === claimAt(id) ? n.v : ''; };
 const sawBtns = id => { const v = noteOn(id), b = (k, t) => btn('saw', (v === k ? '\u2713 ' : '') + t, 'sm ' + (v === k ? 'pick' : 'alt'), ' data-id="' + esc(id) + '" data-v="' + k + '" aria-pressed="' + (v === k) + '"'); return '<div class="row">' + b('y', 'I saw it') + b('n', 'Didn\u2019t see it') + '</div>'; };
-const watching = () => !['lobby', 'welcome', 'court', 'secrets', 'elfsoon', 'board', 'half', 'final', 'bye'].includes(st0().status) && order().some(id => secOf(id));
+const watching = () => !['lobby', 'welcome', 'solo', 'court', 'secrets', 'elfsoon', 'board', 'half', 'final', 'bye'].includes(st0().status) && order().some(id => secOf(id));
 function secretsCard() {
   const s = st0(), wait = id => claimAt(id) && !noteOn(id) ? 1 : 0, ids = order().sort((a, b) => wait(b) - wait(a)), todo = ids.filter(wait).length; // claims waiting for a note come first
   return '<div class="card watch"><div class="wh"><h2>Secrets to watch</h2><p class="' + (todo ? 'todo' : '') + '">' + (todo ? plural(todo, 'claim') + ' to check' : ids.some(claimAt) ? 'All claims checked' : 'Nobody has claimed yet') + '</p></div><table><thead><tr><th scope="col">Player</th><th scope="col">Secret</th><th scope="col">Have they done it?</th></tr></thead><tbody>' +
@@ -1050,10 +1057,10 @@ function uploadPic(el) { const f = el.files && el.files[0]; if (!f) return; cons
 function ideas() { const o = {}; (S.quiz.rounds || []).filter(r => r.type === 'fib').forEach(r => r.qs.forEach(q => { o[q.id] = q.decoys; })); if (JSON.stringify(S.config.ideas) !== JSON.stringify(o)) { S.config = Object.assign({}, S.config, { ideas: o }); store.set('game/config', S.config).catch(() => {}); } }
 
 /* ---------- drawing the page ---------- */
-const placeNow = () => { const s = st0(); return ['lobby', 'final', 'bye', 'welcome'].includes(s.status) || !s.rd ? 'home' : PLACES[s.rd.type] ? s.rd.type : 'home'; };
+const placeNow = () => { const s = st0(); return ['lobby', 'final', 'bye', 'welcome', 'solo'].includes(s.status) || !s.rd ? 'home' : PLACES[s.rd.type] ? s.rd.type : 'home'; };
 const mode0 = () => document.body.dataset.mode;
-const screenKey = () => { const s = st0(); return [s.status, s.epoch, s.r, s.q, s.step, meeting() ? s.who || 0 : '', s.fin, finShown(), finTease() ? 1 : 0, s.ci, s.verdict, s.chk, eff(), finDone() ? 1 : 0, byePart(), bonusPart(), rolling() ? 1 : 0, reading(), Object.values(dashing() || {}).join(), frozen() ? 1 : 0, mode0() === 'play' ? prankOn() : '', counting()].join(':'); };
-const tickKey = () => screenKey() + ':' + (frozen() ? Math.ceil(remaining() / 1000) : '');
+const screenKey = () => { const s = st0(); return [s.status, s.epoch, s.r, s.q, s.step, meeting() ? s.who || 0 : '', s.fin, finShown(), finTease() ? 1 : 0, s.ci, s.verdict, s.chk, eff(), finDone() ? 1 : 0, byePart(), bonusPart(), rolling() ? 1 : 0, reading(), Object.values(dashing() || {}).join(), frozen() ? 1 : 0, mode0() === 'play' ? prankOn() : '', counting(), soloKey()].join(':'); };
+const tickKey = () => screenKey() + ':' + (frozen() ? Math.ceil(remaining() / 1000) : '') + (soloAt()[0] === 'guess' && !soloLeft() ? 'z' : '');
 function view() {
   if (ui.failed) return '<div class="card"><h1>Can\'t reach the show</h1><p>' + esc(ui.failed) + '</p></div>';
   if (!ui.ready) return '<div class="card"><h1>Waking up Santa</h1><p>Connecting to the show.</p></div>';
@@ -1061,6 +1068,7 @@ function view() {
   return ui.view === 'tv' && me.isHost ? tvView() : ui.view === 'host' && me.isHost ? hostView() : playView();
 }
 function render() {
+  if (ui.view === 'host' && ui.tab === 'solo' && document.activeElement && document.activeElement.dataset.solo && $('#solot0')) return; // the host is typing a mission: redrawing now would lose it
   const app = $('#app'), b = document.body, mode = ui.view === 'tv' && me.isHost ? 'tv' : ui.view === 'host' && me.isHost ? 'host' : 'play';
   if (b.dataset.mode !== mode) b.dataset.mode = mode;
   const pl = mode === 'host' ? '' : placeNow(), sc = $('#scene'); if (sc.dataset.k !== pl) { sc.dataset.k = pl; sc.innerHTML = pl ? sceneSvg(pl) : ''; b.dataset.place = pl; }
@@ -1101,6 +1109,7 @@ function cue() { // sound effects, big screen only
   const s = st0(), st = eff(), k = screenKey(); if (!ui.tvOn || cueKey === k) return; cueKey = k; const rv = s.reveal, tail = st === 'burst' && clip && !clip.ended && !clip.paused ? clip : null; if (!tail) hush(); const sh = $('#snowhit'); if (sh) sh.remove();
   if (st === 'welcome' && meeting()) { const i = s.who || 0, all = i > introIds().length; Sound.play(all ? 'tada' : i ? 'horn' : 'roll'); if (all) confetti(); else if (i) [0, 300].forEach(t => setTimeout(() => Burst.fire('nice', innerWidth * .24, innerHeight * .5, 60), t)); return narrate(introSay(), null, i ? 1500 : 2700); }
   if (st === 'welcome') { const w = WELCOME[s.step] || WELCOME[0]; Sound.play(w.k === 'host' ? 'roll' : w.k === 'hello' ? 'intro' : 'bells'); return setTimeout(() => { if (screenKey() === k) narrate(w.l.map(x => SPOKEN[x] || hn(x)), w.open || w.k === 'secret' ? w.open : w.k === 'ask' && order().some(id => spokenName(id) === 'Grace') ? ASK_GRACE : w.k === 'host' ? w.t + ', ' + hostName() + '!' : w.k === 'hello' ? 'Merry Christmas, everybody! And welcome! If anyone is already asleep on the sofa, give them a poke!' : w.t, 700, w.k === 'power' ? snowHit : undefined); }, w.k === 'host' ? 2700 : 600); }
+  if (st === 'solo') return soloCue();
   if (st === 'count') Sound.play(s.cur.gold && counting() === 3 ? 'win' : 'beep'); else if (st === 'mystery') { Sound.play('horn'); setTimeout(() => { if (screenKey() === k) narrate([], 'Stop everything! It\u2019s a mystery interruption!'); }, 1000); } else if (st === 'half') { Sound.play('tada'); setTimeout(() => { if (screenKey() === k) narrate(HALF_SAY); }, 900); } else if (st === 'dash') { const d = dashing(); if (d.i < 0) { Sound.play('intro'); narrate([], DASH_IN, 900); } else if (d.i >= d.n) { Sound.play('bells'); narrate([], DASH_OUT, 600); } else if (d.out) { Sound.play('gavel'); narrate([], dashZing(d.i), 150); } else { narrate([], s.cur.items[d.i], 300); [900, 500, 100].forEach(x => setTimeout(() => { if (screenKey() === k) Sound.play('tick'); }, s.dash.t[d.i][1] - now() - x)); } } else if (st === 'hearing') narrate([FIB_GO[s.q % FIB_GO.length]], s.cur.prompt);
   else if (st === 'elfsoon') { if (rolling()) { narrate([], ELF_WAS, 200); setTimeout(() => { if (screenKey() === k) Sound.play('roll'); }, Math.max(0, s.roll - now() - 2800)); } else { Sound.play('secret'); const l = ELF_SOON[s.r % ELF_SOON.length]; narrate(l.slice(1), l[0], 1100); } }
   else if (st === 'secrets' && s.step === 2) { const got = elfCaught(), nm = spokenName(s.sec.elf); [0, 350, 700].forEach((t, i) => setTimeout(() => Burst.fire(got ? 'nice' : 'naughty', innerWidth * (.4 + (i - 1) * .2), innerHeight * .4, 90), t)); if (got) confetti(); const did = (s.sec.hits || []).length && ELF_DID[s.sec.pw] ? [ELF_DID[s.sec.pw]] : []; if (nm) narrate([elfSays()].concat(did), nm + '!', 900); else narrate(did, elfSays(), 900); }
@@ -1115,6 +1124,7 @@ function confetti() { const cols = ['#d3203a', '#ffc83d', '#0f7048', '#8ecbf5', 
 let lastSec = -1, lastBrew = 0;
 function tickDom() {
   const bw = brewing(); if (bw !== lastBrew) { lastBrew = bw; if (bw) { document.querySelectorAll('.bcount').forEach(e => { e.textContent = bw; e.classList.remove('hop'); void e.offsetWidth; e.classList.add('hop'); }); if (ui.view === 'tv' && bw <= 5) Sound.play(bw <= 3 ? 'beep' : 'tick'); } }
+  if (st0().status === 'solo') { const t = String(soloLeft()); document.querySelectorAll('.soloclk').forEach(e => { if (e.textContent !== t) e.textContent = t; }); }
   if (st0().status === 'half') { const t = halfLeft(); document.querySelectorAll('.hclock').forEach(e => { if (e.textContent !== t) { e.textContent = t; if (t === '0:00' && ui.view === 'tv' && ui.tvOn) Sound.play('horn'); } }); document.querySelectorAll('.halfup').forEach(e => { e.hidden = t !== '0:00'; }); }
   const un = $('#until'); if (un) { const t = untilShow(); if (t && un.dataset.t !== t) { un.dataset.t = t; un.innerHTML = t; } }
   const jm = document.querySelector('.mess.jumble > *'); if (jm) { const n = jm.children.length, k = Math.floor(now() / 1000); [...jm.children].forEach((e, i) => { e.style.order = (i + k) % n; }); }
@@ -1153,6 +1163,7 @@ function tick() {
   if (me.isHost && ui.view === 'host' && s.status === 'lobby') H.dropTwins();
   if (me.isHost && ui.view === 'host' && bonusPart() === 1 && now() >= s.bonus.at) return H.payBonus();
   if (me.isHost && ui.view === 'host' && rolling() && now() >= s.roll) return H.secrets(2);
+  if (me.isHost && ui.view === 'host' && soloAt()[0] === 'open' && !s.so.m && now() >= s.so.at) return H.soloOpen();
   if (me.isHost && ui.view === 'host' && s.status === 'dash' && now() >= s.dash.end) return H.reveal();
   if (!me.isHost || ui.view !== 'host' || closing || s.paused) return;
   // The clock running out ends a question. Everybody answering doesn't: the host decides when to move on, and allIn tells them when they can.
@@ -1165,9 +1176,10 @@ function onClick(ev) {
   if (a === 'toHost') { location.hash = 'host'; return; }
   if (a === 'pin') return pinIn(); if (P[a]) return P[a](d); if (!me.isHost) return;
   if (a === 'tab') { ui.tab = d.k; if (d.k !== 'game') ui.sub = d.k; return render(); } if (E[a]) { E[a](d); return render(); }
+  if (a === 'soloWit') return H.soloWit(d.k); if (a === 'soloRight' || a === 'soloWrong') return H.soloJudge(d.id, a === 'soloRight'); if (a === 'soloPass' || a === 'soloFail') return H.soloVerdict(a === 'soloPass' ? 'pass' : 'fail'); if (a === 'soloFix' || a === 'soloBlabbed') return H[a](d.id);
   if (a === 'secrets0') return H.court(0); if (a === 'adj') return H.adj(d.id, Number(d.d)); if (a === 'saw') return H.saw(d.id, d.v); if (a === 'up') return H.moveRound(d.id, -1); if (a === 'swapDare') return H.swapDare(d.k); if (['strike', 'remove', 'toggleRound', 'won'].includes(a)) return H[a](d.id); if (H[a]) H[a]();
 }
-function onInput(ev) { const el = ev.target; if (!el.dataset) return; if (el.dataset.selfie) return ev.type === 'change' && uploadSelfie(el); if ((el.dataset.pic || el.dataset.hostpic) && ev.type === 'change') return uploadPic(el); if (!el.dataset.bind || !ui.draft) return; const k = el.dataset.kind; let v = el.value; if (k === 'num') v = Number(v) || 0; if (k === 'lines') v = v.split('\n').map(x => x.trim()).filter(Boolean); const ks = el.dataset.bind.split('.'); let o = ui.draft; ks.slice(0, -1).forEach(x => { o = o[x]; }); o[ks[ks.length - 1]] = v; ui.dirty = true; const b = $('#savebar'); if (b) b.classList.remove('hide'); }
+function onInput(ev) { const el = ev.target; if (!el.dataset) return; if (el.dataset.solo) { if (ev.type === 'change' && me.isHost) { if (el.tagName === 'SELECT') el.blur(); H.soloSave(); } return; } if (el.dataset.selfie) return ev.type === 'change' && uploadSelfie(el); if ((el.dataset.pic || el.dataset.hostpic) && ev.type === 'change') return uploadPic(el); if (!el.dataset.bind || !ui.draft) return; const k = el.dataset.kind; let v = el.value; if (k === 'num') v = Number(v) || 0; if (k === 'lines') v = v.split('\n').map(x => x.trim()).filter(Boolean); const ks = el.dataset.bind.split('.'); let o = ui.draft; ks.slice(0, -1).forEach(x => { o = o[x]; }); o[ks[ks.length - 1]] = v; ui.dirty = true; const b = $('#savebar'); if (b) b.classList.remove('hide'); }
 
 async function pinIn() {
   const v = ($('#pin').value || '').replace(/\s/g, ''); if (!v) return toast('Type the PIN first.');
@@ -1208,7 +1220,7 @@ async function boot() {
   store.onDoc('game/scores', d => { S.scores = Object.assign(blank(), d || {}); got('scores'); });
   store.onDoc('game/inn', d => { S.inn = d; schedule(); });
   store.onDoc('game/config', d => { const was = S.loaded.config && !doors(); S.config = d || {}; S.loaded.config = 1; schedule(); if (was && doors() && ui.view === 'play' && !S.players[me.id]) { toast('The doors are open! Get in here!'); buzz([80, 60, 80, 60, 200]); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
-  store.onDoc('host/quiz', d => { S.quiz = d; schedule(); }); store.onDoc('host/gen', d => { S.gen = d; schedule(); });
+  store.onDoc('host/quiz', d => { S.quiz = d; schedule(); }); store.onDoc('host/gen', d => { S.gen = d; schedule(); }); store.onDoc('host/solo', d => { S.solo = d; schedule(); });
   store.onCol('players', o => { Object.keys(o).forEach(id => { const r = o[id].rx, n = (r && r.n) || 0; if (seenRx[id] !== undefined && n > seenRx[id] && ui.view === 'tv') floatRx(r.k); seenRx[id] = n; }); const more = Object.keys(o).length > Object.keys(S.players).length && S.loaded.players; S.players = o; if (more && ui.view === 'tv') Sound.play('pop'); got('players'); });
   ['answers', 'priv', 'secret', 'signup', 'pics'].forEach(k => store.onCol(k, o => { S[k] = o; if (k === 'priv') watchClaims(); schedule(); }));
   store.onCol('draws', o => { S.draws = o; if (ui.view === 'tv') paintAll(); });
