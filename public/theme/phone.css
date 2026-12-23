@@ -126,3 +126,13 @@ html:has([data-fit]){overflow:hidden;overscroll-behavior:none}
 [data-mode=tv] .half{align-items:center;text-align:center;gap:.9em;justify-content:center}[data-mode=tv] .half .rtitle{font-size:4.600em}[data-mode=tv] .halfrow{display:grid;grid-template-columns:auto auto minmax(0,17em);gap:2.200em;align-items:center;justify-content:center}[data-mode=tv] .halfart .ric{width:9em;height:9em}
 [data-mode=tv] .halfclock{display:grid;justify-items:center}[data-mode=tv] .halfclock span{font-size:1.400em}[data-mode=tv] .halfclock b{font:700 6.400em/1 var(--display);color:#ffe08a;text-shadow:0 .025em 0 #f0b545,0 .05em 0 #b9760f,0 .075em 0 #7d4a08,0 .14em .14em rgba(5,4,34,.6)}[data-mode=tv] .halfup{font:700 1.600em/1.2 var(--display);font-style:normal;color:#8ff5bd}
 [data-mode=tv] .halftop li{font-size:1.150em}[data-mode=tv] .halfsay{font:700 1.700em/1.25 var(--display);color:#231a3a;background:linear-gradient(180deg,#fff,#dfe8ff);border-radius:.8em;padding:.6em 1.100em;max-width:32em;min-height:2.500em;display:grid;place-items:center;box-shadow:0 .2em 0 #a9b4e6,0 .5em .8em rgba(4,4,34,.4);text-wrap:balance}[data-mode=tv] .half>.lead{font-size:1.300em}
+
+/* Sleigh Dash answers, one by one */
+[data-mode=tv] .truths .wait{visibility:hidden}[data-mode=tv] .truths .ask b{background:#ffd45e;color:#231a3a}
+[data-mode=tv] .truths .cur1{outline:.16em solid #ffe08a;outline-offset:.05em;background:linear-gradient(180deg,rgba(255,224,138,.42),rgba(255,224,138,.16))}
+.fresh .truths .cur1.ask{animation:dashin .35s ease-out}.fresh .truths .cur1:not(.ask) b{animation:dashslam .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes dashin{from{transform:translateX(-1.2em);opacity:0}}@keyframes dashslam{from{transform:scale(2.6) rotate(-14deg);opacity:0}}
+[data-mode=tv] .s-dash .mem.hit em{color:#8ff5bd}[data-mode=tv] .s-dash .mem.miss em{color:#ffb3bd}[data-mode=tv] .s-dash .mem.miss .av{filter:grayscale(.7) brightness(.8)}[data-mode=tv] .s-dash .bubble{font-size:1.15em}
+[data-mode=play] .dashc{margin:0!important;gap:.5rem}[data-mode=play] .dashc .q{min-height:4.2em;display:grid;place-items:center}[data-mode=play] .dashc .cnt{opacity:.9}[data-mode=play] .dashc.yes{border-color:#8ff5bd}[data-mode=play] .dashc.no{border-color:#ff9aa8}
+@media (prefers-reduced-motion:reduce){.fresh .truths .cur1,.fresh .truths .cur1 b{animation:none!important}}
+[data-mode=play] .dashc .lockstamp.f{color:#ffb3bd;border-color:#ff9aa8;background:#4a0d1e}

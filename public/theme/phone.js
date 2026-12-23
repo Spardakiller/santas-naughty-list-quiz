@@ -3,7 +3,7 @@
    Each screen fits a small phone without scrolling: a top bar, the main part, then a dock with the three tricks and the Lock in button.
    This file only draws. The rules and scores are all in app.js. Styles are in phone.css. */
 
-const FITS = ['write', 'wrote', 'ready', 'count', 'reading', 'open', 'closed', 'reveal', 'mystery', 'telling', 'burst', 'burstend', 'accuse', 'accused', 'half'];
+const FITS = ['write', 'wrote', 'ready', 'count', 'reading', 'open', 'closed', 'reveal', 'mystery', 'telling', 'burst', 'burstend', 'accuse', 'accused', 'half', 'dash'];
 const fits = () => !!S.players[me.id] && !showing() && (FITS.includes(eff()) || (eff() === 'intro' && !st0().chk));
 
 /* What Sir Adam says about each round, and the rules cut down to phone size. The points must match TYPES in app.js. */
@@ -123,6 +123,12 @@ function resultPage(h, c, a, mineQ, mine) {
     (canThrowNow() ? '<button class="throwb" data-act="trick" data-k="snow">' + actArt('snow') + '<span>Throw a snowball<small>Pick your victim</small></span></button>' : snowAir(me.id) ? '<p class="eyes ice2">Your snowball hits ' + esc(pname(snowAir(me.id))) + ' next!</p>' : '') + rxBar(), '', { cls: 'results' });
 }
 const halfPhone = (h, mine) => page(h, '<div class="rintro">' + ruleIcon('snack') + '<h1>Half time!</h1></div><div class="card mid halfcard"><p>Back in</p><p class="hclock">' + halfLeft() + '</p><p class="big halfup" hidden><b>Back to your seats!</b></p><p>Go and get a snack. You\u2019re ' + ordinal(mine.rank) + ' with ' + fmt(mine.t) + ' points.</p></div>' + rxBar() + tease(), '', { nodock: true, cls: 'howto' });
+// Sleigh Dash answers: the statement being read out, what I said, then whether I was right.
+function dashPage(h, c, a) {
+  const s = st0(), d = dashing(), m = s.dash.marks[me.id] || [], n = d.n, mine = ((a && a.v) || [])[d.i], hits = m.slice(0, Math.max(0, d.out ? d.i + 1 : d.i)).filter(x => x === 1).length, k = m[d.i];
+  if (d.i < 0 || d.i >= n) return page(h, '<div class="rintro">' + ruleIcon('r-lightning') + '<h1>' + (d.i < 0 ? 'Pens down!' : 'That\u2019s the lot!') + '</h1></div><div class="card mid dashc"><p class="big">' + (d.i < 0 ? 'Watch the TV for the answers.' : 'You got ' + hits + ' of ' + n + ' right.') + '</p></div>');
+  return page(h, '<div class="card mid dashc' + (d.out ? k === 1 ? ' yes' : ' no' : '') + '"><p class="cnt">' + (d.i + 1) + ' of ' + n + '</p><h2 class="q tall">' + esc(c.items[d.i]) + '</h2><p>' + (mine === undefined ? 'You didn\u2019t reach this one.' : 'You said <b>' + (mine ? 'True' : 'False') + '</b>') + '</p><p class="lockstamp' + (d.out && !s.dash.truth[d.i] ? ' f' : '') + '">' + (d.out ? s.dash.truth[d.i] ? 'True!' : 'False!' : '\u2026') + '</p><p class="big">' + (d.out ? k === 1 ? '\u2713 You were right!' : k === 0 ? 'No points lost.' : '\u2717 You were wrong!' : 'Wait for it') + '</p><p>' + hits + ' right so far</p></div>');
+}
 const redPage = (big, mid, small) => '<div class="redpage"><div class="pulse" aria-hidden="true"></div>' + big + mid + small + '</div>';
 const mysteryPage = () => redPage('<h1>Mystery interruption!</h1>', '<p class="bcount">' + brewing() + '</p>', '<p class="huge2">Phones down!</p><p>Eyes on the TV. First to do it wins 100 points.</p>');
 const listenPage = () => redPage('<h1>Santa says</h1>', '<p class="dots" aria-hidden="true"><i></i><i></i><i></i></p>', '<p class="huge2">Listen!</p>');
@@ -155,6 +161,7 @@ function phoneFresh(x) {
   if (frozen()) return setTimeout(() => feel('snow', [120, 40, 220]), calm.matches ? 0 : 340);
   if (x === 'count' && c.gold && ui.goldAt !== c.id) { ui.goldAt = c.id; return feel('gold', [60, 40, 60, 40, 180]); }
   if (x === 'open') { if (ui.openAt !== c.id) { ui.openAt = c.id; buzz(80); } return; }
+  if (x === 'dash') { const d = dashing(); if (d.out && d.i < d.n) { const k = (s.dash.marks[me.id] || [])[d.i]; buzz(k === 1 ? [40, 40, 140] : 50); } return; }
   if (x === 'burst') return buzz([300, 100, 300]);
   if (x === 'mystery') return buzz([200, 80, 200, 80, 500]);
   if (x === 'reveal' && c && !S.scores.void[c.id]) {
