@@ -114,7 +114,7 @@ Work goes on `dev`, with a commit message that tells Netlify to skip it. `main` 
 - **The final scores** (`finAt`, `winAt`): the joke first, then the name. The host can skip the build-up.
 - **The End** (`goodbye`, `byePart`): his wages, the door, then `REVIEW` types itself out.
 - **The TV snowball** (`snowHit`) follows the voice on "Your two tricks".
-- **Half time** (`half`) follows the scores after any round marked half-time. `HALF_MINS` sets the clock and `HALF_SAY` is what the voice says. Nothing starts until the host presses the button.
+- **Half time** (`half`) follows the scores after any round marked half-time. `HALF_MINS` sets the clock and `HALF_SAY` is what the voice says. Nothing starts until the host presses the button. After 0:00, `HALF_NAG` is said a line at a time every 30 seconds, then he goes quiet (`halfNag`).
 - **Sleigh Dash answers** (`dash`) are read out one at a time, then the scores follow. `DASH_ZING` holds the joke for each statement, matched on its exact wording. A reworded statement is read by the browser's own voice and just gets "True!" or "False!". `dashQs` mixes the order.
 - **The ending** (`bye`): after the winner, *Say goodbye* plays `BYE_SAY`, goes dark on "The End", then plays `BYE_GONE`, a raspberry and `BYE_CHEEK`. `WIN_NAMES` lists the names with a recording.
 - **Festive Fibs** questions are read out first (`hear`), then the clock starts. `FIB_GO` holds the line after each question.

@@ -33,7 +33,7 @@ function elfBanner(p, rev) {
 
 /* Half time: a clock and everybody's score. The words only show when the TV voice is off. */
 function halfTv(s) {
-  const top = board().slice(0, 8), say = HALF_SAY[Math.max(0, ui.line)];
+  const top = board().slice(0, 8), say = ui.nag || HALF_SAY[Math.max(0, ui.line)];
   return '<section class="sheet half">' + ruleTitle('Half time!') + '<div class="halfrow"><div class="halfart">' + ruleIcon('snack') + '</div><div class="halfclock"><span>Back in</span><b class="hclock">' + halfLeft() + '</b><i class="halfup" hidden>Back to your seats!</i></div><ol class="lb halftop">' + top.map(r => '<li><b class="rk">' + r.rank + '</b>' + who(r.id) + '<b class="tot">' + fmt(r.t) + '</b></li>').join('') + '</ol></div>' + (S.config.mute ? '<p class="halfsay">' + say + '</p>' : '') + (s.nextUp ? '<p class="lead">Next up: <b>' + esc(s.nextUp) + '</b></p>' : '') + '</section>' + santaCol('half', s.r);
 }
 
