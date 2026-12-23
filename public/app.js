@@ -1103,8 +1103,18 @@ function publishRounds() {
   if (!me.isHost || ui.view !== 'host' || !S.quiz || !S.loaded.config) return; const on = live().map(r => r.type);
   if (JSON.stringify(on) !== JSON.stringify(S.config.rounds)) { S.config = Object.assign({}, S.config, { rounds: on }); store.set('game/config', S.config).catch(() => {}); }
 }
+/* ---------- keeping phones awake ----------
+   A phone that is only being watched goes to sleep after half a minute, and then its owner has to unlock it for every question.
+   So while the show is on, a player's phone is asked to keep its screen lit. It lets go in the lobby, at half time and at the end,
+   to save the battery. The phone drops the request by itself whenever the page is hidden, so it is asked again on coming back. */
+let awake = null, awakeAt = 0;
+function keepAwake() {
+  if (!('wakeLock' in navigator)) return; const want = ui.view === 'play' && !!S.players[me.id] && !document.hidden && !['lobby', 'half', 'bye'].includes(st0().status);
+  if (want && !awake && Date.now() - awakeAt > 5000) { awakeAt = Date.now(); try { navigator.wakeLock.request('screen').then(l => { awake = l; l.addEventListener('release', () => { if (awake === l) awake = null; }); }, () => {}); } catch (e) {} }
+  if (!want && awake) { const l = awake; awake = null; try { l.release().catch(() => {}); } catch (e) {} }
+}
 function tick() {
-  if (clip) clip.muted = Sound.muted; if (!ui.ready) return; tickDom(); if (tickKey() !== lastKey) render(); const s = st0(), c = s.cur;
+  if (clip) clip.muted = Sound.muted; if (!ui.ready) return; keepAwake(); tickDom(); if (tickKey() !== lastKey) render(); const s = st0(), c = s.cur;
   if (ui.sel && c && ui.sel.q === c.id && eff() === 'closed' && s.status !== 'reveal' && !locked() && S.players[me.id]) { const i = ui.sel.i; ui.sel = null; submit(c.id, { v: i, f: 0 }); } // picked but not locked still counts
   publishRounds(); publishInn();
   if (me.isHost && ui.view === 'host' && s.status === 'lobby') H.dropTwins();

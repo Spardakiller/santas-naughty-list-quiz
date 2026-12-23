@@ -101,7 +101,11 @@
 [data-mode=tv] .r-ask .ric{width:5.200em;height:5.200em}[data-mode=tv] .r-ask .say p{font-size:1.400em}[data-mode=tv] .r-ask .readyrow{align-self:center;background:rgba(8,8,56,.6);box-shadow:inset 0 0 0 .1em rgba(255,206,100,.6);border-radius:1.200em;padding:.6em 1.600em .5em;gap:1.200em}[data-mode=tv] .r-ask .mem{flex:none;max-width:none;width:auto}[data-mode=tv] .r-ask .mem :is(b,em){max-width:none;white-space:nowrap}
 
 /* ---------- on phones ---------- */
-[data-mode=play][data-fest] #garland{position:absolute;left:50%;right:auto;width:820px;height:123px;top:-46px;margin-left:-410px}
+/* Nothing on a phone may make the page wider than the screen, not even for a moment while a card slides in. If it does, the phone
+   lets the whole page be dragged sideways, and it stays that way. (hidden is for older phones that don't know clip.) */
+html:has(body[data-mode=play]){overflow-x:hidden;overflow-x:clip}
+/* On phones the garland is drawn 820px wide, but its box is only as wide as the screen. A box wider than the screen let the whole page be dragged sideways. */
+[data-mode=play][data-fest] #garland{position:absolute;left:0;right:0;width:auto;height:123px;top:-46px;margin-left:0;background-size:820px 100%}[data-mode=play][data-fest] #garland i{background-size:820px 100%}
 [data-mode=play][data-fest] #app{padding-top:72px;gap:16px}
 [data-mode=play] .opening{display:grid;gap:18px;min-width:0}
 [data-mode=play] .rtitle{font-size:clamp(1.900rem,9vw,2.500rem);line-height:1.06;text-wrap:balance}

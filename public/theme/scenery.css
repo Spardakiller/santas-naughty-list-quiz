@@ -105,3 +105,7 @@
 [data-mode=tv] .r-secret .gcard .ric{width:3.5em;height:3.5em}[data-mode=tv] .r-secret .gcard{padding-block:.6em .7em}[data-mode=tv] .r-secret .gcard .pill{margin:.3em 0 .45em}[data-mode=tv] .r-secret .rbody{gap:.9vh}
 [data-mode=tv] .r-power .gcard .ric{width:4.3em;height:4.3em}[data-mode=tv] .r-ask .gcard .ric{width:3.9em;height:3.9em}[data-mode=tv] .r-ask .gcard .gtext{min-height:4.6em}
 [data-mode=tv] :is(.r-secret,.r-power):not(.r-hello) .rtitle{font-size:2.65em!important}[data-mode=tv] .r-power .gcard{padding-block:.65em .75em}
+/* A selfie wears a Santa hat that sticks up above the photo. On the TV these three screens put words straight above a big photo,
+   so leave room for the hat: the winner, the goodbye line-up and "is the artist". */
+[data-mode=tv] .winner:not(.bye) .champ:has(.av.snap){margin-top:3.1em}[data-mode=tv] .winner:not(.bye) .champ:has(.av.snap) .av{font-size:3em}
+[data-mode=tv] .bye .byefaces:has(.av.snap){margin-top:1.7em}[data-mode=tv] .mid>.champ:has(.av.snap){margin-top:1.9em}

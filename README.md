@@ -86,6 +86,10 @@ Work goes on `dev`, with a commit message that tells Netlify to skip it. `main` 
 `theme/phone.js` draws it and `theme/phone.css` styles it; the rules and scores stay in `app.js`. Each screen is exactly as tall as the phone (`body[data-fit]`): top bar, main part, then the dock with the three tricks and Lock in. Pictures shrink first, so the answers always fit. Check changes at 375x667 and 375x553 (an iPhone SE with the browser bar showing).
 
 - **Phones never make a sound.** Every sound comes from the TV. Phones buzz where they can (not iPhones) and always show a coloured glow as well (`feel`).
+- **Phones stay awake during the show** (`keepAwake` in `app.js`). A joined player's phone is asked to keep its screen on, except in the lobby, at half time and after the goodbye. Phones that can't do it just carry on as before.
+- **Nothing may be wider than the phone**, even for a moment (`html:has(body[data-mode=play])` in `theme/rules.css`). If something is, the phone lets the whole page be dragged sideways. The garland's box is the width of the screen for the same reason.
+- **"Who's under the paper?"** uses the card class `whoface`, not `selfie`. `selfie` is the photo box on the joining form, and its styles squash the question.
+- **A selfie's Santa hat sticks up above the photo.** Where words sit straight above a big photo on the TV (winner, goodbye, "is the artist"), `theme/scenery.css` leaves room for it.
 - **My secret looks the same for everyone** until it's opened, so it can't give away the elf.
 - **Who is still thinking** comes from the host page, which publishes the names of who has finished in `game/inn`. Phones never receive each other's answers.
 - `SPOKEN` in `app.js` lets the TV voice say more than an opening card shows. Each line needs its own recording.

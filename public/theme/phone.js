@@ -83,7 +83,7 @@ function artistPage(h, c) {
   return page(h, clockRow(c) + '<p class="draw">Draw this. No letters or numbers!<b>' + esc(((secOf(me.id) || {}).words || {})[c.id] || '') + '</b></p><div class="easel"><canvas id="pad" class="sketch" width="700" height="700" aria-label="Drawing area"></canvas></div><div class="pens" role="group" aria-label="Pens">' + INKS.map((x, i) => '<button data-act="pen" data-k="' + i + '" class="pen' + (Pad.pen === i ? ' on' : '') + '" style="--ink:' + x + '" aria-label="' + INK_NAMES[i] + '" aria-pressed="' + (Pad.pen === i) + '">' + (i === 7 ? 'Rub' : '') + '</button>').join('') + '</div>', '', { artist: true, cls: 'artist' });
 }
 function questionPage(h, c, a, mineQ) {
-  const s = st0(), st = eff(), q = '<div class="card qcard t-' + c.type + (c.selfie ? ' selfie' : '') + '">' + clockRow(c);
+  const s = st0(), st = eff(), q = '<div class="card qcard t-' + c.type + (c.selfie ? ' whoface' : '') + '">' + clockRow(c); // not "selfie": that name belongs to the photo box on the joining form, and its styles squashed this card
   // --t is how far through the 5 seconds we are, so a redraw picks the animation up where it was. The answers aren't on the page until it ends.
   if (frozen()) { const t = Math.max(0, s.dur - remaining()); return page(h, q + '<div class="splat" style="--t:-' + Math.round(t) + 'ms"><i class="ball" aria-hidden="true"></i><div class="mush"><h1>Splat!</h1><p><b>' + s.frozen[me.id].map(id => esc(pname(id))).join(' and ') + '</b> got you! Sliding off in ' + Math.max(1, Math.ceil((5000 - t) / 1000)) + '.</p></div>' + '<i class="bit" aria-hidden="true"></i>'.repeat(9) + '</div></div>'); }
   if (c.type === 'lightning') {
