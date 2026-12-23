@@ -1215,6 +1215,8 @@ async function hostReady() {
     const add = d.rounds.find(r => r.type === 'fib').qs.slice(3), q = clone(S.quiz || fq), r = q.rounds.find(x => x.type === 'fib'); if (q.sixFibs || !r || r.qs.length !== 3) return; r.qs = r.qs.concat(add); q.sixFibs = true; S.quiz = q; store.set('host/quiz', q).catch(saveErr); render();
   }).catch(() => {});
   const dq = S.quiz || store.cache.get('host/quiz'), isOld = o => !!OLD_DOODLES[o]; if (dq && dq.rounds.some(r => r.type === 'doodle' && r.qs.some(x => (x.options || []).some(isOld)))) { const q = clone(dq); q.rounds.forEach(r => { if (r.type === 'doodle') r.qs.forEach(x => { x.options = (x.options || []).map(o => OLD_DOODLES[o] || o); }); }); S.quiz = q; store.set('host/quiz', q).catch(saveErr); }
+  // Doodle Disaster went from eight sets to five, one for each player. Only the three retired sets are taken out, and only if nobody has edited them.
+  const eq = S.quiz || store.cache.get('host/quiz'), OUT = { dood3: 'A fish with a big smile', dood5: 'A cat with long whiskers', dood6: 'A baby crying' }, out = x => !!OUT[x.id] && (x.options || [])[0] === OUT[x.id]; if (eq && eq.rounds.some(r => r.type === 'doodle' && r.qs.some(out))) { const q = clone(eq); q.rounds.forEach(r => { if (r.type === 'doodle') r.qs = r.qs.filter(x => !out(x)); }); S.quiz = q; store.set('host/quiz', q).catch(saveErr); }
   if (!store.cache.has('game/state')) setState({ status: 'lobby', epoch: now() });
   const c = store.cache.get('game/config') || {}; if (!c.joinUrl) { S.config = Object.assign({}, c, { joinUrl: auto }); await store.set('game/config', S.config).catch(saveErr); } else S.config = clone(c); /* on a page load S.config is still empty here, and ideas() saves all of it, so start from what is stored */ if (S.quiz) ideas();
 }

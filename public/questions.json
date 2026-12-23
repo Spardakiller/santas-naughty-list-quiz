@@ -308,17 +308,6 @@
     },
     {
      "options": [
-      "A fish with a big smile",
-      "A crown",
-      "A cactus",
-      "A balloon",
-      "A slice of pizza",
-      "A spider"
-     ],
-     "id": "dood3"
-    },
-    {
-     "options": [
       "An igloo",
       "A penguin",
       "A rainbow",
@@ -327,28 +316,6 @@
       "A key"
      ],
      "id": "dood4"
-    },
-    {
-     "options": [
-      "A cat with long whiskers",
-      "A mitten",
-      "A wrapped present",
-      "A lollipop",
-      "A worm in a hat",
-      "The moon"
-     ],
-     "id": "dood5"
-    },
-    {
-     "options": [
-      "A baby crying",
-      "A ghost",
-      "A robot",
-      "An octopus",
-      "A teapot",
-      "A mushroom"
-     ],
-     "id": "dood6"
     },
     {
      "options": [
