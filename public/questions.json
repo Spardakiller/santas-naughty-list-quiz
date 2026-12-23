@@ -286,88 +286,88 @@
    "qs": [
     {
      "options": [
-      "An elf asleep in a stocking",
-      "An elf riding a candy cane",
-      "An elf playing the drums",
-      "An elf juggling baubles",
-      "An elf with enormous ears",
-      "An elf on a trampoline"
+      "A star with a smile",
+      "A candy cane",
+      "A pair of giant pants",
+      "A fried egg",
+      "An ice cream",
+      "A ladder"
      ],
      "id": "dood1"
     },
     {
      "options": [
-      "A mince pie that has just trumped",
-      "A mince pie in love",
-      "A mince pie lifting weights",
-      "A mince pie on holiday",
-      "A mince pie riding a horse",
-      "A mince pie crying"
+      "A happy mince pie",
+      "A hedgehog",
+      "A Christmas tree",
+      "An umbrella",
+      "A snail",
+      "A banana"
      ],
      "id": "dood2"
     },
     {
      "options": [
-      "An owl in sunglasses",
-      "A robin with big muscles",
-      "A penguin on a skateboard",
-      "A chicken in a sleigh",
-      "A duck in a crown",
-      "A flying pig in a blanket"
+      "A fish with a big smile",
+      "A crown",
+      "A cactus",
+      "A balloon",
+      "A slice of pizza",
+      "A spider"
      ],
      "id": "dood3"
     },
     {
      "options": [
-      "An igloo with a chimney",
-      "A walrus in a top hat",
-      "A seal balancing a ball",
-      "A yeti brushing its hair",
-      "A polar bear in a scarf",
-      "A sheep in a snowstorm"
+      "An igloo",
+      "A penguin",
+      "A rainbow",
+      "A mug of hot chocolate",
+      "A boat",
+      "A key"
      ],
      "id": "dood4"
     },
     {
      "options": [
-      "A fox in wellies",
-      "A dog wearing antlers",
-      "A cat up a Christmas tree",
-      "A mouse stealing cheese",
-      "A camel in a bobble hat",
-      "A hedgehog in a crash helmet"
+      "A cat with long whiskers",
+      "A mitten",
+      "A wrapped present",
+      "A lollipop",
+      "A worm in a hat",
+      "The moon"
      ],
      "id": "dood5"
     },
     {
      "options": [
-      "Grandma asleep after dinner",
-      "Dad fighting the wrapping paper",
-      "A baby covered in gravy",
-      "An aunt with a giant hat",
-      "A postman chased by a dog",
-      "A king with a cold"
+      "A baby crying",
+      "A ghost",
+      "A robot",
+      "An octopus",
+      "A teapot",
+      "A mushroom"
      ],
      "id": "dood6"
     },
     {
      "options": [
-      "A Christmas tree falling over",
-      "A cactus with fairy lights",
-      "A rocket shaped like a carrot",
-      "A volcano of custard",
-      "A giant ice cream",
-      "A wonky gingerbread house"
+      "A rocket",
+      "A volcano",
+      "A carrot",
+      "A clock",
+      "A pair of glasses",
+      "A giant tooth"
      ],
      "id": "dood7"
     },
     {
      "options": [
-      "A Christmas jumper with six arms",
+      "A Christmas jumper",
       "A smelly sock",
-      "A pair of enormous pants",
-      "A hat with a bird in it",
-      "A mitten eating a glove",
+      "A bobble hat",
+      "A rain cloud",
+      "A flower",
       "A very long scarf"
      ],
      "id": "dood8"
