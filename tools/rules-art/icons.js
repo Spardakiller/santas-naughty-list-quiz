@@ -30,7 +30,18 @@ export const ICONS = {
   ask: () => G(ext(shape(s => { s.moveTo(-.95, 1.05); s.lineTo(.95, 1.05); s.quadraticCurveTo(1.25, 1.05, 1.25, .75); s.lineTo(1.25, -.35); s.quadraticCurveTo(1.25, -.65, .95, -.65); s.lineTo(.0, -.65); s.lineTo(-.6, -1.15); s.lineTo(-.5, -.65); s.lineTo(-.95, -.65); s.quadraticCurveTo(-1.25, -.65, -1.25, -.35); s.lineTo(-1.25, .75); s.quadraticCurveTo(-1.25, 1.05, -.95, 1.05); }), .25, .1, m.white), at(Q(m.red, .15), 0, .12, .32, 0, 0, 0, .78)),
   host: () => at(crown(), 0, -.1, 0, .22, .15),
   ready: () => G(disc(1.12, .4, m.ink), at(ring(1.1, .14, m.gold), 0, 0, .14), at(ball(.98, m.green), 0, 0, .12, 0, 0, 0, [1, 1, .4]), at(check(m.white, .14), 0, .02, .5, 0, 0, 0, 1.05)),
-  naughty: () => G(...[[0, -.1, 0, .95], [-.8, -.65, .3, .5], [.8, -.7, .25, .55]].map((a, i) => { const o = new T.Mesh(new T.IcosahedronGeometry(a[3], 1), m.coal); o.castShadow = true; return at(o, a[0], a[1], a[2], i, i * 2, .4); }), eyes(.08, .88, 1, .0), ...[-1, 1].map(k => at(cap(.07, .3, m.red), k * .32, .42, .98, 0, 0, H - k * .45)), tube([[-.3, -.38, .95], [.05, -.48, .97], [.36, -.28, .92]], .06, m.red), ...[-1, 1].map(k => tube([[k * .5, .72, 0], [k * .72, .95, 0], [k * .66, 1.25, 0]], .1, m.red))),
+  naughty: () => { const leaf = m.green.clone(), pale = m.green.clone(); leaf.color.set(0x4fae2f); pale.color.set(0x9fdc5a);
+    const wrap = (a, y, s, r, mt) => at(ball(1, mt), Math.sin(a) * .16, y, Math.cos(a) * .1 - .12, .12, a, r, [1.02 * s, .92 * s, .96 * s]);
+    return G(wrap(0, 0, 1, 0, leaf), wrap(-1.3, .1, .97, .5, pale), wrap(1.3, .1, .97, -.5, pale), at(ball(.93, leaf), 0, -.04, .16),
+      at(cyl(.3, .36, .26, pale), 0, -1.0, -.05),
+      ...[-1, 1].map(k => tube([[k * .5, .72, .1], [k * .8, .98, .12], [k * .74, 1.36, .14]], .13, m.red)),
+      eyes(.16, .96, 1.2, .05), ...[-1, 1].map(k => at(cap(.09, .36, m.ink), k * .36, .56, 1.08, 0, 0, H + k * .42)),
+      at(ext(shape(q => { q.moveTo(-.46, .1); q.quadraticCurveTo(0, -.1, .52, .18); q.quadraticCurveTo(.4, -.36, 0, -.38); q.quadraticCurveTo(-.38, -.34, -.46, .1); }), .06, .04, m.redD), 0, -.3, 1.04, .16),
+      at(cap(.17, .3, m.pink), .12, -.62, 1.16, -.25, 0, .16, [1, 1, .55]),
+      puff(1.12, -.86, .3, .8), puff(1.42, -.42, .1, .5),
+      // a sprig of holly, so he reads as Christmas
+      ...[-1, 1].map(k => at(ext(shape(q => { q.moveTo(0, 0); q.quadraticCurveTo(.12, .22, .3, .16); q.quadraticCurveTo(.36, .32, .56, .24); q.quadraticCurveTo(.66, .28, .8, 0); q.quadraticCurveTo(.66, -.28, .56, -.24); q.quadraticCurveTo(.36, -.32, .3, -.16); q.quadraticCurveTo(.12, -.22, 0, 0); }), .07, .04, m.holly), k * .04, .98, .46, 0, 0, k < 0 ? P - .3 : .3, .72)),
+      at(ball(.13, m.red), -.1, 1.0, .6), at(ball(.13, m.red), .12, .98, .62), at(ball(.13, m.red), .02, 1.16, .56)); },
   nice: () => G(at(box(1.7, 1.25, 1.5, .1, m.red), 0, -.4), at(box(1.86, .4, 1.66, .1, m.red), 0, .32), at(box(.36, 1.27, 1.54, .05, m.gold), 0, -.4), at(box(.38, .42, 1.7, .05, m.gold), 0, .32), ...[-1, 1].map(k => at(ring(.33, .12, m.gold), k * .4, .82, 0, 0, 0, k * .4, [1.25, .85, 1.3])), at(ball(.2, m.gold), 0, .66))
 };
 export const POSE = { coin: [.05, -.3], show: [0, -.35], rounds: [.12, -.3], snack: [.22, -.15], tv: [.1, -.35], tap: [0, -.2], fast: [0, -.35], santa: [0, 0], streak: [0, -.28], mission: [-.08, -.35], elf: [.05, -.25], accuse: [0, -.15], joker: [0, -.1], snow: [0, 0], bet: [.32, -.1], peek: [.05, -.2], sulk: [.05, -.25], trump: [0, -.2], ask: [0, -.3], host: [.1, 0], ready: [0, -.35], naughty: [.05, -.2], nice: [.32, -.55] };

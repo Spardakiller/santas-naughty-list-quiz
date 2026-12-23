@@ -95,6 +95,10 @@ Work goes on `dev`, with a commit message that tells Netlify to skip it. `main` 
 - `SPOKEN` in `app.js` lets the TV voice say more than an opening card shows. Each line needs its own recording.
 - **Time checks:** `TIME_LEFT` in `app.js`, spoken by the TV with 45, 30 and 15 seconds left, unless everyone has answered. There is no background music.
 - **The Naughty List is read out first** (`reading`, `readPlan`, `CLUE_SAY`, `CLUE_END` in `app.js`). The voice reads the crime and starts the clue, the player's typed answer slams in, and only then do the names, the phones and the 60 seconds start. Lengths come from `assets/voice/secs.json`. A crime with no recording is read by the browser's own voice. With the TV voice off, the question opens straight away.
+- **Words on the TV:** half time, the elf reveal and the winner screen don't show what the voice says, unless the TV voice is switched off.
+- **Ready** at the pre-round check needs the secret opened and a bet placed (`P.ready`).
+- **Host alerts** (`hostAlerts`): gold means press something, purple is only for the host to know.
+- **The TV snowball** (`snowHit`) follows the voice on "Your two tricks".
 - **Half time** (`half`) follows the scores after any round marked half-time. `HALF_MINS` sets the clock and `HALF_SAY` is what the voice says. Nothing starts until the host presses the button.
 - **Sleigh Dash answers** (`dash`) are read out one at a time, then the scores follow. `DASH_ZING` holds the joke for each statement, matched on its exact wording. A reworded statement is read by the browser's own voice and just gets "True!" or "False!". `dashQs` mixes the order.
 - **The ending** (`bye`): after the winner, *Say goodbye* plays `BYE_SAY`, goes dark on "The End", then plays `BYE_GONE`, a raspberry and `BYE_CHEEK`. `WIN_NAMES` lists the names with a recording.

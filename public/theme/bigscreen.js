@@ -19,7 +19,7 @@ function tvCheck(s) {
 }
 /* How the round works. */
 function tvRound(s) {
-  return '<section class="opening r-how">' + ruleTitle(s.rd.name) + '<div class="rbody"><div class="rhow"><div class="bigicon">' + ruleIcon('r-' + s.rd.type) + '<span class="pill">Round ' + (s.r + 1) + ' of ' + s.rn + '</span></div><ol class="gcards slim steps3">' + TYPES[s.rd.type].how.map((x, n) => ruleCard({ html: '<b class="num">' + (n + 1) + '</b><p>' + x + '</p>' }, n)).join('') + '</ol></div><p class="rfoot"><span>Got it? Press I\u2019m ready on your phone.</span></p></div><footer class="rdeck two">' + hostChat(joke()) + readyRow() + '</footer></section>';
+  return '<section class="opening r-how t-' + s.rd.type + '">' + ruleTitle(s.rd.name) + '<div class="rbody"><div class="rhow"><div class="bigicon">' + ruleIcon('r-' + s.rd.type) + '<span class="pill">Round ' + (s.r + 1) + ' of ' + s.rn + '</span></div><ol class="gcards slim steps3">' + TYPES[s.rd.type].how.map((x, n) => ruleCard({ html: '<b class="num">' + (n + 1) + '</b><p>' + x + '</p>' }, n)).join('') + '</ol></div><p class="rfoot"><span>Got it? Press I\u2019m ready on your phone.</span></p></div><footer class="rdeck two">' + hostChat(joke()) + readyRow() + '</footer></section>';
 }
 ['big-santa.webp', 'big-santa-blink.webp', 'big-santa-arm.webp'].forEach(f => { if (location.hash === '#tv') new Image().src = RULE_ART + f; });
 
@@ -31,10 +31,10 @@ function elfBanner(p, rev) {
   return '<div class="struck">' + ruleIcon('pw-' + p.k) + '<img class="peeper" src="' + RULE_ART + 'elf.webp" alt=""><b>' + t + '</b><p>' + say + '</p></div>';
 }
 
-/* Half time: a clock, the top three so far, and the voice's words as he says them. */
+/* Half time: a clock and everybody's score. The words only show when the TV voice is off. */
 function halfTv(s) {
-  const top = board().slice(0, 3), say = HALF_SAY[Math.max(0, ui.line)];
-  return '<section class="sheet half">' + ruleTitle('Half time!') + '<div class="halfrow"><div class="halfart">' + ruleIcon('snack') + '</div><div class="halfclock"><span>Back in</span><b class="hclock">' + halfLeft() + '</b><i class="halfup" hidden>Back to your seats!</i></div><ol class="lb halftop">' + top.map(r => '<li><b class="rk">' + r.rank + '</b>' + who(r.id) + '<b class="tot">' + fmt(r.t) + '</b></li>').join('') + '</ol></div><p class="halfsay">' + say + '</p>' + (s.nextUp ? '<p class="lead">Next up: <b>' + esc(s.nextUp) + '</b></p>' : '') + '</section>' + santaCol('half', s.r);
+  const top = board().slice(0, 8), say = HALF_SAY[Math.max(0, ui.line)];
+  return '<section class="sheet half">' + ruleTitle('Half time!') + '<div class="halfrow"><div class="halfart">' + ruleIcon('snack') + '</div><div class="halfclock"><span>Back in</span><b class="hclock">' + halfLeft() + '</b><i class="halfup" hidden>Back to your seats!</i></div><ol class="lb halftop">' + top.map(r => '<li><b class="rk">' + r.rank + '</b>' + who(r.id) + '<b class="tot">' + fmt(r.t) + '</b></li>').join('') + '</ol></div>' + (S.config.mute ? '<p class="halfsay">' + say + '</p>' : '') + (s.nextUp ? '<p class="lead">Next up: <b>' + esc(s.nextUp) + '</b></p>' : '') + '</section>' + santaCol('half', s.r);
 }
 
 /* Sleigh Dash answers, one at a time. Rows keep their places from the start, so nothing jumps as they appear. */
@@ -56,5 +56,5 @@ function byeTv() {
 /* Before the elf is unmasked: everyone in the shadows, with a spotlight that starts hunting when the drum roll does. */
 function elfSoonTv(s) {
   const r = rolling(), l = ELF_SOON[s.r % ELF_SOON.length], ids = order();
-  return '<section class="elfsoon' + (r ? ' rolling' : '') + '" style="--n:' + ids.length + '">' + ruleTitle(r ? 'The Secret Elf is\u2026' : 'Who was the Secret Elf?') + '<div class="lineup">' + ids.map((id, i) => '<div style="--i:' + i + '">' + av(id) + '<b>' + esc(pname(id)) + '</b></div>').join('') + '</div><p class="halfsay">' + (r ? 'Drum roll, please!' : l[Math.min(l.length - 1, ui.line + 1)]) + '</p></section>';
+  return '<section class="elfsoon' + (r ? ' rolling' : '') + '" style="--n:' + ids.length + '">' + ruleTitle(r ? 'The Secret Elf is\u2026' : 'Who was the Secret Elf?') + '<div class="lineup">' + ids.map((id, i) => '<div style="--i:' + i + '">' + av(id) + '<b>' + esc(pname(id)) + '</b></div>').join('') + '</div>' + (S.config.mute ? '<p class="halfsay">' + (r ? 'Drum roll, please!' : l[Math.min(l.length - 1, ui.line + 1)]) + '</p>' : '') + '</section>';
 }
