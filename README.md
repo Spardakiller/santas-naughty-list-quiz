@@ -11,7 +11,7 @@ Netlify publishes the `public` folder every time `main` changes. The live game i
 | --- | --- |
 | `public/app.js` | The game: host page, big screen and phones |
 | `public/art.js` | Every drawing |
-| `public/sound.js` | Sound effects and music |
+| `public/sound.js` | Sound effects |
 | `public/questions.json` | Starter questions, crimes, missions and dares. After the first start, edit them on the host page instead |
 
 ## The look
@@ -74,8 +74,8 @@ The lobby, countdowns, questions, Santa says, mission court, bets, elf, scores a
 When a prank lands, `elfBanner` in `theme/bigscreen.js` hangs a purple sign above Santa. It is outside the question panel on purpose, so it can't cover the answers. The powers themselves are `POWERS` in `app.js`, and their 3D pictures are the `pw-` files in `public/assets/rules`. `tools/replay/elf.py` plays all five with a TV, a host page and three phones.
 
 ## Mystery interruptions, the blur and the round intros
-- **Mystery interruption:** once a round (every round except Sleigh Dash) a horn sounds, everyone gets a 10-second countdown (`MYSTERY`), then the challenge from `dares` appears. The host sees it early. The saved state is `burst` with a `showAt` time.
-- **Elf Emoji blur:** `haze` in `app.js`. It is timed for a 60-second clock and keeps its shape if the clock changes.
+- **Mystery interruption:** once a round (every round except Sleigh Dash) a horn sounds, everyone gets a 10-second countdown (`MYSTERY`), then the TV voice reads out the challenge from `dares`, and the words appear on the TV and phones as it finishes (`telling`, timed from `assets/voice/secs.json`, so update that file if a recording changes). The host sees it early. The saved state is `burst` with a `showAt` time.
+- **Elf Emoji blur:** `haze` in `app.js`. On a 60-second clock it is completely clear by 35, and it keeps its shape if the clock changes.
 - **Round intros:** `CHEEK` in `app.js`, one recording per line in `assets/voice`.
 
 ## Branches
@@ -89,3 +89,4 @@ Work goes on `dev`, with a commit message that tells Netlify to skip it. `main` 
 - **My secret looks the same for everyone** until it's opened, so it can't give away the elf.
 - **Who is still thinking** comes from the host page, which publishes the names of who has finished in `game/inn`. Phones never receive each other's answers.
 - `SPOKEN` in `app.js` lets the TV voice say more than an opening card shows. Each line needs its own recording.
+- **Time checks:** `TIME_LEFT` in `app.js`, spoken by the TV with 45, 30 and 15 seconds left, unless everyone has answered. There is no background music.

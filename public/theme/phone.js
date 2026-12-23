@@ -3,7 +3,7 @@
    Each screen fits a small phone without scrolling: a top bar, the main part, then a dock with the three tricks and the Lock in button.
    This file only draws. The rules and scores are all in app.js. Styles are in phone.css. */
 
-const FITS = ['write', 'wrote', 'ready', 'count', 'open', 'closed', 'reveal', 'mystery', 'burst', 'burstend', 'accuse', 'accused'];
+const FITS = ['write', 'wrote', 'ready', 'count', 'open', 'closed', 'reveal', 'mystery', 'telling', 'burst', 'burstend', 'accuse', 'accused'];
 const fits = () => !!S.players[me.id] && !showing() && (FITS.includes(eff()) || (eff() === 'intro' && !st0().chk));
 
 /* What Sir Adam says about each round, and the rules cut down to phone size. The points must match TYPES in app.js. */
@@ -122,6 +122,7 @@ function resultPage(h, c, a, mineQ, mine) {
 }
 const redPage = (big, mid, small) => '<div class="redpage"><div class="pulse" aria-hidden="true"></div>' + big + mid + small + '</div>';
 const mysteryPage = () => redPage('<h1>Mystery interruption!</h1>', '<p class="bcount">' + brewing() + '</p>', '<p class="huge2">Phones down!</p><p>Eyes on the TV. First to do it wins 100 points.</p>');
+const listenPage = () => redPage('<h1>Santa says</h1>', '<p class="dots" aria-hidden="true"><i></i><i></i><i></i></p>', '<p class="huge2">Listen!</p>');
 const phonesDown = () => redPage('<p class="huge2">Phones down, go!</p>', '<p class="dare2">' + esc(st0().dare) + '</p>', '<p>There\u2019s nothing to tap. ' + esc(hostName()) + ' is watching.</p>');
 
 /* ---------- what a tap does ---------- */
