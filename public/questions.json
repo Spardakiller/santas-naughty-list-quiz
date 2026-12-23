@@ -379,7 +379,7 @@
    "name": "Sleigh Dash",
    "type": "lightning",
    "secs": 60,
-   "on": false,
+   "on": true,
    "qs": [
     {
      "prompt": "Christmas Island is a real place.",

@@ -13,14 +13,14 @@ const INTROS = {
       "Judge the font on this screen"
     ],
     "say": [
-      "First up, it’s Russell! Graphic designer, and Sir Adam’s brother.",
-      "He got the talent. Sir Adam got a cardboard crown.",
+      "First up, it’s Russell! Graphic designer, and brother of Sir Adam Jinglebaubles.",
+      "Russell got the talent. Sir Adam Jinglebaubles got the height. All six foot five of it. And nothing’s reached the top yet.",
       "He’s a man of few words. But watch out, because every one of them is an insult.",
       "He’s been here an hour. He’s spoken twice. And both times, somebody cried."
     ]
   },
   "Michelle": {
-    "nick": "The Actual Hero",
+    "nick": "The One Drink Giggler",
     "c1": "#1fae86",
     "c2": "#075243",
     "stats": [
@@ -32,7 +32,7 @@ const INTROS = {
       "Next, it’s Michelle! She works for the NHS, supporting children.",
       "So tonight should feel like a normal day at work, only the children are better behaved.",
       "She’s kind, she’s calm, and she married Russell.",
-      "Give that woman a medal. And a very large drink."
+      "They call her the One Drink Giggler. One sip, and she’s off. Two, and we’ll need to move the furniture."
     ]
   },
   "Grace": {
@@ -46,8 +46,8 @@ const INTROS = {
     ],
     "say": [
       "It’s Grace! She works in recruitment, so she spends all day finding the perfect person for the job.",
-      "Then she goes home to Sir Adam.",
-      "We explained the rules to Grace. She nodded, she smiled, and she didn’t hear a single word.",
+      "Then she goes home to Sir Adam Jinglebaubles.",
+      "In a moment, we will explain the rules. Grace will nod. Grace will smile. And Grace will not hear a single word.",
       "Grace, we’ve had your application to win. We’ll keep it on file."
     ]
   },
@@ -68,7 +68,7 @@ const INTROS = {
     ]
   },
   "Amber": {
-    "nick": "The Striker",
+    "nick": "The Brick Wall",
     "c1": "#ff9a2e",
     "c2": "#93360a",
     "stats": [
@@ -77,14 +77,15 @@ const INTROS = {
       "Celebrate before the answer’s shown"
     ],
     "say": [
-      "And finally, on the pitch, it’s Amber! Footballer, goal machine, and proof that batteries are included.",
+      "And finally, on the pitch, it’s Amber! Footballer, brick wall, and proof that batteries are included.",
+      "Nothing gets past Amber. Not a ball, not a striker, and definitely not the last roast potato.",
       "She’s got more energy than all the grown-ups put together. Mind you, so has the sofa.",
       "Amber, if you win, please, no knee slides on the carpet!"
     ]
   }
 };
 const GUESTS = [['The Mystery Guest', '#2f86e0', '#0e2f78', ['Turned up on time', 'We don\u2019t know yet. Worrying.', 'Eat the last mince pie']], ['The Dark Horse', '#17a2b0', '#064452', ['Looks very innocent', 'Is not very innocent', 'Blame somebody else']], ['The Gatecrasher', '#c2459a', '#5b0f4b', ['Knows where the snacks are', 'Won\u2019t share the snacks', 'Ask when the food\u2019s coming']]];
-const INTRO_OPEN = ["Time to meet tonight’s players. We asked for the best. These are the ones who turned up."], INTRO_GUEST = ["Ooh, a mystery guest! We know nothing about them. They look suspicious.", "Give them a cheer, and count the mince pies."], INTRO_ALL = ["There they are! A designer, a hero, a rule breaker, a movie star and a striker.", "Five players, one trophy, and one very nervous host. Let’s play!"], INTRO_SOME = ["There they are! Take a good look. One of them’s a winner. The rest are washing up."];
+const INTRO_OPEN = ["Time to meet tonight’s players. We asked for the best. These are the ones who turned up."], INTRO_GUEST = ["Ooh, a mystery guest! We know nothing about them. They look suspicious.", "Give them a cheer, and count the mince pies."], INTRO_ALL = ["There they are! A designer, a giggler, a rule breaker, a movie star and a brick wall.", "Five players, one trophy, and one very nervous host. Let’s play!"], INTRO_SOME = ["There they are! Take a good look. One of them’s a winner. The rest are washing up."];
 const meeting = () => { const s = st0(); return s.status === 'welcome' && (WELCOME[s.step] || {}).k === 'meet'; };
 const introRank = id => { const k = Object.keys(INTROS).indexOf(spokenName(id)); return k < 0 ? 3.5 : k; };
 const introIds = () => order().map((id, i) => [introRank(id), i, id]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);

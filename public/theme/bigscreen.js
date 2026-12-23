@@ -49,8 +49,10 @@ function dashTv(s, c) {
 /* The goodbye page, the false finish, and the cheeky bit after it. */
 function byeTv() {
   const x = byePart();
-  if (x > 1 && x < 5) return '<section class="theend' + (x > 2 ? ' oops' : '') + '" data-part="' + x + '"><h1>The End</h1>' + (S.config.mute && x > 2 ? '<p class="halfsay">' + (x === 4 ? BYE_CHEEK : BYE_GONE)[Math.max(0, ui.line)] + '</p>' : '') + '</section>';
-  return '<section class="winner bye" data-part="' + x + '">' + ruleTitle('Merry Christmas!') + '<p class="hny">and a very happy New Year</p><div class="byefaces">' + order().map(id => '<div>' + av(id) + '<b>' + esc(pname(id)) + '</b></div>').join('') + '</div>' + (S.config.mute ? '<p class="halfsay">' + (x === 1 ? BYE_SAY : BYE_OFF)[Math.max(0, Math.min(ui.line, (x === 1 ? BYE_SAY : BYE_OFF).length - 1))] + '</p>' : '') + '</section>' + SANTA3;
+  // His one-star review types itself out under The End, a line at a time, as he mutters it.
+  if (x === 6) return '<section class="theend oops review" data-part="6"><h1>The End</h1><div class="rvw"><p class="stars" aria-label="One star out of five">\u2605<span>\u2605\u2605\u2605\u2605</span></p><ol>' + REVIEW.map((t, i) => '<li class="' + (i > ui.line ? 'wait' : i === ui.line ? 'typing' : '') + '" style="--ch:' + t.length + '">' + esc(t) + '</li>').join('') + '</ol></div></section>';
+  if (x > 1 && x < 6) { const l = [null, null, null, BYE_GONE, BYE_CHEEK, [BYE_FEE].concat(BYE_OFF, BYE_LAST)][x]; return '<section class="theend' + (x > 2 ? ' oops' : '') + '" data-part="' + x + '"><h1>The End</h1>' + (S.config.mute && l ? '<p class="halfsay">' + l[Math.min(l.length - 1, Math.max(0, ui.line))] + '</p>' : '') + '</section>'; }
+  return '<section class="winner bye" data-part="' + x + '">' + ruleTitle('Merry Christmas!') + '<p class="hny">and a very happy New Year</p><div class="byefaces">' + order().map(id => '<div>' + av(id) + '<b>' + esc(pname(id)) + '</b></div>').join('') + '</div>' + (S.config.mute && x === 1 ? '<p class="halfsay">' + BYE_SAY[Math.max(0, Math.min(ui.line, BYE_SAY.length - 1))] + '</p>' : '') + '</section>' + SANTA3;
 }
 
 /* Before the elf is unmasked: everyone in the shadows, with a spotlight that starts hunting when the drum roll does. */

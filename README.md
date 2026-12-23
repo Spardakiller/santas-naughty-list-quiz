@@ -54,7 +54,9 @@ After the accusations, everyone who claimed their mission goes on trial (`H.cour
 ## Rule for every change
 The players are two children and three adults. Before publishing, look at every change on all three screens: a small phone (375 wide), the TV (16:9, nothing cut off, readable from the sofa) and the host page. Each phone screen should make it obvious what to tap, and any screen where people wait shows a comment about the host (`JOKES` in `app.js`). The opening act's picture cards are the `c` lists in `WELCOME`.
 
-## The ten opening screens
+## The opening screens
+There are thirteen, in `WELCOME` (`app.js`). `voice`, `tour` and `mission` have their own layouts in `theme/rules.js`, and `mockPhone` draws the pretend phone. `open` is what the voice says first, and `l` is one line for each card.
+
 What they say is `WELCOME` in `app.js`. How they look is `theme/rules.js` (cards, titles, badges, progress) and `theme/rules.css` (stage, garland, gold, glass and movement), so a change there shows on all ten.
 
 - **To swap an icon:** put a square PNG or WebP with a clear background in `public/assets/rules`, then change its name in `RULE_ICONS` at the top of `rules.js`. You can also pick how it moves and its glow colour there.
@@ -98,6 +100,10 @@ Work goes on `dev`, with a commit message that tells Netlify to skip it. `main` 
 - **Words on the TV:** half time, the elf reveal and the winner screen don't show what the voice says, unless the TV voice is switched off.
 - **Ready** at the pre-round check needs the secret opened and a bet placed (`P.ready`).
 - **Host alerts** (`hostAlerts`): gold means press something, purple is only for the host to know.
+- **Hiding the elf:** the elf has no mission, so mission court gives them a made-up one for the list on the TV. Only the host page says it is made up.
+- **One line for each round:** `PRE_SAY`, `VOTE_SAY` and `UPTO_SAY`, picked by `perRound`. The last line is always the last round's. The vote's clock waits for the voice.
+- **The final scores** (`finAt`, `winAt`): the joke first, then the name. The host can skip the build-up.
+- **The End** (`goodbye`, `byePart`): his wages, the door, then `REVIEW` types itself out.
 - **The TV snowball** (`snowHit`) follows the voice on "Your two tricks".
 - **Half time** (`half`) follows the scores after any round marked half-time. `HALF_MINS` sets the clock and `HALF_SAY` is what the voice says. Nothing starts until the host presses the button.
 - **Sleigh Dash answers** (`dash`) are read out one at a time, then the scores follow. `DASH_ZING` holds the joke for each statement, matched on its exact wording. A reworded statement is read by the browser's own voice and just gets "True!" or "False!". `dashQs` mixes the order.

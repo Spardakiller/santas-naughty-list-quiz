@@ -69,3 +69,17 @@ Object.assign(ICONS, {
   'pw-jinx': () => { const pu = m.pink.clone(); pu.color.set(0x8a2be0); return G(at(ball(.98, pu), 0, -.38), at(cyl(.3, .36, .8, m.glass), 0, .72), at(ring(.33, .08, m.glass), 0, 1.08, 0, H), at(cyl(.25, .21, .4, m.brown), 0, 1.22), at(ring(.4, .09, m.gold), 0, .5, 0, H), at(star(.42, .2, .1, m.goldL), 0, -.38, .98), at(ball(.13, m.glass), -.5, .02, .78), at(ball(.09, m.glass), .52, .1, .75), at(ball(.12, pu), .62, 1.0, 0), at(ball(.08, pu), .42, 1.36, .1), at(ball(.1, pu), -.52, 1.22, 0)); }
 });
 Object.assign(POSE, { 'pw-flip': [.05, -.25], 'pw-blizzard': [.08, -.2], 'pw-jumble': [0, -.1], 'pw-elfish': [0, -.3], 'pw-jinx': [.1, -.2] });
+
+/* The Voice: an old studio microphone who has had a sherry. And the sherry. */
+const chrome = m.white.clone(); chrome.color.set(0xb9c4dc); chrome.metalness = .75; chrome.roughness = .24;
+const sherry = m.orange.clone(); sherry.color.set(0xa8420e);
+const lid = m.navy.clone(); lid.color.set(0x7c88a8);
+Object.assign(ICONS, {
+  voice: () => G(at(G(box(1.62, 2.05, 1.05, .5, chrome), ...[-.78, -.62, -.46, .62, .78].map(y => at(box(1.38, .07, 1.1, .03, m.ink), 0, y, 0)), at(box(1.68, .16, 1.14, .07, m.gold), 0, -.28, 0),
+      ...[-1, 1].map(k => G(at(ball(.27, m.white), k * .34, .22, .5), at(ball(.12, m.ink), k * .34 + .03, .13, .73), at(ball(.29, lid), k * .34, .3, .49, .35, 0, 0, [1, .72, 1]), at(cap(.055, .3, m.ink), k * .36, .58, .6, 0, 0, H - k * .22))),
+      at(ball(.16, m.red), 0, -.06, .72), ...[-1, 1].map(k => tube([[0, -.4, .66], [k * .28, -.36, .66], [k * .52, -.5, .56], [k * .62, -.4, .54]], .075, m.fur)), tube([[-.2, -.62, .6], [0, -.66, .62], [.2, -.6, .6]], .035, m.redD)), 0, .5, 0, 0, 0, .13),
+    at(G(...[-1, 1].map(k => at(ext(shape(q => { q.moveTo(0, 0); q.lineTo(.62, .32); q.quadraticCurveTo(.72, 0, .62, -.32); q.closePath(); }), .14, .06, m.red), 0, 0, 0, 0, 0, k < 0 ? P : 0)), at(ball(.17, m.redD), 0, 0, .1)), .16, -.78, .5, 0, 0, .08),
+    at(cyl(.12, .12, .7, m.gold), .18, -1.15), at(cyl(.62, .72, .2, m.ink), .18, -1.55), at(ring(.66, .05, m.gold), .18, -1.46, 0, H)),
+  sherry: () => G(at(lathe([[.1, -.1], [.45, .06], [.62, .5], [.56, 1.1]], m.glass), 0, 0), at(lathe([[0, -.03], [.4, .08], [.555, .46], [.55, .66], [0, .66]], sherry), 0, 0), at(cyl(.07, .07, .85, m.glass), 0, -.5), at(cyl(.5, .54, .09, m.glass), 0, -.95), at(ring(.56, .035, m.white), 0, 1.1, 0, H), at(ball(.17, m.red), .3, 1.12, .2), tube([[.3, 1.25, .2], [.36, 1.5, .18], [.52, 1.62, .16]], .03, m.green), at(star(.2, .09, .05, m.goldL), -.9, .9), at(star(.15, .07, .05, m.goldL), .95, .35))
+});
+Object.assign(POSE, { voice: [.03, -.22], sherry: [.2, 0] });
