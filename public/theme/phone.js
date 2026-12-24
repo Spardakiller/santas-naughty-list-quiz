@@ -20,19 +20,19 @@ const ROUND_SAY = {
 function phoneTop(mine) {
   const s = st0(), c = s.cur, k = S.scores.streak[me.id] || 0, early = ['lobby', 'welcome', 'solo'].includes(s.status);
   const at = early ? '' : c && c.n && c.type !== 'lightning' ? 'Round ' + (s.r + 1) + ', question ' + c.n + ' of ' + c.of : s.rd && !['final', 'bye'].includes(s.status) ? 'Round ' + (s.r + 1) + ' of ' + s.rn : '';
-  return '<header class="top">' + av(me.id) + '<div class="tn"><b>' + esc(pname(me.id)) + '</b>' + (at ? '<small>' + at + '</small>' : '') + '</div>' + (!early && k >= 3 ? '<span class="flame" role="img" aria-label="Hot streak: ' + k + ' in a row"><i>🔥</i>' + k + '</span>' : '') + (early ? '' : '<span class="tp2"><b class="score">' + fmt(mine.t) + '</b><small>' + ordinal(mine.rank) + '</small></span>') + '</header>';
+  return '<header class="top">' + av(me.id) + '<div class="tn"><b>' + esc(pname(me.id)) + '</b>' + (at ? '<small>' + at + '</small>' : '') + '</div>' + (!early && k >= 3 ? '<span class="flame" role="img" aria-label="Hot streak: ' + k + ' in a row"><i>🔥</i>' + k + '</span>' : '') + (early || hushScore() ? '' : '<span class="tp2"><b class="score">' + fmt(mine.t) + '</b><small>' + ordinal(mine.rank) + '</small></span>') + '</header>';
 }
 const clockRow = c => '<div class="trow">' + (['open', 'write', 'accuse'].includes(eff()) ? timer() : '') + (c && c.gold ? '<span class="x2">Double points</span>' : '') + '</div>';
 
 /* ---------- the dock: three tricks, and the big button when there is one ---------- */
-const canThrowNow = () => { const s = st0(), st = eff(); return canThrow() && (st === 'reveal' || (st === 'ready' && s.cur && s.cur.drawer !== me.id)); };
+const canThrowNow = () => { const s = st0(), st = eff(); return canThrow() && (st === 'reveal' || snowMarks().length > 0 || (st === 'ready' && s.cur && s.cur.drawer !== me.id)); };
 const trickBtn = (k, art, name, note, cls) => '<button class="trickb ' + (cls || '') + '" data-act="trick" data-k="' + k + '" aria-haspopup="dialog" aria-expanded="' + (ui.tray === k) + '">' + actArt(art) + '<span>' + name + '<small>' + note + '</small></span></button>';
 function dock(big, artist) {
   const s = st0(), jk = privOf(me.id).joker, sl = snowLeft(me.id), fly = snowAir(me.id), x = secOf(me.id);
   // My secret looks the same for everybody, whatever is inside, so a glance never gives the elf away.
   const secret = x && (x.elf || x.mission) ? trickBtn('secret', 'mission', 'My secret', 'Open') : '';
   const rest = artist ? '<button class="trickb plain" data-act="undo"><span>Undo<small>Last line</small></span></button><button class="trickb plain" data-act="wipe"><span>Clear<small>Start again</small></span></button>'
-    : trickBtn('snow', 'snow', 'Snowball', fly ? 'On its way' : sl > 0 ? sl + ' left' : 'None left', fly || canThrowNow() ? 'hot' : sl > 0 ? '' : 'off') + trickBtn('joker', 'joker', 'Joker', jk === s.r ? 'On now' : jk === undefined || jk === null ? 'Saved' : 'Used', jk === s.r ? 'hot' : jk === undefined || jk === null ? '' : 'off');
+    : trickBtn('snow', 'snow', 'Snowball', fly ? 'On its way' : snowMarks().length && canThrow() ? 'Throw it now!' : sl > 0 ? sl + ' left' : 'None left', fly || canThrowNow() ? 'hot' : sl > 0 ? '' : 'off') + trickBtn('joker', 'joker', 'Joker', jk === s.r ? 'On now' : jk === undefined || jk === null ? 'Saved' : 'Used', jk === s.r ? 'hot' : jk === undefined || jk === null ? '' : 'off');
   return '<div class="dock"><div class="trickbar" role="group" aria-label="' + (artist ? 'Drawing tools' : 'Your tricks') + '">' + secret + rest + '</div>' + (big || '') + '</div>' + tray();
 }
 function tray() {
@@ -43,8 +43,8 @@ function tray() {
   }
   if (k === 'snow') {
     const t = snowAir(me.id), n = snowLeft(me.id); name = 'Snowball';
-    h = canThrowNow() ? '<p>Who gets it? It covers their answers for the first 5 seconds of the next question.</p>' + faces('snow', null, others()) :
-      '<p class="big">' + (t ? 'Your snowball hits <b>' + esc(pname(t)) + '</b> on the next question.' : n > 0 ? 'You have ' + plural(n, 'snowball') + '.' : 'You have none left.') + '</p><p>' + (t && n > 0 ? 'You have ' + n + ' more. ' : '') + (n > 0 && !t ? 'You can throw it when an answer is shown. ' : '') + 'Win a round and you get another.</p>';
+    h = canThrowNow() && eff() === 'open' ? '<p>Who\u2019s still thinking? It covers their answers for 5 seconds, straight away.</p>' + faces('snow', null, snowMarks()) : canThrowNow() ? '<p>Who gets it? It covers their answers for the first 5 seconds of the next question.</p>' + faces('snow', null, others()) :
+      '<p class="big">' + (t ? 'Your snowball hits <b>' + esc(pname(t)) + '</b> on the next question.' : n > 0 ? 'You have ' + plural(n, 'snowball') + '.' : 'You have none left.') + '</p><p>' + (t && n > 0 ? 'You have ' + n + ' more. ' : '') + (n > 0 && !t ? 'You can throw it once you\u2019ve locked in, or when an answer is shown. ' : '') + 'Win a round and you get another.</p>';
   }
   if (k === 'joker') { const j = privOf(me.id).joker; name = 'Joker'; h = j === s.r ? '<p class="big">It\u2019s on!</p><p>Your points from this round\u2019s questions are doubled.</p>' : j === undefined || j === null ? '<p class="big">You still have it.</p><p>It doubles your question points for one whole round. Play it at the pre-round check, before the round starts.</p>' : '<p class="big">You\u2019ve used it.</p><p>You only get one for the whole show.</p>'; }
   return '<div class="shade" data-act="trickoff"></div><section class="tray" id="tray" role="dialog" aria-modal="true" aria-label="' + name + '" tabindex="-1"><header><h2>' + name + '</h2><button class="trayx" data-act="trickoff" aria-label="Close">\u2715</button></header>' + h + '</section>';
@@ -85,7 +85,7 @@ function artistPage(h, c) {
 function questionPage(h, c, a, mineQ) {
   const s = st0(), st = eff(), q = '<div class="card qcard t-' + c.type + (c.selfie ? ' whoface' : '') + '">' + clockRow(c); // not "selfie": that name belongs to the photo box on the joining form, and its styles squashed this card
   // --t is how far through the 5 seconds we are, so a redraw picks the animation up where it was. The answers aren't on the page until it ends.
-  if (frozen()) { const t = Math.max(0, s.dur - remaining()); return page(h, q + '<div class="splat" style="--t:-' + Math.round(t) + 'ms"><i class="ball" aria-hidden="true"></i><div class="mush"><h1>Splat!</h1><p><b>' + s.frozen[me.id].map(id => esc(pname(id))).join(' and ') + '</b> got you! Sliding off in ' + Math.max(1, Math.ceil((5000 - t) / 1000)) + '.</p></div>' + '<i class="bit" aria-hidden="true"></i>'.repeat(9) + '</div></div>'); }
+  if (frozen()) { const t = Math.max(0, snowAge()); return page(h, q + '<div class="splat" style="--t:-' + Math.round(t) + 'ms"><i class="ball" aria-hidden="true"></i><div class="mush"><h1>Splat!</h1><p><b>' + s.frozen[me.id].map(id => esc(pname(id))).join(' and ') + '</b> got you! Sliding off in ' + Math.max(1, Math.ceil((5000 - t) / 1000)) + '.</p></div>' + '<i class="bit" aria-hidden="true"></i>'.repeat(9) + '</div></div>'); }
   if (c.type === 'lightning') {
     const arr = (a && a.v) || [], n = c.items.length; if (st !== 'open' || arr.length >= n) return page(h, q + stamped(arr.length >= n ? 'All done!' : 'Time\u2019s up!', '<p>You answered ' + arr.length + ' of ' + n + '.</p>') + '</div>' + tease());
     return page(h, q + '<p class="prog"><i style="width:' + (arr.length / n * 100) + '%"></i><span>' + (arr.length + 1) + ' of ' + n + '</span></p><h2 class="q tall">' + esc(said(c.items[arr.length])) + '</h2>' + mess('<div class="tf"><button class="opt c1" data-act="lt" data-k="1">True</button><button class="opt c0" data-act="lt" data-k="0">False</button></div>') + '</div>');
