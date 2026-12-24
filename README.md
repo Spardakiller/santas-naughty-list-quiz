@@ -111,6 +111,9 @@ Work goes on `dev`, with a commit message that tells Netlify to skip it. `main` 
 - **Host alerts** (`hostAlerts`): gold means press something, purple is only for the host to know.
 - **Hiding the elf:** the elf has no mission, so mission court gives them a made-up one for the list on the TV. Only the host page says it is made up.
 - **One line for each round:** `PRE_SAY`, `VOTE_SAY` and `UPTO_SAY`, picked by `perRound`. The last line is always the last round's. The vote's clock waits for the voice.
+- **No cheating** (`warn`, `CHEAT_SAY`): a warning before the first question of every round, one line per round. The host's *Caught cheating* button takes 100 points off (`H.cheat`), kept in `d_cheat<round>`, so it never changes who won the round.
+- **The Secret Elf** has six of everything (`ELF_SOON`, `ELF_WAS`, `ELF_YES`, `ELF_NO`), picked by `perRound`. With five tricks and six rounds, one comes up twice and gets `ELF_AGAIN`.
+- **The last picture** (`curtain` in `bigscreen.js`): everybody, the host at full size, and the Voice.
 - **The final scores** (`finAt`, `winAt`): the joke first, then the name. The host can skip the build-up.
 - **The End** (`goodbye`, `byePart`): his wages, the door, then `REVIEW` types itself out.
 - **The TV snowball** (`snowHit`) follows the voice on "Your two tricks".

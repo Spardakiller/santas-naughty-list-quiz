@@ -43,3 +43,6 @@
 .uwait{color:#2b1a2e;background:#ffd45e;border-radius:12px;padding:8px 14px;margin:0}.usee{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}.usee dt{font-weight:700;color:var(--gold-hi)}.usee dd{margin:0}
 [data-mode=host] #app .bar .fail{--b:#d31f3c;--lo:#5e0716;color:#fff}
 @media(prefers-reduced-motion:reduce){.unf *,.unf .env.shake{animation:none!important}}
+/* the no-cheating warning before every round */
+.warnfine{margin:0;font:700 2rem/1.1 var(--display);color:#fff}.warnfine b{color:#ffe08a}
+[data-mode=tv] .r-warn .warnfine{align-self:center;font-size:3em;padding:.25em .9em .32em;border-radius:99em;border:.08em solid #ffb0b9;background:#7d0d22;box-shadow:0 .3em .6em rgba(0,0,0,.4)}

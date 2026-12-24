@@ -52,11 +52,13 @@ function byeTv() {
   // His one-star review types itself out under The End, a line at a time, as he mutters it.
   if (x === 6) return '<section class="theend oops review" data-part="6"><h1>The End</h1><div class="rvw"><p class="stars" aria-label="One star out of five">\u2605<span>\u2605\u2605\u2605\u2605</span></p><ol>' + REVIEW.map((t, i) => '<li class="' + (i > ui.line ? 'wait' : i === ui.line ? 'typing' : '') + '" style="--ch:' + t.length + '">' + esc(t) + '</li>').join('') + '</ol></div></section>';
   if (x > 1 && x < 6) { const l = [null, null, null, BYE_GONE, BYE_CHEEK, [BYE_FEE].concat(BYE_OFF, BYE_LAST)][x]; return '<section class="theend' + (x > 2 ? ' oops' : '') + '" data-part="' + x + '"><h1>The End</h1>' + (S.config.mute && l ? '<p class="halfsay">' + l[Math.min(l.length - 1, Math.max(0, ui.line))] + '</p>' : '') + '</section>'; }
+  // The very last picture of the night: everybody, their host at full size, and the Voice, who hasn't gone after all.
+  if (x === 7) return '<section class="curtain"><div class="cuall">' + ruleTitle('Merry Christmas!') + '<p class="hny">and a very happy New Year</p><div class="byefaces n' + (order().length > 6 ? 'many' : 'few') + '">' + order().map(id => '<div>' + av(id) + '<b>' + esc(pname(id)) + '</b></div>').join('') + '</div></div><div class="cuhost">' + hostStar() + '<p class="cuname">' + esc(hostName()) + '</p></div><div class="cuvoice">' + ruleIcon('voice') + '<p class="cuname">The Voice</p></div><p class="cubro">One of us is <b>six-foot-five</b>, the other\u2019s on <b>three-eighty-seven</b></p></section>';
   return '<section class="winner bye" data-part="' + x + '">' + ruleTitle('Merry Christmas!') + '<p class="hny">and a very happy New Year</p><div class="byefaces">' + order().map(id => '<div>' + av(id) + '<b>' + esc(pname(id)) + '</b></div>').join('') + '</div>' + (S.config.mute && x === 1 ? '<p class="halfsay">' + BYE_SAY[Math.max(0, Math.min(ui.line, BYE_SAY.length - 1))] + '</p>' : '') + '</section>' + SANTA3;
 }
 
 /* Before the elf is unmasked: everyone in the shadows, with a spotlight that starts hunting when the drum roll does. */
 function elfSoonTv(s) {
-  const r = rolling(), l = ELF_SOON[s.r % ELF_SOON.length], ids = order();
+  const r = rolling(), l = perRound(ELF_SOON), ids = order();
   return '<section class="elfsoon' + (r ? ' rolling' : '') + '" style="--n:' + ids.length + '">' + ruleTitle(r ? 'The Secret Elf is\u2026' : 'Who was the Secret Elf?') + '<div class="lineup">' + ids.map((id, i) => '<div style="--i:' + i + '">' + av(id) + '<b>' + esc(pname(id)) + '</b></div>').join('') + '</div>' + (S.config.mute ? '<p class="halfsay">' + (r ? 'Drum roll, please!' : l[Math.min(l.length - 1, ui.line + 1)]) + '</p>' : '') + '</section>';
 }
