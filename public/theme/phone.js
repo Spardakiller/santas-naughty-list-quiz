@@ -8,11 +8,11 @@ const fits = () => !!S.players[me.id] && !showing() && (FITS.includes(eff()) || 
 
 /* What Sir Adam says about each round, and the rules cut down to phone size. The points must match TYPES in app.js. */
 const ROUND_SAY = {
-  picture: ['I wrapped these myself. You can tell.', ['Paper peels off a picture', 'Spot what\u2019s underneath', 'Early is worth more. One go only!']],
+  picture: ['I wrapped these myself. You can tell.', ['Paper peels off a picture', 'Spot what\u2019s underneath', '100, plus up to 100 for speed. One go!']],
   emoji: ['If it looks blurry, it\u2019s not your glasses.', ['The clue starts very blurry', 'Name the film, song or story', '100 points, plus up to 100 for speed']],
-  naughty: ['One of you did it. I know which one.', ['Read the crime and the evidence', 'Tap who you think did it', 'If it\u2019s you, fool people for 40 each']],
-  fib: ['Finally, a round your family has trained for.', ['Type a lie that sounds true', 'Then find the real answer', '75 points for each person you fool']],
-  doodle: ['I\u2019ve seen better art on a steamed-up window.', ['One person draws', 'Everyone else guesses fast', 'The artist gets 50 per right guess']],
+  naughty: ['One of you did it. I know which one.', ['Read the crime and the evidence', 'Guess who: 100, plus up to 100 for speed', 'If it\u2019s you, fool people for 40 each']],
+  fib: ['Finally, a round your family has trained for.', ['Type a lie that sounds true', 'Find the truth: 100, plus up to 100 for speed', '75 points for each person you fool']],
+  doodle: ['I\u2019ve seen better art on a steamed-up window.', ['One person draws', 'Guess it: 100, plus up to 100 for speed', 'The artist gets 50 per right guess']],
   lightning: ['Don\u2019t think. You\u2019ll only slow yourself down.', ['True or false, one after another', 'Right is 30, wrong loses 10', 'One clock for the lot. Keep tapping!']]
 };
 
