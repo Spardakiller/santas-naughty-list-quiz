@@ -51,7 +51,7 @@ const WELCOME = [
   { k: 'extra', t: 'Watch out for these', open: 'Now, the things that’ll catch you out. And they will.', c: [['gold', 'Golden question', 'Once a round', 'The countdown turns gold. Get it right for double points.'], ['santa', 'Mystery interruption', 'Once a round', 'First to do the challenge wins 100 points!'], ['streak', 'Hot streak', 'Any time', 'Get 3 right in a row for 25 extra points. Keep going to keep earning.']], l: ['Golden question: worth double points.', 'Mystery interruption: when the horn sounds, be the first to do the challenge, and win a hundred points.', 'Three right in a row wins a bonus every time.'], say: 'Warn them that mystery interruptions involve getting off the sofa.' },
   { k: 'mission', t: 'Your secret mission', open: 'Every round, your phone gives you a secret mission.', c: [['', 'Keep it secret', '', 'Don\u2019t show anyone, and don\u2019t tell anyone.'], ['', 'Do it during the round', '', 'While everybody is playing. Don\u2019t get spotted.'], ['', 'Then claim it!', '', 'Open My secret and tap I\u2019ve done it! No claim, no points. It\u2019s worth 50.']], l: ['Secret. As in, don\u2019t tell anyone. I\u2019m looking at this family, and I\u2019m not hopeful.', 'Do it without being spotted.', 'Then, and this is the important bit, claim it. Open My Secret, and press I\u2019ve done it. No claim, no points. I don\u2019t make the rules. I just resent them.'], say: 'This is the one people forget. Make them all say it: no claim, no points!' },
   { k: 'secret', t: 'Beware of the elf', c: [['elf', 'The Secret Elf', 'One player each round', 'Gets 3 goes at pranking other people\u2019s phones, instead of a mission. Don\u2019t get caught!'], ['accuse', 'The truth comes out', 'After every round', 'Vote for who you think was the elf. The fewer who get it right, the more it\u2019s worth.']], foot: ['bet', 'Before each round, you also bet on who will win it. Get it right for 75 points.'], l: ['One of you is the Secret Elf. Small hat. Pointy ears. No proper job. The elf gets three goes at ruining somebody\u2019s phone. Upside-down answers, snow, that sort of nonsense.', 'At the end of the round, you all vote on who it was. If it\u2019s you, act natural. For an elf.'], say: 'Look at them all suspiciously, one at a time.' },
-  { k: 'power', t: 'Your two tricks', open: 'You get two tricks. Use them on someone you love.', c: [['joker', 'Joker', 'Before a round starts', 'Tap Play my joker now. All your question points are doubled for that round.'], ['snow', 'Snowball', 'After an answer is shown', 'Throw it at someone to cover their next question for 5 seconds. Win a round and you get another!']], foot: ['', 'Everyone starts with one of each. Choose your victim wisely. They know where you sleep.'], l: ['Joker: doubles your points for one round.', 'Snowball: covers someone\u2019s screen for five seconds. Win a round, and you get another!', 'Choose your victim wisely. They know where you sleep.'], say: 'Remind them they start with one of each, and that winning a round earns another snowball.' },
+  { k: 'power', t: 'Your two tricks', open: 'You get two tricks. Use them on someone you love.', c: [['joker', 'Joker', 'Before a round starts', 'Tap Play my joker now. All your question points are doubled for that round.'], ['snow', 'Snowball', 'Once you\u2019ve locked in', 'Throw it at someone still thinking. It covers their answers for 5 seconds. Win a round and you get another!']], foot: ['', 'Everyone starts with one of each. Choose your victim wisely. They know where you sleep.'], l: ['Joker: doubles your points for one round.', 'Snowball: covers someone\u2019s screen for five seconds. Win a round, and you get another!', 'Choose your victim wisely. They know where you sleep.'], say: 'Remind them they start with one of each, and that winning a round earns another snowball.' },
   { k: 'rules', t: 'House rules', open: 'House rules. I didn’t write them. I just enjoy enforcing them.', i: ['peek', 'sulk', 'trump'], l: ['No peeking at other phones.', 'No sulking. Grown-ups, this means you.', 'Anyone who trumps must own up.'], say: 'Read these very seriously, like a judge.' },
   { k: 'ask', t: 'Any questions?', i: ['ask', 'host', 'ready'], l: ['If you are stuck, confused or suspicious, ask your host.', 'That is {host}. He is the one with the power.', 'All clear? Press I\u2019m ready on your phone.'], say: 'Ask if anyone has questions, and answer them now. You can go on when everyone has pressed ready.' },
   { k: 'vote', t: 'So, are you naughty or nice?', open: 'So, are you naughty or nice? I already know. I’ve been watching you eat.', l: ['Vote on your phone. Be honest. Santa already knows.'], say: 'Let them vote, laugh at the result, then start round 1.' }
@@ -185,12 +185,17 @@ const kid = id => !!(S.players[id] && S.players[id].kid);
 const order = () => Object.keys(S.players).sort((a, b) => (S.players[a].at || 0) - (S.players[b].at || 0));
 const others = () => order().filter(id => id !== me.id);
 const isAuthor = (id, c) => !!c && (c.drawer === id || ((secOf(id) || {}).mine || []).includes(c.id));
-const frozen = () => { const s = st0(); return s.status === 'open' && !counting() && !reading() && !!(s.frozen && s.frozen[me.id]) && s.dur - remaining() < 5000 && remaining() > 0; };
+const frozen = () => { const s = st0(); return s.status === 'open' && !counting() && !reading() && !!(s.frozen && s.frozen[me.id]) && snowAge() >= 0 && snowAge() < 5000 && remaining() > 0; };
+// How long since the snowball landed on me. s.hit says how far into the question that was, or nothing if it was there from the start. Pausing stops this clock too.
+const snowAge = () => { const s = st0(); return s.dur - remaining() - ((s.hit || {})[me.id] || 0); };
 /* Snowballs: everyone starts with one, and wins another for each round they win. snowUsed counts the ones that have landed,
    snowWon lists who won each round, and a player's own snow is { t: victim, n: how many they had used before it }. */
 const snowUsedN = id => Number((st0().snowUsed || {})[id] || 0);
 const snowAir = id => { const p = privOf(id).snow; return p && p.n === snowUsedN(id) && S.players[p.t] ? p.t : null; };
 const snowLeft = id => 1 + Object.values(st0().snowWon || {}).filter(l => l.includes(id)).length - snowUsedN(id) - (snowAir(id) ? 1 : 0);
+// Lock in quickly and you can throw at anyone still thinking: it lands straight away. One hit each per question, and none in the last 10 seconds, so there is always time to answer.
+const isIn = (id, c) => { const v = (ansOf(id, c.id) || {}).v; return c.type === 'lightning' ? (v || []).length >= c.items.length : v !== undefined; };
+const snowMarks = () => { const s = st0(), c = s.cur, d = S.inn || {}; if (!c || eff() !== 'open' || s.paused || remaining() < 10000 || !isIn(me.id, c)) return []; const inn = d.k === s.epoch + ':' + s.status + ':' + c.id ? d.ids || [] : []; return others().filter(id => !inn.includes(id) && id !== c.drawer && !(s.frozen || {})[id]); };
 const canThrow = () => !!S.players[me.id] && order().length > 1 && !snowAir(me.id) && snowLeft(me.id) > 0;
 // Photos become short-lived image links, so the page never has to carry the whole picture around.
 const shots = {};
@@ -319,7 +324,7 @@ const POWERS = {
 };
 const PRANKS = 3, pays = k => k === 'jinx' ? 50 : 25;
 // Which prank is messing with my phone right now? It waits until any snowball has been wiped off.
-const prankOn = () => { const s = st0(), k = s.prank; if (!k || k.k === 'jinx' || k.t !== me.id || s.status !== 'open' || counting() || reading() || remaining() <= 0 || locked()) return ''; const e = s.dur - remaining() - (s.frozen && s.frozen[me.id] ? 5000 : 0); return e >= 0 && e < POWERS[k.k].secs * 1000 && !(k.k === 'blizzard' && ui.dug === s.cur.id) ? k.k : ''; };
+const prankOn = () => { const s = st0(), k = s.prank; if (!k || k.k === 'jinx' || k.t !== me.id || s.status !== 'open' || counting() || reading() || remaining() <= 0 || locked()) return ''; const e = s.dur - remaining() - (s.frozen && s.frozen[me.id] && !(s.hit || {})[me.id] ? 5000 : 0); return e >= 0 && e < POWERS[k.k].secs * 1000 && !(k.k === 'blizzard' && ui.dug === s.cur.id) ? k.k : ''; };
 const ELFISH = ['jingle', 'wibble', 'snoof', 'blim', 'tinkle', 'zonk', 'puddle', 'fa-la', 'nog', 'sproutle', 'whumf', 'bauble', 'plip', 'hoo-hoo'];
 const elfish = t => { const o = String(t).split(/\s+/).map((w, i) => { let h = i * 7; for (const c of w) h = (h * 31 + c.charCodeAt(0)) >>> 0; return ELFISH[h % ELFISH.length]; }).join(' '); return o.charAt(0).toUpperCase() + o.slice(1); };
 const said = t => prankOn() === 'elfish' ? elfish(t) : t;
@@ -434,7 +439,14 @@ const H = {
     const elf = S.gen.elf, pr = elf && S.players[elf] ? (privOf(elf).prank || {})[s.r] : null, pn = s.pn || 0; let prank = null, landed = pn;
     if (pr && pr.n === pn + 1 && S.players[pr.t] && cur.drawer !== pr.t && !isAuthor(pr.t, cur)) { const k = S.gen.pw; landed++; prank = { k, t: k === 'jinx' ? '' : pr.t }; gset({ pranks: (S.gen.pranks || []).concat({ k, t: pr.t, q: cur.id, hit: k !== 'jinx' }) }); }
     const at = now() + COUNT_MS, read = cur.type === 'naughty' && !S.config.mute ? readPlan(cur, at) : null;
-    closing = false; setState({ status: 'open', prank, pn: landed, q: i, cur: Object.assign({}, cur, { gold: S.gen.gold === i }), reveal: null, dur: secs * 1000, openAt: at, read, endsAt: (read ? read.end : at) + secs * 1000, paused: false, rem: 0, frozen: fr, snowUsed: usedS }); H.bots('open');
+    closing = false; setState({ status: 'open', prank, pn: landed, q: i, cur: Object.assign({}, cur, { gold: S.gen.gold === i }), reveal: null, dur: secs * 1000, openAt: at, read, endsAt: (read ? read.end : at) + secs * 1000, paused: false, rem: 0, frozen: fr, hit: {}, snowUsed: usedS }); H.bots('open');
+  },
+  // Snowballs thrown while the clock is running. If the victim locked in first, it stays in the air and lands on the next question instead.
+  land() { // it can hit the person the question is about, because missing them would give them away
+    const s = st0(), c = s.cur; if (!c || s.status !== 'open' || counting() || reading() || remaining() < 8000) return;
+    const fr = Object.assign({}, s.frozen), hit = Object.assign({}, s.hit), used = Object.assign({}, s.snowUsed), at = s.dur - remaining(); let n = 0;
+    order().forEach(id => { const t = snowAir(id); if (!t || privOf(id).snow.q !== c.id || isIn(t, c) || c.drawer === t || (fr[t] && !(hit[t] === at))) return; fr[t] = (fr[t] || []).concat(id); hit[t] = at; used[id] = snowUsedN(id) + 1; n++; });
+    if (n) setState({ frozen: fr, hit, snowUsed: used });
   },
   // Fed up of the voice? Go straight to the names.
   skipRead() { const s = st0(); if (hearing()) setState({ hear: 0, endsAt: now() + s.dur }); else if (reading()) setState({ read: null, openAt: now() - 1, endsAt: now() + s.dur }); },
@@ -621,7 +633,7 @@ const P = {
   prank(d) { const s = st0(), x = secOf(me.id), p = (privOf(me.id).prank || {})[s.r] || { n: 0 }, got = s.pn || 0; if (!x || !x.elf || got >= PRANKS || d.id === me.id) return; upd({ prank: Object.assign({}, privOf(me.id).prank, { [s.r]: { n: p.n > got ? p.n : got + 1, t: d.id } }) }); toast('Sneaky. ' + pname(d.id) + ' gets it next.'); buzz(40); },
   jury(d) { const s = st0(); if (s.status === 'court' && !s.verdict && s.who !== me.id) upd({ court: Object.assign({}, privOf(me.id).court, { [s.r + '_' + s.ci]: d.k }) }); },
   joker() { const p = privOf(me.id); if (st0().status !== 'intro' || !st0().chk) return; if (p.joker === undefined || p.joker === null) upd({ joker: st0().r }); else if (p.joker === st0().r) upd({ joker: null }); },
-  snow(d) { if (!canThrow()) return; ui.tray = null; feel('snow', [30, 30, 90]); toast('Snowball away! ' + pname(d.id) + ' gets it next.'); upd({ snow: { t: d.id, n: snowUsedN(me.id) } }); },
+  snow(d) { if (!canThrow()) return; ui.tray = null; feel('snow', [30, 30, 90]); const live = snowMarks().includes(d.id); toast('Snowball away! ' + (live ? 'Incoming, ' + pname(d.id) + '!' : pname(d.id) + ' gets it next.')); upd({ snow: Object.assign({ t: d.id, n: snowUsedN(me.id) }, live ? { q: st0().cur.id } : {}) }); },
   trick(d) { ui.tray === d.k ? trickClose() : trickOpen(d.k); }, trickoff() { trickClose(); },
   rx(d) { if (!S.players[me.id] || now() - lastRx < 600) return; lastRx = now(); const n = ((S.players[me.id].rx || {}).n || 0) + 1; seenRx[me.id] = n; floatRx(d.k); store.set('players/' + me.id, Object.assign({}, S.players[me.id], { rx: { k: d.k, n } })).catch(() => {}); },
   pen(d) { Pad.pen = Number(d.k); render(); }, undo() { Pad.strokes.pop(); Pad.send(true); }, wipe() { Pad.strokes = []; Pad.send(true); }
@@ -1024,7 +1036,7 @@ const dangerCard = () => '<div class="card danger"><h2>All finished?</h2><p>Dele
    Keep this in step with the rules above: [picture, name, when, how, worth, how many]. */
 const ACTIONS = [
   ['Players choose when', 'Everyone starts with one of each. Winning a round earns another snowball.', [
-    ['snow', 'Snowball', 'Any round, after an answer is revealed', 'Tap Throw your snowball, then pick a victim. In Doodle Disaster you can also throw just before the drawing starts.', 'No points, but it covers the victim\u2019s answers for the first 5 seconds of the next question they answer.', 'One to start with, and another for every round you win. The round is won by the most points from its questions, and a tie counts for everyone in it.'],
+    ['snow', 'Snowball', 'Once they\u2019ve locked in, or after an answer is revealed', 'Tap Snowball, then pick a victim. After locking in, they can hit anyone still thinking, straight away. After an answer, it lands on the next question. In Doodle Disaster they can also throw just before the drawing starts.', 'No points, but it covers the victim\u2019s answers for 5 seconds. Nobody is hit twice on one question, or in the last 10 seconds.', 'One to start with, and another for every round you win. The round is won by the most points from its questions, and a tie counts for everyone in it.'],
     ['joker', 'Joker', 'Before any round, in the pre-round check', 'Tap Play my joker now. You can take it back until everyone\u2019s ready.', 'Doubles your points from that round\u2019s questions. With a golden question, that is four times the points.', 'One each for the whole show']]],
   ['Every round', 'The secrets are on phones, and they all come out at the end of the round.', [
     ['mission', 'Secret mission', 'All through every round', 'Do it without being noticed. Then open My secret on your phone and tap I\u2019ve done it!', '50 points, if you agree they did it. After the round, everyone who claimed goes on trial and the others vote. Only you see the votes, and you decide.', 'A new one each round'],
@@ -1274,6 +1286,7 @@ function tick() {
   if (me.isHost && ui.view === 'host' && soloAt()[0] === 'open' && !s.so.m && now() >= s.so.at) return H.soloOpen();
   if (me.isHost && ui.view === 'host' && s.status === 'dash' && now() >= s.dash.end) return H.reveal();
   if (!me.isHost || ui.view !== 'host' || closing || s.paused) return;
+  if (s.status === 'open' && c && order().some(id => (privOf(id).snow || {}).q === c.id && snowAir(id))) H.land();
   // The clock running out ends a question. Everybody answering doesn't: the host decides when to move on, and allIn tells them when they can.
   if (s.status === 'open' && c && remaining() <= 0 && now() - s.endsAt > 500) H.close();
   if (s.status === 'write' && c && now() - s.endsAt > 700) H.mix();
