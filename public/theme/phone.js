@@ -20,7 +20,7 @@ const ROUND_SAY = {
 function phoneTop(mine) {
   const s = st0(), c = s.cur, k = S.scores.streak[me.id] || 0, early = ['lobby', 'welcome', 'solo'].includes(s.status);
   const at = early ? '' : c && c.n && c.type !== 'lightning' ? 'Round ' + (s.r + 1) + ', question ' + c.n + ' of ' + c.of : s.rd && !['final', 'bye'].includes(s.status) ? 'Round ' + (s.r + 1) + ' of ' + s.rn : '';
-  return '<header class="top">' + av(me.id) + '<div class="tn"><b>' + esc(pname(me.id)) + '</b>' + (at ? '<small>' + at + '</small>' : '') + '</div>' + (!early && k >= 3 ? '<span class="flame" role="img" aria-label="Hot streak: ' + k + ' in a row"><i>🔥</i>' + k + '</span>' : '') + (early ? '' : '<span class="tp2"><b class="score">' + fmt(mine.t) + '</b><small>' + ordinal(mine.rank) + '</small></span>') + '</header>';
+  return '<header class="top">' + av(me.id) + '<div class="tn"><b>' + esc(pname(me.id)) + '</b>' + (at ? '<small>' + at + '</small>' : '') + '</div>' + (!early && k >= 3 ? '<span class="flame" role="img" aria-label="Hot streak: ' + k + ' in a row"><i>🔥</i>' + k + '</span>' : '') + (early || hushScore() ? '' : '<span class="tp2"><b class="score">' + fmt(mine.t) + '</b><small>' + ordinal(mine.rank) + '</small></span>') + '</header>';
 }
 const clockRow = c => '<div class="trow">' + (['open', 'write', 'accuse'].includes(eff()) ? timer() : '') + (c && c.gold ? '<span class="x2">Double points</span>' : '') + '</div>';
 
