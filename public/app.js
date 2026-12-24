@@ -145,7 +145,7 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 const saveErr = () => toast("That didn't save. Check the Wi-Fi and try again.");
 
 /* ---------- reading the game ---------- */
-const VERSION = '1.0'; // shown at the bottom of the Admin page. Put it up by one with every live push
+const VERSION = '1.1'; // shown at the bottom of the Admin page. Put it up by one with every live push
 const st0 = () => S.state || { status: 'lobby', epoch: 0 };
 const live = () => (S.quiz ? S.quiz.rounds : []).filter(r => r.on);
 const getRound = i => { const rd = live()[i]; if (!rd) return null; return TYPES[rd.type].gen ? Object.assign({}, rd, { qs: S.gen && S.gen.rid === rd.id && S.gen.e === st0().epoch ? S.gen.qs : [] }) : rd; };
@@ -1239,10 +1239,10 @@ function onClick(ev) {
   // A quick second press is nearly always a slip, and it would jump two screens. The two buttons that are meant to be pressed repeatedly are let through.
   if (el.closest('.bar') && !['add15', 'halfMore'].includes(a)) { const t = Date.now(); if (t - (ui.pressed || 0) < 700) return; ui.pressed = t; }
   if (d.sure && ui.arm !== 'sure:' + a) { ui.arm = 'sure:' + a; clearTimeout(armT); armT = setTimeout(() => { ui.arm = false; schedule(); }, 4000); return render(); } if (d.sure) ui.arm = false;
-  if (a === 'soloWit') return H.soloWit(d.k); if (a === 'soloRight' || a === 'soloWrong') return H.soloJudge(d.id, a === 'soloRight'); if (a === 'soloPass' || a === 'soloFail') return H.soloVerdict(a === 'soloPass' ? 'pass' : 'fail'); if (['soloFix', 'soloBlabbed', 'cheat', 'uncheat'].includes(a)) return H[a](d.id);
+  if (a === 'proofOff') return H.proofOff(d.id); if (a === 'soloWit') return H.soloWit(d.k); if (a === 'soloRight' || a === 'soloWrong') return H.soloJudge(d.id, a === 'soloRight'); if (a === 'soloPass' || a === 'soloFail') return H.soloVerdict(a === 'soloPass' ? 'pass' : 'fail'); if (['soloFix', 'soloBlabbed', 'cheat', 'uncheat'].includes(a)) return H[a](d.id);
   if (a === 'secrets0') return H.court(0); if (a === 'adj') return H.adj(d.id, Number(d.d)); if (a === 'saw') return H.saw(d.id, d.v); if (a === 'up') return H.moveRound(d.id, -1); if (a === 'swapDare') return H.swapDare(d.k); if (['strike', 'remove', 'toggleRound', 'won'].includes(a)) return H[a](d.id); if (H[a]) H[a]();
 }
-function onInput(ev) { const el = ev.target; if (!el.dataset) return; if (el.dataset.solo) { if (ev.type === 'change' && me.isHost) { if (el.tagName === 'SELECT') el.blur(); H.soloSave(); } return; } if (el.dataset.selfie) return ev.type === 'change' && uploadSelfie(el); if ((el.dataset.pic || el.dataset.hostpic) && ev.type === 'change') return uploadPic(el); if (!el.dataset.bind || !ui.draft) return; const k = el.dataset.kind; let v = el.value; if (k === 'num') v = Number(v) || 0; if (k === 'lines') v = v.split('\n').map(x => x.trim()).filter(Boolean); const ks = el.dataset.bind.split('.'); let o = ui.draft; ks.slice(0, -1).forEach(x => { o = o[x]; }); o[ks[ks.length - 1]] = v; ui.dirty = true; const b = $('#savebar'); if (b) b.classList.remove('hide'); }
+function onInput(ev) { const el = ev.target; if (!el.dataset) return; if (el.dataset.solo) { if (ev.type === 'change' && me.isHost) { if (el.tagName === 'SELECT') el.blur(); H.soloSave(); } return; } if (el.dataset.evid) return ev.type === 'change' && me.isHost ? uploadProof(el) : undefined; if (el.dataset.selfie) return ev.type === 'change' && uploadSelfie(el); if ((el.dataset.pic || el.dataset.hostpic) && ev.type === 'change') return uploadPic(el); if (!el.dataset.bind || !ui.draft) return; const k = el.dataset.kind; let v = el.value; if (k === 'num') v = Number(v) || 0; if (k === 'lines') v = v.split('\n').map(x => x.trim()).filter(Boolean); const ks = el.dataset.bind.split('.'); let o = ui.draft; ks.slice(0, -1).forEach(x => { o = o[x]; }); o[ks[ks.length - 1]] = v; ui.dirty = true; const b = $('#savebar'); if (b) b.classList.remove('hide'); }
 
 async function pinIn() {
   const v = ($('#pin').value || '').replace(/\s/g, ''); if (!v) return toast('Type the PIN first.');
@@ -1286,7 +1286,7 @@ async function boot() {
   store.onDoc('game/scores', d => { S.scores = Object.assign(blank(), d || {}); got('scores'); });
   store.onDoc('game/inn', d => { S.inn = d; schedule(); });
   store.onDoc('game/config', d => { const was = S.loaded.config && !doors(); S.config = d || {}; S.loaded.config = 1; schedule(); if (was && doors() && ui.view === 'play' && !S.players[me.id]) { toast('The doors are open! Get in here!'); buzz([80, 60, 80, 60, 200]); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
-  store.onDoc('host/quiz', d => { S.quiz = d; schedule(); }); store.onDoc('host/gen', d => { S.gen = d; schedule(); }); store.onDoc('host/solo', d => { S.solo = d; schedule(); });
+  store.onDoc('host/quiz', d => { S.quiz = d; schedule(); }); store.onDoc('host/gen', d => { S.gen = d; schedule(); }); store.onDoc('host/solo', d => { S.solo = d; schedule(); }); SOLO_WHO.forEach(n => store.onDoc('host/ev_' + n, d => { S.proof = Object.assign({}, S.proof, { [n]: d }); schedule(); }));
   store.onCol('players', o => { Object.keys(o).forEach(id => { const r = o[id].rx, n = (r && r.n) || 0; if (seenRx[id] !== undefined && n > seenRx[id] && ui.view === 'tv') floatRx(r.k); seenRx[id] = n; }); const more = Object.keys(o).length > Object.keys(S.players).length && S.loaded.players; S.players = o; if (more && ui.view === 'tv') Sound.play('pop'); got('players'); });
   ['answers', 'priv', 'secret', 'signup', 'pics'].forEach(k => store.onCol(k, o => { S[k] = o; if (k === 'priv') watchClaims(); schedule(); }));
   store.onCol('draws', o => { S.draws = o; if (ui.view === 'tv') paintAll(); });
