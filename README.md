@@ -113,7 +113,10 @@ Work goes on `dev`, with a commit message that tells Netlify to skip it. `main` 
 - **One line for each round:** `PRE_SAY`, `VOTE_SAY` and `UPTO_SAY`, picked by `perRound`. The last line is always the last round's. The vote's clock waits for the voice.
 - **No cheating** (`warn`, `CHEAT_SAY`): a warning before the first question of every round, one line per round. The host's *Caught cheating* button takes 100 points off (`H.cheat`). It stays secret in `host/gen` until the scoreboard, where `toBoard` takes the points off (`d_cheat<round>`) and `nabPoster` names them. It never changes who won the round.
 - **The Secret Elf** has six of everything (`ELF_SOON`, `ELF_WAS`, `ELF_YES`, `ELF_NO`), picked by `perRound`. With five tricks and six rounds, one comes up twice and gets `ELF_AGAIN`.
-- **The last picture** (`curtain` in `bigscreen.js`): everybody, the host at full size, and the Voice.
+- **The last picture** (`curtain` in `bigscreen.js`): everybody, the host at full size, and the Voice. After `LAST_LOOK` a snowball hits the TV and *Game over* is underneath.
+- **The torch** at The End (`TORCH`, `.lamp`) clicks on when he starts speaking and goes out when the door slams.
+- **Stopping slips:** the host can't leave the elf vote until everybody has voted (`voteLeft`), anything made with `skip()` needs pressing twice, and a second press on the bottom bar within 0.7 seconds is ignored (`onClick`).
+- **A joke on the end of a rule** goes in `SPOKEN` or `open`, never in `l` or `t`, so the words on screen stay short.
 - **The final scores** (`finAt`, `winAt`): the joke first, then the name. The host can skip the build-up.
 - **The End** (`goodbye`, `byePart`): his wages, the door, then `REVIEW` types itself out.
 - **The TV snowball** (`snowHit`) follows the voice on "Your two tricks".
