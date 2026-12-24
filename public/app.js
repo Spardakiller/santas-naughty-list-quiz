@@ -1286,7 +1286,7 @@ async function boot() {
   store.onDoc('game/scores', d => { S.scores = Object.assign(blank(), d || {}); got('scores'); });
   store.onDoc('game/inn', d => { S.inn = d; schedule(); });
   store.onDoc('game/config', d => { const was = S.loaded.config && !doors(); S.config = d || {}; S.loaded.config = 1; schedule(); if (was && doors() && ui.view === 'play' && !S.players[me.id]) { toast('The doors are open! Get in here!'); buzz([80, 60, 80, 60, 200]); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
-  store.onDoc('host/quiz', d => { S.quiz = d; schedule(); }); store.onDoc('host/gen', d => { S.gen = d; schedule(); }); store.onDoc('host/solo', d => { S.solo = d; schedule(); }); SOLO_WHO.forEach(n => store.onDoc('host/ev_' + n, d => { S.proof = Object.assign({}, S.proof, { [n]: d }); schedule(); }));
+  store.onDoc('host/quiz', d => { S.quiz = d; schedule(); }); store.onDoc('host/gen', d => { S.gen = d; schedule(); }); store.onDoc('host/solo', d => { S.solo = d; schedule(); }); SOLO_WHO.flatMap(n => [n, n + '2']).forEach(n => store.onDoc('host/ev_' + n, d => { S.proof = Object.assign({}, S.proof, { [n]: d }); schedule(); }));
   store.onCol('players', o => { Object.keys(o).forEach(id => { const r = o[id].rx, n = (r && r.n) || 0; if (seenRx[id] !== undefined && n > seenRx[id] && ui.view === 'tv') floatRx(r.k); seenRx[id] = n; }); const more = Object.keys(o).length > Object.keys(S.players).length && S.loaded.players; S.players = o; if (more && ui.view === 'tv') Sound.play('pop'); got('players'); });
   ['answers', 'priv', 'secret', 'signup', 'pics'].forEach(k => store.onCol(k, o => { S[k] = o; if (k === 'priv') watchClaims(); schedule(); }));
   store.onCol('draws', o => { S.draws = o; if (ui.view === 'tv') paintAll(); });
