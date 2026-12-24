@@ -69,3 +69,9 @@
 /* the no-cheating warning before every round */
 .warnfine{margin:0;font:700 2rem/1.1 var(--display);color:#fff}.warnfine b{color:#ffe08a}
 [data-mode=tv] .r-warn .warnfine{align-self:center;font-size:3em;padding:.25em .9em .32em;border-radius:99em;border:.08em solid #ffb0b9;background:#7d0d22;box-shadow:0 .3em .6em rgba(0,0,0,.4)}
+/* caught cheating: the poster beside the scoreboard */
+[data-mode=tv] .struck.nabbed{background:radial-gradient(90% 70% at 50% 12%,rgba(255,120,140,.6),transparent 72%) padding-box,linear-gradient(170deg,#c01d3c,#6d0a1f 60%,#3d0410) padding-box,var(--metal) border-box;outline-color:rgba(255,205,212,.45)}[data-mode=tv] .struck.nabbed>b{font-size:1.6em}
+.nabs{display:flex;flex-wrap:wrap;justify-content:center;gap:.4em .8em}.nabs>div{display:grid;justify-items:center;gap:.1em}.nabs .av{font-size:1.9em}.nabs strong{font:700 1.2em/1.1 var(--display)}.nabs em{font:700 2em/1 var(--display);font-style:normal;color:#ffe08a}.nabbed.n2 .av,.nabbed.n3 .av,.nabbed.n4 .av{font-size:1.2em}.nabbed.n2 em,.nabbed.n3 em,.nabbed.n4 em{font-size:1.4em}
+[data-mode=tv] .fresh .board+.struckby .nabbed{animation:rstrike .8s 1.6s var(--pop) backwards}
+[data-mode=play] .nabc{background:linear-gradient(170deg,#c01d3c,#5d0a1c) padding-box,var(--metal) border-box;color:#fff}[data-mode=play] .nabc h1,[data-mode=play] .nabc p{color:#fff}
+@media(prefers-reduced-motion:reduce){[data-mode=tv] .board+.struckby .nabbed{animation:none!important}}
