@@ -8,7 +8,7 @@ const TYPES = {
   emoji:     { mc: true, secs: 60, solo: true, how: ['The picture clue starts very blurry', 'Pick the film, song or story as it clears', 'Right scores 100, plus up to 100 for speed'] },
   naughty:   { mc: true, secs: 60, gen: true, how: ['Santa reads out a crime and the evidence', 'The evidence is a real snack or worst present from someone here', 'Guess who. If it is you, look innocent: you score 40 for everyone you fool'] },
   fib:       { secs: 60, how: ['Type a fake answer that sounds real', 'Then find the true one among all the fibs', 'Score 75 for every person who falls for yours'] },
-  doodle:    { mc: true, secs: 60, gen: true, how: ['One person draws on their phone. It shows on the TV', 'Everyone else picks what it is, as fast as they can', 'The artist scores 50 for every right guess'] },
+  doodle:    { mc: true, secs: 60, gen: true, how: ['One person draws on their phone. It shows on the TV', 'Guess it right for 100 points, plus up to 100 for speed', 'The artist scores 50 for every right guess'] },
   lightning: { secs: 60, solo: true, how: ['True or false, one after another', 'Right scores 30, wrong costs 10', 'One clock for the whole round, so keep tapping'] }
 };
 const MAX_PLAYERS = 12, MIN_SECS = 60, WRITE_SECS = 60, ACCUSE_SECS = 25, RX = ['😂', '🎉', '😱', '👏', '💩'];
