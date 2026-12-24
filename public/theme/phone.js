@@ -3,7 +3,7 @@
    Each screen fits a small phone without scrolling: a top bar, the main part, then a dock with the three tricks and the Lock in button.
    This file only draws. The rules and scores are all in app.js. Styles are in phone.css. */
 
-const FITS = ['write', 'wrote', 'ready', 'count', 'reading', 'open', 'closed', 'reveal', 'mystery', 'telling', 'burst', 'burstend', 'accuse', 'accused', 'half', 'dash', 'bye', 'hearing', 'elfsoon'];
+const FITS = ['write', 'wrote', 'ready', 'count', 'reading', 'open', 'closed', 'reveal', 'mystery', 'telling', 'burst', 'burstend', 'accuse', 'accused', 'half', 'dash', 'bye', 'hearing', 'elfsoon', 'solo', 'warn'];
 const fits = () => !!S.players[me.id] && !showing() && (FITS.includes(eff()) || (eff() === 'intro' && !st0().chk) || (meeting() && ui.look === undefined));
 
 /* What Sir Adam says about each round, and the rules cut down to phone size. The points must match TYPES in app.js. */
@@ -18,7 +18,7 @@ const ROUND_SAY = {
 
 /* ---------- top bar ---------- */
 function phoneTop(mine) {
-  const s = st0(), c = s.cur, k = S.scores.streak[me.id] || 0, early = ['lobby', 'welcome'].includes(s.status);
+  const s = st0(), c = s.cur, k = S.scores.streak[me.id] || 0, early = ['lobby', 'welcome', 'solo'].includes(s.status);
   const at = early ? '' : c && c.n && c.type !== 'lightning' ? 'Round ' + (s.r + 1) + ', question ' + c.n + ' of ' + c.of : s.rd && !['final', 'bye'].includes(s.status) ? 'Round ' + (s.r + 1) + ' of ' + s.rn : '';
   return '<header class="top">' + av(me.id) + '<div class="tn"><b>' + esc(pname(me.id)) + '</b>' + (at ? '<small>' + at + '</small>' : '') + '</div>' + (!early && k >= 3 ? '<span class="flame" role="img" aria-label="Hot streak: ' + k + ' in a row"><i>🔥</i>' + k + '</span>' : '') + (early ? '' : '<span class="tp2"><b class="score">' + fmt(mine.t) + '</b><small>' + ordinal(mine.rank) + '</small></span>') + '</header>';
 }

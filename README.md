@@ -63,6 +63,15 @@ What they say is `WELCOME` in `app.js`. How they look is `theme/rules.js` (cards
 - **Moving through them:** Back and Next on the host's page. The TV has no buttons, but arrow keys, Page Up, Page Down and swiping still work there. Players can only look back on their own phone.
 - The 3D pictures were modelled in `tools/rules-art` (three.js, then `pack.py`). That folder isn't published.
 
+## Unfinished Business (the grown-ups' pre-show missions)
+Between the vote and round 1. `theme/unfinished.js` holds all of it, `theme/unfinished.css` the look, and the host edits the missions under **Admin > Pre-show missions**.
+
+- **The missions are never in this repository.** They are in `host/solo` in the database, which `nn_sync` only sends to a signed-in host. A mission is copied into the shared state when its envelope opens (`soloOpen`), and not before. Never put one in a file, a voice line or a commit.
+- **Guesses** go to `priv/<player>`, which only that player and the host can read. The host's marks are in `host/gen`.
+- **The penalty** is one entry, `d_solo`, worked out from the verdicts each time (`soloScore`), so it can't be added twice. Going back or skipping removes it.
+- **Steps** come from `soloSteps`, so anyone who isn't playing is left out.
+- **TV effects** here are only `drum`, `rip`, `cheer` and `trombone`.
+
 ## The rest of the big screen
 The lobby, countdowns, questions, Santa says, mission court, bets, elf, scores and winner share the same stage and glass. `theme/bigscreen.css` holds the look and `theme/bigscreen.js` draws the pre-round check, the round rules and Santa. Every rule there starts with `[data-mode=tv]`, so it can't change phones or the host page. Each round's floor colour is at the top of the CSS file.
 
@@ -102,10 +111,13 @@ Work goes on `dev`, with a commit message that tells Netlify to skip it. `main` 
 - **Host alerts** (`hostAlerts`): gold means press something, purple is only for the host to know.
 - **Hiding the elf:** the elf has no mission, so mission court gives them a made-up one for the list on the TV. Only the host page says it is made up.
 - **One line for each round:** `PRE_SAY`, `VOTE_SAY` and `UPTO_SAY`, picked by `perRound`. The last line is always the last round's. The vote's clock waits for the voice.
+- **No cheating** (`warn`, `CHEAT_SAY`): a warning before the first question of every round, one line per round. The host's *Caught cheating* button takes 100 points off (`H.cheat`), kept in `d_cheat<round>`, so it never changes who won the round.
+- **The Secret Elf** has six of everything (`ELF_SOON`, `ELF_WAS`, `ELF_YES`, `ELF_NO`), picked by `perRound`. With five tricks and six rounds, one comes up twice and gets `ELF_AGAIN`.
+- **The last picture** (`curtain` in `bigscreen.js`): everybody, the host at full size, and the Voice.
 - **The final scores** (`finAt`, `winAt`): the joke first, then the name. The host can skip the build-up.
 - **The End** (`goodbye`, `byePart`): his wages, the door, then `REVIEW` types itself out.
 - **The TV snowball** (`snowHit`) follows the voice on "Your two tricks".
-- **Half time** (`half`) follows the scores after any round marked half-time. `HALF_MINS` sets the clock and `HALF_SAY` is what the voice says. Nothing starts until the host presses the button.
+- **Half time** (`half`) follows the scores after any round marked half-time. `HALF_MINS` sets the clock and `HALF_SAY` is what the voice says. Nothing starts until the host presses the button. After 0:00, `HALF_NAG` is said a line at a time every 30 seconds, then he goes quiet (`halfNag`).
 - **Sleigh Dash answers** (`dash`) are read out one at a time, then the scores follow. `DASH_ZING` holds the joke for each statement, matched on its exact wording. A reworded statement is read by the browser's own voice and just gets "True!" or "False!". `dashQs` mixes the order.
 - **The ending** (`bye`): after the winner, *Say goodbye* plays `BYE_SAY`, goes dark on "The End", then plays `BYE_GONE`, a raspberry and `BYE_CHEEK`. `WIN_NAMES` lists the names with a recording.
 - **Festive Fibs** questions are read out first (`hear`), then the clock starts. `FIB_GO` holds the line after each question.
