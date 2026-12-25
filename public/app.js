@@ -146,7 +146,7 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 const saveErr = () => toast("That didn't save. Check the Wi-Fi and try again.");
 
 /* ---------- reading the game ---------- */
-const VERSION = '1.4'; // shown at the bottom of the Admin page. Put it up by one with every live push
+const VERSION = '1.5'; // shown at the bottom of the Admin page. Put it up by one with every live push
 const st0 = () => S.state || { status: 'lobby', epoch: 0 };
 const live = () => (S.quiz ? S.quiz.rounds : []).filter(r => r.on);
 const getRound = i => { const rd = live()[i]; if (!rd) return null; return TYPES[rd.type].gen ? Object.assign({}, rd, { qs: S.gen && S.gen.rid === rd.id && S.gen.e === st0().epoch ? S.gen.qs : [] }) : rd; };
@@ -710,6 +710,16 @@ function ruleStep(d) {
   if (gated() && waiting().length) return toast('Still waiting for ' + names(waiting()) + ' to press ready.');
   if (s.step + 1 >= WELCOME.length && !meeting()) return toast('That\u2019s the last one. Carry on from the host page when everyone has voted.');
   H.welNext();
+}
+/* Space bar: the same as pressing the big green button, from the host page or the TV. It never opens the doors, starts the show, judges anybody or skips anything,
+   and it does nothing while you are typing, or when the only buttons are ones you should choose yourself. */
+const NOSPACE = ['start', 'doors', 'award', 'soloPass', 'soloFail', 'tryRound', 'edSave'];
+function spaceOn(ev) {
+  if (!me.isHost || !['host', 'tv'].includes(ui.view) || (ui.view === 'tv' ? !ui.tvOn : ui.tab !== 'game') || ev.altKey || ev.ctrlKey || ev.metaKey || document.querySelector('dialog[open]')) return;
+  const ae = document.activeElement; if (ae && ae.closest('input,textarea,select,summary')) return; if (ae && ae.closest('button,a') && ui.tabbed) return; // someone tabbing with the keyboard still presses the button they are on
+  ev.preventDefault(); if (ev.repeat || ui.nab) return; if (ae && ae !== document.body) ae.blur();
+  let box = $('#app'); if (ui.view === 'tv') { box = document.createElement('div'); box.innerHTML = hostView(); }
+  const b = box.querySelector('.bar .go:not([disabled])'); if (b && !NOSPACE.includes(b.dataset.act)) onClick({ target: b });
 }
 const KEYS = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 };
 Object.assign(P, SOLO_P); P.lookBack = () => ruleStep(-1); P.lookOn = () => ruleStep(1);
@@ -1386,8 +1396,8 @@ async function boot() {
   // Blizzard: rub the snow away. Three quarters gone counts as clear.
   const dig = ev => { const b = ev.target.closest && $('.bliz'); if (!b || !st0().cur) return; const e = document.elementFromPoint(ev.clientX, ev.clientY); if (!e || e.parentNode !== b) return; const q = st0().cur.id; if (!ui.dig || ui.dig.q !== q) ui.dig = { q, s: new Set() }; const l = [...b.children], i = l.indexOf(e), w = Math.round(b.clientWidth / e.offsetWidth) || 5; [i, i % w ? i - 1 : i, i % w < w - 1 ? i + 1 : i, i - w, i + w].forEach(k => { if (l[k]) { ui.dig.s.add(k); l[k].classList.add('off'); } }); if (ui.dig.s.size >= l.length * .75) { ui.dug = q; buzz(40); schedule(); } };
   document.addEventListener('pointermove', dig); document.addEventListener('pointerdown', dig);
-  document.addEventListener('click', onClick); document.addEventListener('input', onInput); document.addEventListener('change', onInput);
-  document.addEventListener('keydown', ev => { if (KEYS[ev.key] && !ev.repeat && !ev.altKey && !ev.ctrlKey && !ev.metaKey && st0().status === 'welcome' && !ev.target.closest('input,textarea,select')) { ev.preventDefault(); return ruleStep(KEYS[ev.key]); } if (ev.key === 'Enter' && (ev.target.id || '').startsWith('fib_')) { ev.preventDefault(); P.fib(); } if (ev.key === 'Enter' && ev.target.id === 'pin') pinIn(); if (ui.view === 'tv' && ev.key === 'm') { Fx.flip(); toast(Fx.want() ? 'Sound on' : 'Sound off'); } });
+  document.addEventListener('click', onClick); document.addEventListener('pointerdown', () => { ui.tabbed = false; }, true); document.addEventListener('input', onInput); document.addEventListener('change', onInput);
+  document.addEventListener('keydown', ev => { if (ev.key === 'Tab') ui.tabbed = true; if (ev.key === ' ') return spaceOn(ev); if (KEYS[ev.key] && !ev.repeat && !ev.altKey && !ev.ctrlKey && !ev.metaKey && st0().status === 'welcome' && !ev.target.closest('input,textarea,select')) { ev.preventDefault(); return ruleStep(KEYS[ev.key]); } if (ev.key === 'Enter' && (ev.target.id || '').startsWith('fib_')) { ev.preventDefault(); P.fib(); } if (ev.key === 'Enter' && ev.target.id === 'pin') pinIn(); if (ui.view === 'tv' && ev.key === 'm') { Fx.flip(); toast(Fx.want() ? 'Sound on' : 'Sound off'); } });
   if (!await store.init()) { ui.failed = 'Check the Wi-Fi, then reload this page.'; return render(); }
   const h = (location.hash || '').slice(1); ui.view = ['host', 'tv'].includes(h) ? h : 'play'; ui.goJoin = h === 'join';
   const got = k => { S.loaded[k] = 1; if (S.loaded.state && S.loaded.players && S.loaded.scores) ui.ready = true; schedule(); };
