@@ -70,3 +70,4 @@ button.danger{align-self:flex-start;--b:#e01e3c;--lo:#5e0716}
 @media(max-width:940px){.strip{grid-template-columns:1fr;gap:10px;position:static}}
 [data-mode=host] .card.secrets>h1{display:none} /* the strip already says it */
 .now{gap:6px}.now li{min-height:48px;padding-block:3px}.now .nm .av{width:36px;height:36px}.now .nm.bot::after{left:44px}
+@media(hover:hover) and (min-width:941px){.bar .go:not([disabled],[data-act=start],[data-act=doors],[data-act=award],[data-act=soloPass],[data-act=soloFail])::after{content:"Space";margin-left:14px;padding:2px 12px 3px;border-radius:8px;font:700 .72em/1.5 Atkinson,sans-serif;vertical-align:middle;color:#0b3d1f;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.35)}}

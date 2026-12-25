@@ -20,3 +20,4 @@
 .wposter{gap:.35em;padding:1em 1.4em;color:#3b2208;background:radial-gradient(circle at 50% 40%,#f3dfb2,#d9b877 80%,#b98f4c);border-radius:.3em;transform:rotate(-2.5deg)}.wposter .wh{font:700 3.6em/1 var(--display);text-transform:uppercase;letter-spacing:.06em}.wposter img{flex:1;min-height:0;width:78%;object-fit:cover;object-position:50% 45%;border:.25em solid #3b2208;filter:sepia(.75) contrast(1.05)}.wposter .wr{font:700 1.5em/1.1 var(--display)}
 .lpass .rstamp,.lcard .rstamp,.lwant .rstamp{bottom:26%}
 .lpass .rstamp{bottom:2%}.lcard .rstamp{bottom:30%}.lwant .rstamp{bottom:0}.wposter{padding-bottom:3.6em}.wposter img{object-position:50% 100%}
+.lfryer .rstamp{bottom:-1%}.lkeith .rstamp{bottom:3%}

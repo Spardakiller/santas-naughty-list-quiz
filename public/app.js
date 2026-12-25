@@ -146,7 +146,7 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 const saveErr = () => toast("That didn't save. Check the Wi-Fi and try again.");
 
 /* ---------- reading the game ---------- */
-const VERSION = '1.4'; // shown at the bottom of the Admin page. Put it up by one with every live push
+const VERSION = '1.5'; // shown at the bottom of the Admin page. Put it up by one with every live push
 const st0 = () => S.state || { status: 'lobby', epoch: 0 };
 const live = () => (S.quiz ? S.quiz.rounds : []).filter(r => r.on);
 const getRound = i => { const rd = live()[i]; if (!rd) return null; return TYPES[rd.type].gen ? Object.assign({}, rd, { qs: S.gen && S.gen.rid === rd.id && S.gen.e === st0().epoch ? S.gen.qs : [] }) : rd; };
@@ -554,7 +554,7 @@ const H = {
   toBoard() { H.nabScore(); setState({ status: 'board', cur: null, nab: Object.assign({}, cheats()) }); },
   halfTime() { setState({ status: 'half', nextUp: (live()[st0().r + 1] || {}).name || '', cur: null, dur: HALF_MINS * 60000, endsAt: now() + HALF_MINS * 60000, paused: false }); },
   halfMore() { const s = st0(); if (s.status === 'half') setState({ endsAt: Math.max(now(), s.endsAt) + 60000 }); },
-  nextRound() { const s = st0(); if (s.r + 1 < live().length) H.intro(s.r + 1); else if (roastDue()) setState({ status: 'roast', rk: 0, cur: null }); else H.toFinal(); },
+  nextRound() { const s = st0(); if (s.r + 1 < live().length) H.intro(s.r + 1); else if (roastDue()) setState({ status: 'roast', rk: 0, rp: false, cur: null }); else H.toFinal(); },
   toFinal() { setState({ status: 'final', fin: 0, finAt: 0, winAt: 0, cur: null }); },
   goodbye() {
     const ms = l => l.reduce((t, x) => t + 1000 * (voiceSecs[x] || 1 + x.length * .065) + 550, 0), dark = now() + 1600 + ms(BYE_SAY) + 1500, cheek = dark + 3500, mic = cheek + 900 + ms(BYE_GONE) + 250, fee = mic + 2600 + ms(BYE_CHEEK) + 300, rev = fee + 1100 + ms([BYE_FEE].concat(BYE_OFF)) + 4600 + ms([BYE_LAST]) + 500;
@@ -615,7 +615,7 @@ const H = {
         if (q.author === id) { if (rd.type === 'doodle') store.set('draws/' + id, { q: q.id, s: [[1, 6, ...Array.from({ length: 40 }, (_, k) => [50 + Math.round(26 * Math.cos(k / 6.2)), 58 + Math.round(26 * Math.sin(k / 6.2))]).flat()], [2, 4, 40, 50, 42, 52], [2, 4, 60, 50, 58, 52], [0, 4, 38, 68, 50, 76, 62, 68], [3, 8, 26, 34, 74, 34, 60, 8, 40, 14, 26, 34]] }).catch(() => {}); return; }
         const own = (secOf(id) || {}).own; let v = Math.random() < .5 ? q.answer : Math.floor(Math.random() * q.options.length); if (v === own) v = q.answer; ans({ v, f: Math.round(remaining() / s.dur * 100) / 100 });
       }
-    }, stage === 'open' ? (s.read ? s.read.end - now() : s.openAt - now()) + 2500 + i * 1100 + Math.random() * 2500 : stage === 'write' && s.hear ? Math.max(0, s.hear - now()) + 1500 + i * 700 : 500 + i * 300));
+    }, stage === 'open' ? (s.read ? s.read.end - now() : s.openAt - now()) + 2500 + i * 1100 + Math.random() * 2500 + (i === bs.length - 1 && bs.length > 1 ? 18000 : 0) /* one slowcoach, so the host can test a snowball */ : stage === 'write' && s.hear ? Math.max(0, s.hear - now()) + 1500 + i * 700 : 500 + i * 300));
   }
 };
 
@@ -710,6 +710,16 @@ function ruleStep(d) {
   if (gated() && waiting().length) return toast('Still waiting for ' + names(waiting()) + ' to press ready.');
   if (s.step + 1 >= WELCOME.length && !meeting()) return toast('That\u2019s the last one. Carry on from the host page when everyone has voted.');
   H.welNext();
+}
+/* Space bar: the same as pressing the big green button, from the host page or the TV. It never opens the doors, starts the show, judges anybody or skips anything,
+   and it does nothing while you are typing, or when the only buttons are ones you should choose yourself. */
+const NOSPACE = ['start', 'doors', 'award', 'soloPass', 'soloFail', 'tryRound', 'edSave'];
+function spaceOn(ev) {
+  if (!me.isHost || !['host', 'tv'].includes(ui.view) || (ui.view === 'tv' ? !ui.tvOn : ui.tab !== 'game') || ev.altKey || ev.ctrlKey || ev.metaKey || document.querySelector('dialog[open]')) return;
+  const ae = document.activeElement; if (ae && ae.closest('input,textarea,select,summary')) return; if (ae && ae.closest('button,a') && ui.tabbed) return; // someone tabbing with the keyboard still presses the button they are on
+  ev.preventDefault(); if (ev.repeat || ui.nab) return; if (ae && ae !== document.body) ae.blur();
+  let box = $('#app'); if (ui.view === 'tv') { box = document.createElement('div'); box.innerHTML = hostView(); }
+  const b = box.querySelector('.bar .go:not([disabled])'); if (b && !NOSPACE.includes(b.dataset.act)) onClick({ target: b });
 }
 const KEYS = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 };
 Object.assign(P, SOLO_P); P.lookBack = () => ruleStep(-1); P.lookOn = () => ruleStep(1);
@@ -944,7 +954,7 @@ function runSheet() {
     if (k === 'open' && !o.m) return out(wh, soloT, 'The mission appears', SELF);
     return out(wh, soloT, after, k === 'verdict' ? ['you', 'You decide'] : k === 'wit' && !o.w[id] ? ['you', 'You tap the answer'] : k === 'guess' && soloLeft() && soloIn().some(z => !soloSaid(z, id)) ? wait('When they\u2019ve all guessed') : YOU);
   }
-  if (st === 'roast') { const k = roastAt(); return out('The Roast, ' + (k + 1) + ' of ' + ROAST.length, ROAST[k][1], k + 1 < ROAST.length ? ROAST[k + 1][1] : 'The final countdown'); }
+  if (st === 'roast') { const k = roastAt(); return out('The Roast, ' + (k + 1) + ' of ' + ROAST.length, ROAST[k][1], k + 1 < ROAST.length ? ROAST[k + 1][1] : 'The final countdown', k + 1 === ROAST.length ? YOU : s.rp ? wait('On hold. You press Carry on') : SELF); }
   if (st === 'half') return out('Between rounds', 'Half time', rnd(s.r + 1));
   if (st === 'final') { const k = s.fin || 0, rows = board(), x = rows[n - 1 - k], got = rows[n - k]; if (finWait()) return out('The finale', 'Building up to ' + ordinal(got.rank) + ' place', nm(got.id) + ' appears', SELF); return k >= n ? out('The finale', nm(rows[0].id) + ' wins!', 'Say goodbye') : out('The finale', k ? nm(got.id) + ' is in ' + ordinal(got.rank) + ' place' : 'The final countdown', k >= n - 1 ? 'Reveal the winner' : 'Reveal ' + ordinal(x.rank) + ' place'); }
   if (st === 'bye') { const x = byePart(); return out('The finale', x === 8 ? 'Game over' : x === 7 ? 'The End' : x === 6 ? 'His one-star review' : x === 5 ? 'He\u2019s moaning about his wages' : x > 1 ? 'The fake ending' : 'Saying goodbye', x === 8 ? 'Nothing. That\u2019s the show!' : x === 7 ? 'One last snowball' : x === 6 ? 'The End' : x === 5 ? 'His one-star review' : x > 1 ? 'He comes back to moan' : 'The TV goes dark', x === 8 ? ['', ''] : SELF); }
@@ -1290,6 +1300,7 @@ function confetti() { const cols = ['#d3203a', '#ffc83d', '#0f7048', '#8ecbf5', 
 let lastSec = -1, lastBrew = 0;
 function tickDom() {
   const bw = brewing(); if (bw !== lastBrew) { lastBrew = bw; if (bw) { document.querySelectorAll('.bcount').forEach(e => { e.textContent = bw; e.classList.remove('hop'); void e.offsetWidth; e.classList.add('hop'); }); if (ui.view === 'tv' && bw <= 5) Sound.play(bw <= 3 ? 'beep' : 'tick'); } }
+  if (ui.view === 'tv' && (st0().r || 0) + 1 >= (st0().rn || 9)) roastLoad(); if (st0().status === 'roast') roastTick();
   if (st0().status === 'solo') { const t = String(soloLeft()); document.querySelectorAll('.soloclk').forEach(e => { if (e.textContent !== t) e.textContent = t; }); }
   if (st0().status === 'half' && ui.view === 'tv' && ui.tvOn) halfNag(); else if (ui.nag) ui.nag = '';
   if (st0().status === 'half') { const t = halfLeft(); document.querySelectorAll('.hclock').forEach(e => { if (e.textContent !== t) { e.textContent = t; if (t === '0:00' && ui.view === 'tv' && ui.tvOn) Sound.play('horn'); } }); document.querySelectorAll('.halfup').forEach(e => { e.hidden = t !== '0:00'; }); }
@@ -1386,8 +1397,8 @@ async function boot() {
   // Blizzard: rub the snow away. Three quarters gone counts as clear.
   const dig = ev => { const b = ev.target.closest && $('.bliz'); if (!b || !st0().cur) return; const e = document.elementFromPoint(ev.clientX, ev.clientY); if (!e || e.parentNode !== b) return; const q = st0().cur.id; if (!ui.dig || ui.dig.q !== q) ui.dig = { q, s: new Set() }; const l = [...b.children], i = l.indexOf(e), w = Math.round(b.clientWidth / e.offsetWidth) || 5; [i, i % w ? i - 1 : i, i % w < w - 1 ? i + 1 : i, i - w, i + w].forEach(k => { if (l[k]) { ui.dig.s.add(k); l[k].classList.add('off'); } }); if (ui.dig.s.size >= l.length * .75) { ui.dug = q; buzz(40); schedule(); } };
   document.addEventListener('pointermove', dig); document.addEventListener('pointerdown', dig);
-  document.addEventListener('click', onClick); document.addEventListener('input', onInput); document.addEventListener('change', onInput);
-  document.addEventListener('keydown', ev => { if (KEYS[ev.key] && !ev.repeat && !ev.altKey && !ev.ctrlKey && !ev.metaKey && st0().status === 'welcome' && !ev.target.closest('input,textarea,select')) { ev.preventDefault(); return ruleStep(KEYS[ev.key]); } if (ev.key === 'Enter' && (ev.target.id || '').startsWith('fib_')) { ev.preventDefault(); P.fib(); } if (ev.key === 'Enter' && ev.target.id === 'pin') pinIn(); if (ui.view === 'tv' && ev.key === 'm') { Fx.flip(); toast(Fx.want() ? 'Sound on' : 'Sound off'); } });
+  document.addEventListener('click', onClick); document.addEventListener('pointerdown', () => { ui.tabbed = false; }, true); document.addEventListener('input', onInput); document.addEventListener('change', onInput);
+  document.addEventListener('keydown', ev => { if (ev.key === 'Tab') ui.tabbed = true; if (ev.key === ' ') return spaceOn(ev); if (KEYS[ev.key] && !ev.repeat && !ev.altKey && !ev.ctrlKey && !ev.metaKey && st0().status === 'welcome' && !ev.target.closest('input,textarea,select')) { ev.preventDefault(); return ruleStep(KEYS[ev.key]); } if (ev.key === 'Enter' && (ev.target.id || '').startsWith('fib_')) { ev.preventDefault(); P.fib(); } if (ev.key === 'Enter' && ev.target.id === 'pin') pinIn(); if (ui.view === 'tv' && ev.key === 'm') { Fx.flip(); toast(Fx.want() ? 'Sound on' : 'Sound off'); } });
   if (!await store.init()) { ui.failed = 'Check the Wi-Fi, then reload this page.'; return render(); }
   const h = (location.hash || '').slice(1); ui.view = ['host', 'tv'].includes(h) ? h : 'play'; ui.goJoin = h === 'join';
   const got = k => { S.loaded[k] = 1; if (S.loaded.state && S.loaded.players && S.loaded.scores) ui.ready = true; schedule(); };
