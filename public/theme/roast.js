@@ -78,7 +78,7 @@ function roastCue() {
   if (k === DRINK) { Sound.play('cheer'); return narrate([DRINK_SAY], null, 1500); }
   if (k === CREDITS) return narrate(CREDIT_ROLL.map(c => c[2]), null, 1500, () => { if (screenKey() !== key) return; ui.stamped = k + 10; ui.stampAt = now(); render(); });
   if (!k) Sound.play('drum');
-  narrate(x.slice(3), null, k ? 500 : 3000, () => { if (screenKey() !== key) return; ui.stamped = k + 10; ui.stampAt = now(); render(); if (k === ROAST.length - 1) { Sound.play('cheer'); confetti(); } else { Burst.fire('naughty', innerWidth * .24, innerHeight * .55, 50); } });
+  narrate(x.slice(3), null, k ? 500 : 1200, () => { if (screenKey() !== key) return; ui.stamped = k + 10; ui.stampAt = now(); render(); if (k === ROAST.length - 1) { Sound.play('cheer'); confetti(); } else { Burst.fire('naughty', innerWidth * .24, innerHeight * .55, 50); } });
 }
 
 // The TV moves on by itself: about two seconds from the end of one joke to the start of the next. The last joke waits for the host.
