@@ -146,7 +146,7 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 const saveErr = () => toast("That didn't save. Check the Wi-Fi and try again.");
 
 /* ---------- reading the game ---------- */
-const VERSION = '1.3'; // shown at the bottom of the Admin page. Put it up by one with every live push
+const VERSION = '1.4'; // shown at the bottom of the Admin page. Put it up by one with every live push
 const st0 = () => S.state || { status: 'lobby', epoch: 0 };
 const live = () => (S.quiz ? S.quiz.rounds : []).filter(r => r.on);
 const getRound = i => { const rd = live()[i]; if (!rd) return null; return TYPES[rd.type].gen ? Object.assign({}, rd, { qs: S.gen && S.gen.rid === rd.id && S.gen.e === st0().epoch ? S.gen.qs : [] }) : rd; };
@@ -634,18 +634,26 @@ const P = {
   meter() { if (Gauge.busy) return; ui.meter = null; Gauge.test(k => { ui.meter = k; const nice = VERDICTS[k][0] < 50, el = $('#gauge'), b = el && el.getBoundingClientRect(); render(); Fx.play(nice ? 'tada' : 'trombone'); buzz(nice ? [40, 30, 90] : [160, 60, 260]); Burst.fire(nice ? 'nice' : 'naughty', b ? b.left + b.width * VERDICTS[k][0] / 100 : undefined, b ? b.top + 50 : undefined); }); render(); },
   quip() { ui.quip = (ui.quip || 0) + 1; Fx.play('boing'); render(); },
   jav(d) { ui.join.av = d.k; render(); }, jkid(d) { ui.join.kid = d.k === '1'; render(); },
+  jgo(n, id) { ui.jstep = n; render(); window.scrollTo(0, 0); const e = $('#' + (id || 'jhead')); if (e) e.focus({ preventScroll: !id }); },
+  jback() { P.jgo(Math.max(1, (ui.jstep || 1) - 1)); },
+  jcheck1() {
+    const name = ($('#jname').value || '').trim().replace(/\s+/g, ' ').slice(0, 12).replace(/^./, x => x.toUpperCase()), no = (t, id) => { P.jgo(1, id); toast(t); };
+    if (!name) return no('Type your first name.', 'jname');
+    if (!/^[\p{L}][\p{L}\p{M}'\u2019. -]*$/u.test(name) || !/\p{L}{2}/u.test(name)) return no('Just your real first name, please. Letters only.', 'jname');
+    if (Object.keys(S.players).some(id => id !== me.id && !S.players[id].bot && S.players[id].name.toLowerCase() === name.toLowerCase())) return no('Someone already has that name. Add the first letter of your surname.', 'jname');
+    if (ui.join.kid === undefined) return no('Grown-up or child? Tap one.');
+    return name;
+  },
+  jcheck2() { const x = ui.join.av; if (x && !Object.keys(S.players).some(id => id !== me.id && S.players[id].av === x)) return true; P.jgo(2); toast(x ? 'Somebody just nabbed that one. Pick another!' : 'Pick a character.'); return false; },
+  jnext() { const n = ui.jstep || 1, name = P.jcheck1(); if (!name) return; ui.jname = name; if (n === 2 && !P.jcheck2()) return; P.jgo(n + 1); },
   join() {
-    const name = ($('#jname').value || '').trim().replace(/\s+/g, ' ').slice(0, 12).replace(/^./, x => x.toUpperCase()), info = {}; ASKS.forEach(a => { info[a[0]] = ($('#j' + a[0]).value || '').trim().slice(0, 60); });
-    if (!name) { $('#jname').focus(); return toast('Type your first name.'); }
-    if (!/^[\p{L}][\p{L}\p{M}'\u2019. -]*$/u.test(name) || !/\p{L}{2}/u.test(name)) { $('#jname').focus(); return toast('Just your real first name, please. Letters only.'); }
-    if (Object.keys(S.players).some(id => id !== me.id && !S.players[id].bot && S.players[id].name.toLowerCase() === name.toLowerCase())) return toast('Someone already has that name. Add the first letter of your surname.');
-    if (!ui.join.av) return toast('Pick a character.');
-    const gap = ASKS.find(q => !info[q[0]]); if (gap) { $('#j' + gap[0]).focus(); return toast(NEED[gap[0]]); } // every answer is used in the show, so nobody gets in without all five
+    const name = P.jcheck1(); if (!name || !P.jcheck2()) return; const info = {}; ASKS.forEach(a => { info[a[0]] = ($('#j' + a[0]).value || '').trim().slice(0, 60); });
+    const gap = ASKS.find(q => !info[q[0]]); if (gap) { P.jgo(3, 'j' + gap[0]); return toast(NEED[gap[0]]); } // every answer is used in the show, so nobody gets in without all five
     if (!S.players[me.id] && order().length >= MAX_PLAYERS) return toast('The show is full: ' + MAX_PLAYERS + ' players are in.');
-    const old = S.players[me.id]; ui.edit = false;
+    const old = S.players[me.id]; ui.edit = false; ui.jstep = 1; ui.jname = undefined;
     store.set('players/' + me.id, { name, av: ui.join.av, kid: !!ui.join.kid, at: old ? old.at : now() }).then(() => store.set('signup/' + me.id, info)).then(() => { if (ui.join.pic) { const d = ui.join.pic; ui.join.pic = null; return store.set('pics/' + me.id, { d }); } }).catch(() => toast("You couldn't join just then. Check your Wi-Fi and try again.")); window.scrollTo(0, 0);
   },
-  edit() { const p = S.players[me.id]; ui.join = { av: p.av, kid: !!p.kid }; ui.edit = true; render(); },
+  edit() { const p = S.players[me.id]; ui.join = { av: p.av, kid: !!p.kid }; ui.jstep = 1; ui.jname = undefined; ui.edit = true; render(); },
   pick(d) { const c = st0().cur; if (eff() !== 'open' || locked()) return; ui.sel = { q: c.id, i: Number(d.i) }; render(); },
   lock() { const c = st0().cur; if (!c || eff() !== 'open' || locked() || !ui.sel || ui.sel.q !== c.id) return; feel('lock', [30, 30, 110]); submit(c.id, { v: ui.sel.i, f: Math.round(remaining() / st0().dur * 100) / 100 }); },
   fib() { const c = st0().cur, v = ($('#fib_' + c.id).value || '').trim(); if (!v) return toast('Type a fib first, or tap "Give me an idea".'); feel('lock', [30, 30, 110]); submit(c.id, { fib: v.replace(/\s+/g, ' ').slice(0, 60) }); },
@@ -756,11 +764,17 @@ function joinForm() {
   const g = S.signup[me.id] || {}, p = S.players[me.id] || {}, taken = new Set(Object.keys(S.players).filter(id => id !== me.id).map(id => S.players[id].av));
   if (!S.players[me.id] && order().length >= MAX_PLAYERS) return '<div class="card"><h1>The show is full</h1><p>' + MAX_PLAYERS + ' players are already in. Share a phone with someone.</p></div>';
   if (!S.players[me.id] && st0().status !== 'lobby') return '<div class="card"><h1>The show has started</h1><p>Watch the TV. Ask the host to let you in at the next game.</p></div>';
-  return '<div class="card"><h1>Join the show</h1><label for="jname">Your first name<input id="jname" maxlength="12" autocomplete="given-name" autocapitalize="words" spellcheck="false" aria-describedby="jnameh" value="' + esc(p.name || '') + '"></label><p class="hint" id="jnameh">Your real one, spelt properly. No nicknames! If you win, it gets read out.</p>' +
-    '<div class="selfie">' + (ui.join.pic || photo(me.id) ? '<span class="av snap"><img src="' + (ui.join.pic || photo(me.id)) + '" alt="Your selfie">' + HAT + '</span>' : '<span class="av snap none">' + HAT + '</span>') + '<div><b>Your selfie</b><p class="hint">Pull your best face. It goes on the TV, in a hat.</p><label class="filebtn" for="jselfie">' + (ui.join.pic || photo(me.id) ? 'Take another' : 'Take a selfie') + '<input id="jselfie" type="file" accept="image/*" capture="user" data-selfie="1"></label></div></div>' +
-    '<fieldset><legend>Pick a character too</legend><div class="chars">' + Object.keys(CHARS).map(k => '<button data-act="jav" data-k="' + k + '" class="ch' + (ui.join.av === k ? ' on' : '') + '" aria-pressed="' + (ui.join.av === k) + '" aria-label="' + CHARS[k][0] + (taken.has(k) ? ', taken' : '') + '"' + (taken.has(k) ? ' disabled' : '') + ' style="background:' + CHARS[k][1] + '"><svg viewBox="0 0 100 100" aria-hidden="true">' + CHARS[k][2] + '</svg></button>').join('') + '</div></fieldset>' +
-    '<fieldset><legend>Who are you?</legend><div class="seg"><button data-act="jkid" data-k="0" class="' + (ui.join.kid ? '' : 'on') + '" aria-pressed="' + !ui.join.kid + '">Grown-up</button><button data-act="jkid" data-k="1" class="' + (ui.join.kid ? 'on' : '') + '" aria-pressed="' + !!ui.join.kid + '">Child</button></div><p class="hint">Children get the easier secret missions. Everything else is the same for everyone.</p></fieldset></div>' +
-    '<div class="card secret"><h2>Top secret</h2><p>Don\'t show anyone. This will be used against you later. Answer all ' + howMany(ASKS.length, 'question').toLowerCase() + '. Stuck? Make one up.</p>' + ASKS.map((q, i) => '<label for="j' + q[0] + '">' + q[1] + '<input id="j' + q[0] + '" required maxlength="60" autocomplete="off" placeholder="' + q[2] + '" value="' + esc(g[q[0]] || '') + '"></label>').join('') + '</div><button class="go" data-act="join">' + (p.name ? 'Save' : 'Join the show') + '</button>';
+  /* Three short steps instead of one long form. Every box stays on the page (the other steps are only hidden), so nothing typed is ever lost. The golden ticket fills itself in as they go. */
+  const n = ui.jstep || 1, pic = ui.join.pic || photo(me.id), ch = ui.join.av && CHARS[ui.join.av], nm = ui.jname !== undefined ? ui.jname : p.name || '', k = ui.join.kid, heads = ['', 'Who are you?', 'Pick your character', 'Top secret'];
+  const face = pic ? '<span class="av snap"><img src="' + pic + '" alt="Your selfie">' + HAT + '</span>' : ch ? '<span class="av jface" style="background:' + ch[1] + '"><svg viewBox="0 0 100 100" aria-hidden="true">' + ch[2] + '</svg></span>' : '<span class="av snap none">' + HAT + '</span>';
+  const step = (x, h) => '<div class="jstep"' + (n === x ? '' : ' hidden') + '>' + h + '</div>';
+  return '<div class="card jcard' + (n === 3 ? ' secret' : '') + '"><ol class="jprog" aria-label="Step ' + n + ' of 3">' + ['You', 'Character', 'Secrets'].map((t, i) => '<li class="' + (i + 1 < n ? 'done' : i + 1 === n ? 'on' : '') + '"' + (i + 1 === n ? ' aria-current="step"' : '') + '><i>' + (i + 1 < n ? '\u2713' : i + 1) + '</i>' + t + '</li>').join('') + '</ol>' +
+    '<div class="jtick">' + face + '<div><small>Admit one</small><b id="jshow">' + (esc(nm) || 'Your name') + '</b><span>' + (k === undefined ? 'Naughty or nice?' : k ? 'Child. Definitely nice.' : 'Grown-up. Allegedly.') + '</span></div>' + (pic && ch ? '<span class="av jmini" style="background:' + ch[1] + '"><svg viewBox="0 0 100 100" aria-hidden="true">' + ch[2] + '</svg></span>' : '') + '</div>' +
+    '<h1 id="jhead" tabindex="-1">' + heads[n] + '</h1>' +
+    step(1, '<label for="jname">Your first name<input id="jname" maxlength="12" autocomplete="given-name" autocapitalize="words" spellcheck="false" aria-describedby="jnameh" value="' + esc(nm) + '"></label><p class="hint" id="jnameh">Your real one, spelt properly. If you win, it gets read out.</p><fieldset><legend>Are you a grown-up or a child?</legend><div class="seg"><button data-act="jkid" data-k="0" class="' + (k === false ? 'on' : '') + '" aria-pressed="' + (k === false) + '">Grown-up</button><button data-act="jkid" data-k="1" class="' + (k ? 'on' : '') + '" aria-pressed="' + !!k + '">Child</button></div></fieldset><div class="jself"><label class="filebtn" for="jselfie">' + (pic ? 'Take another selfie' : 'Take a selfie') + '<input id="jselfie" type="file" accept="image/*" capture="user" data-selfie="1"></label><p class="hint">Pull your best face. It goes on the TV, in a hat.</p></div>') +
+    step(2, '<p class="hint">This is you when there\u2019s no room for your face.</p><div class="chars">' + Object.keys(CHARS).map(k => '<button data-act="jav" data-k="' + k + '" class="ch' + (ui.join.av === k ? ' on' : '') + '" aria-pressed="' + (ui.join.av === k) + '" aria-label="' + CHARS[k][0] + (taken.has(k) ? ', taken' : '') + '"' + (taken.has(k) ? ' disabled' : '') + ' style="background:' + CHARS[k][1] + '"><svg viewBox="0 0 100 100" aria-hidden="true">' + CHARS[k][2] + '</svg></button>').join('') + '</div>') +
+    step(3, '<p>Hide your phone! This will be used against you later. Answer all ' + howMany(ASKS.length, 'question').toLowerCase() + '. Stuck? Make one up.</p>' + ASKS.map(q => '<label class="jq" for="j' + q[0] + '">' + q[1] + '<input id="j' + q[0] + '" required maxlength="60" autocomplete="off" placeholder="' + q[2] + '" value="' + esc(g[q[0]] || '') + '"></label>').join('')) +
+    '</div><div class="jnav">' + (n > 1 ? '<button class="alt" data-act="jback">Back</button>' : '') + (n < 3 ? '<button class="go" data-act="jnext">Next</button>' : '<button class="go" data-act="join">' + (p.name ? 'Save' : 'Join the show') + '</button>') + '</div>';
 }
 // Mission court starts straight after the accusations, so anyone who hasn't claimed gets one more nudge.
 const lastChance = () => { const x = secOf(me.id); return x && !x.elf && x.mission && !(privOf(me.id).done || {})[st0().r] ? '<button class="alt claimnow" data-act="trick" data-k="secret"><span>Did you do your mission?<small>Last chance to claim it!</small></span></button>' : ''; };
@@ -1335,7 +1349,7 @@ function onClick(ev) {
   if (a === 'soloWit') return H.soloWit(d.k); if (a === 'soloRight' || a === 'soloWrong') return H.soloJudge(d.id, a === 'soloRight'); if (a === 'soloPass' || a === 'soloFail') return H.soloVerdict(a === 'soloPass' ? 'pass' : 'fail'); if (['soloFix', 'soloBlabbed', 'cheat', 'uncheat'].includes(a)) return H[a](d.id);
   if (a === 'secrets0') return H.court(0); if (a === 'adj') return H.adj(d.id, Number(d.d)); if (a === 'saw') return H.saw(d.id, d.v); if (a === 'up') return H.moveRound(d.id, -1); if (a === 'swapDare') return H.swapDare(d.k); if (['strike', 'remove', 'toggleRound', 'won'].includes(a)) return H[a](d.id); if (H[a]) H[a]();
 }
-function onInput(ev) { const el = ev.target; if (!el.dataset) return; if (el.dataset.solo) { if (ev.type === 'change' && me.isHost) { if (el.tagName === 'SELECT') el.blur(); H.soloSave(); } return; } if (el.dataset.selfie) return ev.type === 'change' && uploadSelfie(el); if ((el.dataset.pic || el.dataset.hostpic) && ev.type === 'change') return uploadPic(el); if (!el.dataset.bind || !ui.draft) return; const k = el.dataset.kind; let v = el.value; if (k === 'num') v = Number(v) || 0; if (k === 'lines') v = v.split('\n').map(x => x.trim()).filter(Boolean); const ks = el.dataset.bind.split('.'); let o = ui.draft; ks.slice(0, -1).forEach(x => { o = o[x]; }); o[ks[ks.length - 1]] = v; ui.dirty = true; const b = $('#savebar'); if (b) b.classList.remove('hide'); }
+function onInput(ev) { const el = ev.target; if (!el.dataset) return; if (el.id === 'jname') { ui.jname = el.value; const b = $('#jshow'); if (b) b.textContent = el.value.trim() || 'Your name'; return; } if (el.dataset.solo) { if (ev.type === 'change' && me.isHost) { if (el.tagName === 'SELECT') el.blur(); H.soloSave(); } return; } if (el.dataset.selfie) return ev.type === 'change' && uploadSelfie(el); if ((el.dataset.pic || el.dataset.hostpic) && ev.type === 'change') return uploadPic(el); if (!el.dataset.bind || !ui.draft) return; const k = el.dataset.kind; let v = el.value; if (k === 'num') v = Number(v) || 0; if (k === 'lines') v = v.split('\n').map(x => x.trim()).filter(Boolean); const ks = el.dataset.bind.split('.'); let o = ui.draft; ks.slice(0, -1).forEach(x => { o = o[x]; }); o[ks[ks.length - 1]] = v; ui.dirty = true; const b = $('#savebar'); if (b) b.classList.remove('hide'); }
 
 async function pinIn() {
   const v = ($('#pin').value || '').replace(/\s/g, ''); if (!v) return toast('Type the PIN first.');
