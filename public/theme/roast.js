@@ -17,7 +17,7 @@ const ROAST = [
   ['joker', 'His sense of humour', 'Not found', 'He thinks he’s funny. That’s why he’s paying someone else to do it.'],
   ['ask', 'His big secret', 'Wait. What?', 'He’s handed his whole life over to A.I. The quiz. The jokes. Even the voice... Hang on. What do you mean, the voice?'],
   ['sulk', 'Just for Adam', 'Censored', 'I hear Sir Adam likes to swear. So this next bit is just for him.', ROAST_RANT],
-  ['bet', 'Go on, then', 'Clap for Adam!', 'Still. He made all of this, just for you lot. So go on. Clap for Adam. He’s been waiting since twenty twenty.']
+  ['nice', 'Something nice', 'Clap for Adam!', 'Right. I’ve got to say something nice now. It’s in my contract. He spent more than twenty hours making this. For a one-hour show. With five people in it.', 'Some of that was on Christmas Day. He did it because he loves you all. He’d never say it. So I’ve had to.', 'So go on. On your feet. Clap for Adam. He’s been waiting since twenty twenty.']
 ];
 const ROAST_HEAT = ['Room temperature', 'Lightly toasted', 'Golden brown', 'Crispy round the edges', 'Smoke alarm', 'Burnt to a crisp'];
 const roastAt = () => Math.min(st0().rk || 0, ROAST.length - 1), roastDue = () => !NN.trying && (S.config || {}).roast !== false;
