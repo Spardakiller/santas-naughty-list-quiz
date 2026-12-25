@@ -615,7 +615,7 @@ const H = {
         if (q.author === id) { if (rd.type === 'doodle') store.set('draws/' + id, { q: q.id, s: [[1, 6, ...Array.from({ length: 40 }, (_, k) => [50 + Math.round(26 * Math.cos(k / 6.2)), 58 + Math.round(26 * Math.sin(k / 6.2))]).flat()], [2, 4, 40, 50, 42, 52], [2, 4, 60, 50, 58, 52], [0, 4, 38, 68, 50, 76, 62, 68], [3, 8, 26, 34, 74, 34, 60, 8, 40, 14, 26, 34]] }).catch(() => {}); return; }
         const own = (secOf(id) || {}).own; let v = Math.random() < .5 ? q.answer : Math.floor(Math.random() * q.options.length); if (v === own) v = q.answer; ans({ v, f: Math.round(remaining() / s.dur * 100) / 100 });
       }
-    }, stage === 'open' ? (s.read ? s.read.end - now() : s.openAt - now()) + 2500 + i * 1100 + Math.random() * 2500 : stage === 'write' && s.hear ? Math.max(0, s.hear - now()) + 1500 + i * 700 : 500 + i * 300));
+    }, stage === 'open' ? (s.read ? s.read.end - now() : s.openAt - now()) + 2500 + i * 1100 + Math.random() * 2500 + (i === bs.length - 1 && bs.length > 1 ? 18000 : 0) /* one slowcoach, so the host can test a snowball */ : stage === 'write' && s.hear ? Math.max(0, s.hear - now()) + 1500 + i * 700 : 500 + i * 300));
   }
 };
 

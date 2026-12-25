@@ -25,6 +25,8 @@ function phoneTop(mine) {
 const clockRow = c => '<div class="trow">' + (['open', 'write', 'accuse'].includes(eff()) ? timer() : '') + (c && c.gold ? '<span class="x2">Double points</span>' : '') + '</div>';
 
 /* ---------- the dock: three tricks, and the big button when there is one ---------- */
+// Why you can't throw it this second, in plain words.
+const snowWhy = () => { const s = st0(), c = s.cur; return eff() !== 'open' || !c || c.drawer === me.id ? 'You can throw it once you\u2019ve locked in, or when an answer is shown. ' : !isIn(me.id, c) ? '<b>Lock in your answer first,</b> then hit someone who\u2019s still thinking. ' : remaining() < 10000 ? 'Too late for this question. Throw it when the answer shows. ' : '<b>Too slow! Everyone else has locked in.</b> Throw it when the answer shows, and it hits them on the next question. '; };
 const canThrowNow = () => { const s = st0(), st = eff(); return canThrow() && (st === 'reveal' || snowMarks().length > 0 || (st === 'ready' && s.cur && s.cur.drawer !== me.id)); };
 const trickBtn = (k, art, name, note, cls) => '<button class="trickb ' + (cls || '') + '" data-act="trick" data-k="' + k + '" aria-haspopup="dialog" aria-expanded="' + (ui.tray === k) + '">' + actArt(art) + '<span>' + name + '<small>' + note + '</small></span></button>';
 function dock(big, artist) {
@@ -44,7 +46,7 @@ function tray() {
   if (k === 'snow') {
     const t = snowAir(me.id), n = snowLeft(me.id); name = 'Snowball';
     h = canThrowNow() && eff() === 'open' ? '<p>Who\u2019s still thinking? It covers their answers for 5 seconds, straight away.</p>' + faces('snow', null, snowMarks()) : canThrowNow() ? '<p>Who gets it? It covers their answers for the first 5 seconds of the next question.</p>' + faces('snow', null, others()) :
-      '<p class="big">' + (t ? 'Your snowball hits <b>' + esc(pname(t)) + '</b> on the next question.' : n > 0 ? 'You have ' + plural(n, 'snowball') + '.' : 'You have none left.') + '</p><p>' + (t && n > 0 ? 'You have ' + n + ' more. ' : '') + (n > 0 && !t ? 'You can throw it once you\u2019ve locked in, or when an answer is shown. ' : '') + 'Win a round and you get another.</p>';
+      '<p class="big">' + (t ? 'Your snowball hits <b>' + esc(pname(t)) + '</b> on the next question.' : n > 0 ? 'You have ' + plural(n, 'snowball') + '.' : 'You have none left.') + '</p><p>' + (t && n > 0 ? 'You have ' + n + ' more. ' : '') + (n > 0 && !t ? snowWhy() : '') + 'Win a round and you get another.</p>';
   }
   if (k === 'joker') { const j = privOf(me.id).joker; name = 'Joker'; h = j === s.r ? '<p class="big">It\u2019s on!</p><p>Your points from this round\u2019s questions are doubled.</p>' : j === undefined || j === null ? '<p class="big">You still have it.</p><p>It doubles your question points for one whole round. Play it at the pre-round check, before the round starts.</p>' : '<p class="big">You\u2019ve used it.</p><p>You only get one for the whole show.</p>'; }
   return '<div class="shade" data-act="trickoff"></div><section class="tray" id="tray" role="dialog" aria-modal="true" aria-label="' + name + '" tabindex="-1"><header><h2>' + name + '</h2><button class="trayx" data-act="trickoff" aria-label="Close">\u2715</button></header>' + h + '</section>';
