@@ -15,7 +15,7 @@ const UNF = {
   show: ['Let\u2019s see how wrong you were.', 'Oh, these are dreadful. Let\u2019s open it.', 'One envelope left. I\u2019ve stayed awake for this.'],
   verdict: ['So, did they pull it off? Discuss. Loudly.', 'Well? Guilty, or just a bit odd? Talk it over.', 'Last verdict. Did they do it? Shout at each other nicely.'],
   pass: ['Sneaky. Impressive. Slightly worrying.', 'Got away with it. We\u2019ll all be checking our messages.', 'Passed! We may never trust you again.'],
-  fail: ['Oh dear. Minus one hundred, and we haven\u2019t even started.', 'Caught! You\u2019d make a dreadful spy.', 'Failed! That\u2019s going to sting until New Year.'],
+  fail: ['Oh dear. Minus one hundred, and we haven\u2019t even started.', 'Failed. You\u2019d make a dreadful spy.', 'Failed! That\u2019s going to sting until New Year.'],
   some: 'So the children are winning, and they haven\u2019t done anything yet.', none: 'They all got away with it. Trust nobody in this family.'
 };
 const SOLO_WHO = ['Russell', 'Michelle', 'Grace'], SOLO_FINE = 100, SOLO_SECS = 60, SOLO_FIBS = ['Eat the last mince pie', 'Hide the TV remote', 'Hum a carol all morning', 'Wear odd socks', 'Move the angel'];

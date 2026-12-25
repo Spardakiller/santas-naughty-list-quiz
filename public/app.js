@@ -17,6 +17,7 @@ const BOTS = [['Test Holly', 'elf', 'Pickled onion crisps', 'A single sock', 'Da
 const FAMILY = [['Michelle', 'cat', 'Cheese straight from the fridge', 'A novelty oven glove', 'Dancing Queen', 'Has anyone seen my tea?', 'Have a bath in peace', false], ['Grace', 'penguin', 'Pickled onion crisps', 'A single sock', 'Last Christmas', 'What are we doing?', 'Eat everyone\u2019s chips', false], ['Lila', 'star', 'Jelly babies, heads first', 'A calendar for last year', 'Baby Shark', 'Actually...', 'Sneak on stage at a big show', true], ['Amber', 'reindeer', 'Cold pizza', 'Bath salts', 'Bohemian Rhapsody', 'Watch this!', 'Score a goal at Wembley', true]];
 const EVIDENCE = { snack: ['Crumbs found at the scene', 'Crumbs'], present: ['Motive: still cross about once being given', 'Worst present'], song: ['The suspect was heard singing', 'Heard singing'], ghost: ['The suspect once said: if I were invisible, I would', 'If invisible, they would'] };
 const ASKS = [['snack', 'Your favourite snack', 'Such as: cheese puffs'], ['present', 'The worst present you have ever been given', 'Such as: one sock'], ['song', 'The song you sing when nobody is listening', 'Such as: Dancing Queen'], ['ghost', 'If you were invisible for a day, what would you do first?', 'Such as: eat everyone\u2019s chips'], ['phrase', 'Something you say far too often', 'Such as: in a minute!']];
+const NEED = { snack: 'Santa needs to know your favourite snack.', present: 'Tell Santa about your worst present. Stuck? Make one up.', song: 'Name that song! Stuck? Make one up.', ghost: 'What would you do if you were invisible? Stuck? Make one up.', phrase: 'What do you say far too often? Stuck? Ask your family. They know.' };
 const QUIPS = {
   host: ['Everybody clap! Louder!', 'He paid me to say that.'],
   meet: ['I know what you did in July.', 'What a line-up. Hide the biscuits.'],
@@ -145,7 +146,7 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 const saveErr = () => toast("That didn't save. Check the Wi-Fi and try again.");
 
 /* ---------- reading the game ---------- */
-const VERSION = '1.2'; // shown at the bottom of the Admin page. Put it up by one with every live push
+const VERSION = '1.4'; // shown at the bottom of the Admin page. Put it up by one with every live push
 const st0 = () => S.state || { status: 'lobby', epoch: 0 };
 const live = () => (S.quiz ? S.quiz.rounds : []).filter(r => r.on);
 const getRound = i => { const rd = live()[i]; if (!rd) return null; return TYPES[rd.type].gen ? Object.assign({}, rd, { qs: S.gen && S.gen.rid === rd.id && S.gen.e === st0().epoch ? S.gen.qs : [] }) : rd; };
@@ -224,7 +225,7 @@ function whyList(id) {
 const WHY = { q: ['Answers', 'Right answers, and speed'], fool: ['Fooling', 'Fooling people'], streak: ['Streak', 'Three or more right in a row'], gold: ['Golden', 'Golden question, doubled'], joker: ['Joker', 'Your joker, doubled'], santa: ['Mystery', 'Winning the mystery interruption'], mission: ['Mission', 'Secret mission done'], bet: ['Bet', 'Your bet came in'], spot: ['Spotted elf', 'Spotting the Secret Elf'], prank: ['Elf pranks', 'Your elf pranks'], hid: ['Elf escaped', 'Not getting caught as the elf'], kids: ['Bonus', 'Children\u2019s bonus'], solo: ['Mission failed', 'Unfinished Business'], cheat: ['Cheating', 'Caught cheating'], host: ['Host', 'The host\u2019s decision'] };
 const plus = n => (n > 0 ? '+' : '\u2212') + fmt(Math.abs(n)), whyChips = id => { const l = whyList(id); const wide = l.reduce((t, x) => t + x[0].length + plus(x[2]).length + 4, 0); return '<span class="why" style="--f:' + Math.max(.55, Math.min(1, 72 / Math.max(1, wide))).toFixed(2) + '">' + /* the TV keeps them on one line, so a long list gets smaller letters */ (l.map(x => '<i' + (x[2] < 0 ? ' class="minus"' : '') + '>' + x[0] + ' <b>' + plus(x[2]) + '</b></i>').join('') || '<i class="nil">No points this round</i>') + '</span>'; };
 // My place and total stay hidden from the last scoreboard until my place is read out, so no phone spoils the final countdown.
-const hushScore = () => { const s = st0(); if (s.status === 'board') return lastBoard(); if (s.status !== 'final' || finDone()) return false; const rows = board(); return finShown() < rows.length - rows.findIndex(r => r.id === me.id); };
+const hushScore = () => { const s = st0(); if (s.status === 'board') return lastBoard(); if (s.status === 'roast') return true; if (s.status !== 'final' || finDone()) return false; const rows = board(); return finShown() < rows.length - rows.findIndex(r => r.id === me.id); };
 const lastBoard = () => st0().r + 1 === st0().rn && !NN.trying; // the last scoreboard keeps the totals back for the final countdown
 const whyMine = () => { const l = whyList(me.id), n = l.reduce((t, x) => t + x[2], 0); return '<div class="card whyme"><h1>Your points this round</h1>' + (l.length ? '<dl>' + l.map(x => '<div' + (x[2] < 0 ? ' class="minus"' : '') + '><dt>' + x[1] + '</dt><dd>' + plus(x[2]) + '</dd></div>').join('') + '<div class="sum"><dt>This round</dt><dd>' + (n ? plus(n) : '0') + '</dd></div></dl>' : '<p>None at all. Impressive, in a way.</p>') + '</div>'; };
 const revealed = (n, f) => { const o = shuffledTiles(n), k = Math.floor(f * 25); return new Set(o.slice(0, k)); };
@@ -553,7 +554,8 @@ const H = {
   toBoard() { H.nabScore(); setState({ status: 'board', cur: null, nab: Object.assign({}, cheats()) }); },
   halfTime() { setState({ status: 'half', nextUp: (live()[st0().r + 1] || {}).name || '', cur: null, dur: HALF_MINS * 60000, endsAt: now() + HALF_MINS * 60000, paused: false }); },
   halfMore() { const s = st0(); if (s.status === 'half') setState({ endsAt: Math.max(now(), s.endsAt) + 60000 }); },
-  nextRound() { const s = st0(); if (s.r + 1 < live().length) H.intro(s.r + 1); else setState({ status: 'final', fin: 0, finAt: 0, winAt: 0, cur: null }); },
+  nextRound() { const s = st0(); if (s.r + 1 < live().length) H.intro(s.r + 1); else if (roastDue()) setState({ status: 'roast', rk: 0, cur: null }); else H.toFinal(); },
+  toFinal() { setState({ status: 'final', fin: 0, finAt: 0, winAt: 0, cur: null }); },
   goodbye() {
     const ms = l => l.reduce((t, x) => t + 1000 * (voiceSecs[x] || 1 + x.length * .065) + 550, 0), dark = now() + 1600 + ms(BYE_SAY) + 1500, cheek = dark + 3500, mic = cheek + 900 + ms(BYE_GONE) + 250, fee = mic + 2600 + ms(BYE_CHEEK) + 300, rev = fee + 1100 + ms([BYE_FEE].concat(BYE_OFF)) + 4600 + ms([BYE_LAST]) + 500;
     setState({ status: 'bye', cur: null, bye: { dark, cheek, mic, fee, rev, end: rev + 1500 + ms(REVIEW) + 2600, over: rev + 1500 + ms(REVIEW) + 2600 + LAST_LOOK } });
@@ -617,7 +619,7 @@ const H = {
   }
 };
 
-Object.assign(H, SOLO_H); // Unfinished Business: see theme/unfinished.js
+Object.assign(H, SOLO_H, ROAST_H); // Unfinished Business: see theme/unfinished.js
 
 /* ---------- what players do ---------- */
 function submit(qid, patch) { const s = st0(), d = S.answers[me.id], a = d && d.e === s.epoch && d.a ? clone(d.a) : {}; a[qid] = Object.assign({}, a[qid], patch); const doc = { e: s.epoch, a }; S.answers = Object.assign({}, S.answers, { [me.id]: doc }); store.set('answers/' + me.id, doc).catch(() => toast("Your answer didn't send. Check your Wi-Fi and tap again.")); render(); }
@@ -633,19 +635,26 @@ const P = {
   meter() { if (Gauge.busy) return; ui.meter = null; Gauge.test(k => { ui.meter = k; const nice = VERDICTS[k][0] < 50, el = $('#gauge'), b = el && el.getBoundingClientRect(); render(); Fx.play(nice ? 'tada' : 'trombone'); buzz(nice ? [40, 30, 90] : [160, 60, 260]); Burst.fire(nice ? 'nice' : 'naughty', b ? b.left + b.width * VERDICTS[k][0] / 100 : undefined, b ? b.top + 50 : undefined); }); render(); },
   quip() { ui.quip = (ui.quip || 0) + 1; Fx.play('boing'); render(); },
   jav(d) { ui.join.av = d.k; render(); }, jkid(d) { ui.join.kid = d.k === '1'; render(); },
+  jgo(n, id) { ui.jstep = n; render(); window.scrollTo(0, 0); const e = $('#' + (id || 'jhead')); if (e) e.focus({ preventScroll: !id }); },
+  jback() { P.jgo(Math.max(1, (ui.jstep || 1) - 1)); },
+  jcheck1() {
+    const name = ($('#jname').value || '').trim().replace(/\s+/g, ' ').slice(0, 12).replace(/^./, x => x.toUpperCase()), no = (t, id) => { P.jgo(1, id); toast(t); };
+    if (!name) return no('Type your first name.', 'jname');
+    if (!/^[\p{L}][\p{L}\p{M}'\u2019. -]*$/u.test(name) || !/\p{L}{2}/u.test(name)) return no('Just your real first name, please. Letters only.', 'jname');
+    if (Object.keys(S.players).some(id => id !== me.id && !S.players[id].bot && S.players[id].name.toLowerCase() === name.toLowerCase())) return no('Someone already has that name. Add the first letter of your surname.', 'jname');
+    if (ui.join.kid === undefined) return no('Grown-up or child? Tap one.');
+    return name;
+  },
+  jcheck2() { const x = ui.join.av; if (x && !Object.keys(S.players).some(id => id !== me.id && S.players[id].av === x)) return true; P.jgo(2); toast(x ? 'Somebody just nabbed that one. Pick another!' : 'Pick a character.'); return false; },
+  jnext() { const n = ui.jstep || 1, name = P.jcheck1(); if (!name) return; ui.jname = name; if (n === 2 && !P.jcheck2()) return; P.jgo(n + 1); },
   join() {
-    const name = ($('#jname').value || '').trim().replace(/\s+/g, ' ').slice(0, 12).replace(/^./, x => x.toUpperCase()), info = {}; ASKS.forEach(a => { info[a[0]] = ($('#j' + a[0]).value || '').trim().slice(0, 60); }); const { snack, present } = info;
-    if (!name) { $('#jname').focus(); return toast('Type your first name.'); }
-    if (!/^[\p{L}][\p{L}\p{M}'\u2019. -]*$/u.test(name) || !/\p{L}{2}/u.test(name)) { $('#jname').focus(); return toast('Just your real first name, please. Letters only.'); }
-    if (Object.keys(S.players).some(id => id !== me.id && !S.players[id].bot && S.players[id].name.toLowerCase() === name.toLowerCase())) return toast('Someone already has that name. Add the first letter of your surname.');
-    if (!ui.join.av) return toast('Pick a character.');
-    if (!snack) { $('#jsnack').focus(); return toast('Santa needs to know your favourite snack.'); }
-    if (!present) { $('#jpresent').focus(); return toast('Tell Santa about your worst present. If you are stuck, make one up.'); }
+    const name = P.jcheck1(); if (!name || !P.jcheck2()) return; const info = {}; ASKS.forEach(a => { info[a[0]] = ($('#j' + a[0]).value || '').trim().slice(0, 60); });
+    const gap = ASKS.find(q => !info[q[0]]); if (gap) { P.jgo(3, 'j' + gap[0]); return toast(NEED[gap[0]]); } // every answer is used in the show, so nobody gets in without all five
     if (!S.players[me.id] && order().length >= MAX_PLAYERS) return toast('The show is full: ' + MAX_PLAYERS + ' players are in.');
-    const old = S.players[me.id]; ui.edit = false;
+    const old = S.players[me.id]; ui.edit = false; ui.jstep = 1; ui.jname = undefined;
     store.set('players/' + me.id, { name, av: ui.join.av, kid: !!ui.join.kid, at: old ? old.at : now() }).then(() => store.set('signup/' + me.id, info)).then(() => { if (ui.join.pic) { const d = ui.join.pic; ui.join.pic = null; return store.set('pics/' + me.id, { d }); } }).catch(() => toast("You couldn't join just then. Check your Wi-Fi and try again.")); window.scrollTo(0, 0);
   },
-  edit() { const p = S.players[me.id]; ui.join = { av: p.av, kid: !!p.kid }; ui.edit = true; render(); },
+  edit() { const p = S.players[me.id]; ui.join = { av: p.av, kid: !!p.kid }; ui.jstep = 1; ui.jname = undefined; ui.edit = true; render(); },
   pick(d) { const c = st0().cur; if (eff() !== 'open' || locked()) return; ui.sel = { q: c.id, i: Number(d.i) }; render(); },
   lock() { const c = st0().cur; if (!c || eff() !== 'open' || locked() || !ui.sel || ui.sel.q !== c.id) return; feel('lock', [30, 30, 110]); submit(c.id, { v: ui.sel.i, f: Math.round(remaining() / st0().dur * 100) / 100 }); },
   fib() { const c = st0().cur, v = ($('#fib_' + c.id).value || '').trim(); if (!v) return toast('Type a fib first, or tap "Give me an idea".'); feel('lock', [30, 30, 110]); submit(c.id, { fib: v.replace(/\s+/g, ' ').slice(0, 60) }); },
@@ -756,11 +765,17 @@ function joinForm() {
   const g = S.signup[me.id] || {}, p = S.players[me.id] || {}, taken = new Set(Object.keys(S.players).filter(id => id !== me.id).map(id => S.players[id].av));
   if (!S.players[me.id] && order().length >= MAX_PLAYERS) return '<div class="card"><h1>The show is full</h1><p>' + MAX_PLAYERS + ' players are already in. Share a phone with someone.</p></div>';
   if (!S.players[me.id] && st0().status !== 'lobby') return '<div class="card"><h1>The show has started</h1><p>Watch the TV. Ask the host to let you in at the next game.</p></div>';
-  return '<div class="card"><h1>Join the show</h1><label for="jname">Your first name<input id="jname" maxlength="12" autocomplete="given-name" autocapitalize="words" spellcheck="false" aria-describedby="jnameh" value="' + esc(p.name || '') + '"></label><p class="hint" id="jnameh">Your real one, spelt properly. No nicknames! If you win, it gets read out.</p>' +
-    '<div class="selfie">' + (ui.join.pic || photo(me.id) ? '<span class="av snap"><img src="' + (ui.join.pic || photo(me.id)) + '" alt="Your selfie">' + HAT + '</span>' : '<span class="av snap none">' + HAT + '</span>') + '<div><b>Your selfie</b><p class="hint">Pull your best face. It goes on the TV, in a hat.</p><label class="filebtn" for="jselfie">' + (ui.join.pic || photo(me.id) ? 'Take another' : 'Take a selfie') + '<input id="jselfie" type="file" accept="image/*" capture="user" data-selfie="1"></label></div></div>' +
-    '<fieldset><legend>Pick a character too</legend><div class="chars">' + Object.keys(CHARS).map(k => '<button data-act="jav" data-k="' + k + '" class="ch' + (ui.join.av === k ? ' on' : '') + '" aria-pressed="' + (ui.join.av === k) + '" aria-label="' + CHARS[k][0] + (taken.has(k) ? ', taken' : '') + '"' + (taken.has(k) ? ' disabled' : '') + ' style="background:' + CHARS[k][1] + '"><svg viewBox="0 0 100 100" aria-hidden="true">' + CHARS[k][2] + '</svg></button>').join('') + '</div></fieldset>' +
-    '<fieldset><legend>Who are you?</legend><div class="seg"><button data-act="jkid" data-k="0" class="' + (ui.join.kid ? '' : 'on') + '" aria-pressed="' + !ui.join.kid + '">Grown-up</button><button data-act="jkid" data-k="1" class="' + (ui.join.kid ? 'on' : '') + '" aria-pressed="' + !!ui.join.kid + '">Child</button></div><p class="hint">Children get the easier secret missions. Everything else is the same for everyone.</p></fieldset></div>' +
-    '<div class="card secret"><h2>Top secret</h2><p>Don\'t show anyone. This will be used against you later.</p>' + ASKS.map((q, i) => '<label for="j' + q[0] + '">' + q[1] + (i > 1 ? ' <small>(skip it if you are stuck)</small>' : '') + '<input id="j' + q[0] + '" maxlength="60" autocomplete="off" placeholder="' + q[2] + '" value="' + esc(g[q[0]] || '') + '"></label>').join('') + '</div><button class="go" data-act="join">' + (p.name ? 'Save' : 'Join the show') + '</button>';
+  /* Three short steps instead of one long form. Every box stays on the page (the other steps are only hidden), so nothing typed is ever lost. The golden ticket fills itself in as they go. */
+  const n = ui.jstep || 1, pic = ui.join.pic || photo(me.id), ch = ui.join.av && CHARS[ui.join.av], nm = ui.jname !== undefined ? ui.jname : p.name || '', k = ui.join.kid, heads = ['', 'Who are you?', 'Pick your character', 'Top secret'];
+  const face = pic ? '<span class="av snap"><img src="' + pic + '" alt="Your selfie">' + HAT + '</span>' : ch ? '<span class="av jface" style="background:' + ch[1] + '"><svg viewBox="0 0 100 100" aria-hidden="true">' + ch[2] + '</svg></span>' : '<span class="av snap none">' + HAT + '</span>';
+  const step = (x, h) => '<div class="jstep"' + (n === x ? '' : ' hidden') + '>' + h + '</div>';
+  return '<div class="card jcard' + (n === 3 ? ' secret' : '') + '"><ol class="jprog" aria-label="Step ' + n + ' of 3">' + ['You', 'Character', 'Secrets'].map((t, i) => '<li class="' + (i + 1 < n ? 'done' : i + 1 === n ? 'on' : '') + '"' + (i + 1 === n ? ' aria-current="step"' : '') + '><i>' + (i + 1 < n ? '\u2713' : i + 1) + '</i>' + t + '</li>').join('') + '</ol>' +
+    '<div class="jtick">' + face + '<div><small>Admit one</small><b id="jshow">' + (esc(nm) || 'Your name') + '</b><span>' + (k === undefined ? 'Naughty or nice?' : k ? 'Child. Definitely nice.' : 'Grown-up. Allegedly.') + '</span></div>' + (pic && ch ? '<span class="av jmini" style="background:' + ch[1] + '"><svg viewBox="0 0 100 100" aria-hidden="true">' + ch[2] + '</svg></span>' : '') + '</div>' +
+    '<h1 id="jhead" tabindex="-1">' + heads[n] + '</h1>' +
+    step(1, '<label for="jname">Your first name<input id="jname" maxlength="12" autocomplete="given-name" autocapitalize="words" spellcheck="false" aria-describedby="jnameh" value="' + esc(nm) + '"></label><p class="hint" id="jnameh">Your real one, spelt properly. If you win, it gets read out.</p><fieldset><legend>Are you a grown-up or a child?</legend><div class="seg"><button data-act="jkid" data-k="0" class="' + (k === false ? 'on' : '') + '" aria-pressed="' + (k === false) + '">Grown-up</button><button data-act="jkid" data-k="1" class="' + (k ? 'on' : '') + '" aria-pressed="' + !!k + '">Child</button></div></fieldset><div class="jself"><label class="filebtn" for="jselfie">' + (pic ? 'Take another selfie' : 'Take a selfie') + '<input id="jselfie" type="file" accept="image/*" capture="user" data-selfie="1"></label><p class="hint">Pull your best face. It goes on the TV, in a hat.</p></div>') +
+    step(2, '<p class="hint">This is you when there\u2019s no room for your face.</p><div class="chars">' + Object.keys(CHARS).map(k => '<button data-act="jav" data-k="' + k + '" class="ch' + (ui.join.av === k ? ' on' : '') + '" aria-pressed="' + (ui.join.av === k) + '" aria-label="' + CHARS[k][0] + (taken.has(k) ? ', taken' : '') + '"' + (taken.has(k) ? ' disabled' : '') + ' style="background:' + CHARS[k][1] + '"><svg viewBox="0 0 100 100" aria-hidden="true">' + CHARS[k][2] + '</svg></button>').join('') + '</div>') +
+    step(3, '<p>Hide your phone! This will be used against you later. Answer all ' + howMany(ASKS.length, 'question').toLowerCase() + '. Stuck? Make one up.</p>' + ASKS.map(q => '<label class="jq" for="j' + q[0] + '">' + q[1] + '<input id="j' + q[0] + '" required maxlength="60" autocomplete="off" placeholder="' + q[2] + '" value="' + esc(g[q[0]] || '') + '"></label>').join('')) +
+    '</div><div class="jnav">' + (n > 1 ? '<button class="alt" data-act="jback">Back</button>' : '') + (n < 3 ? '<button class="go" data-act="jnext">Next</button>' : '<button class="go" data-act="join">' + (p.name ? 'Save' : 'Join the show') + '</button>') + '</div>';
 }
 // Mission court starts straight after the accusations, so anyone who hasn't claimed gets one more nudge.
 const lastChance = () => { const x = secOf(me.id); return x && !x.elf && x.mission && !(privOf(me.id).done || {})[st0().r] ? '<button class="alt claimnow" data-act="trick" data-k="secret"><span>Did you do your mission?<small>Last chance to claim it!</small></span></button>' : ''; };
@@ -781,7 +796,7 @@ function playView() {
     if (meeting() && at === s.step) return introPhone(h);
     return phoneRules(WELCOME[at] || WELCOME[0], at, s.step, h);
   }
-  if (st === 'solo') return soloPhone(h); if (st === 'warn') return warnPhone(h);
+  if (st === 'solo') return soloPhone(h); if (st === 'roast') return roastPhone(h); if (st === 'warn') return warnPhone(h);
   if (st === 'intro') {
     const pr = privOf(me.id), bet = (pr.bet || {})[s.r], jk = pr.joker;
     if (!s.chk) return roundPage(h);
@@ -855,7 +870,7 @@ function tvView() {
     if (meeting()) return introTv();
     return tvRules(WELCOME[s.step] || WELCOME[0], s.step || 0);
   }
-  if (st === 'solo') return soloTv(); if (st === 'warn') return warnTv();
+  if (st === 'solo') return soloTv(); if (st === 'roast') return roastTv(); if (st === 'warn') return warnTv();
   if (st === 'intro') {
     return s.chk ? tvCheck(s) : tvRound(s);
   }
@@ -916,7 +931,7 @@ const tabBtns = l => l.map(t => '<button data-act="tab" data-k="' + t[0] + '" cl
    buttons (H.next, H.secNext, H.nextRound), so if the running order ever changes there, change it here too. */
 function runSheet() {
   const s = st0(), st = eff(), c = s.cur, n = order().length, L = live(), YOU = ['you', 'You press the button'], SELF = ['self', 'Starts by itself'], wait = t => ['wait', t], nm = id => esc(pname(id));
-  const rnd = i => L[i] ? 'Round ' + (i + 1) + ': ' + esc(L[i].name) : 'The final countdown', out = (where, now, next, how) => ({ where, now, next, how: how || YOU }), afterOpen = () => soloDue() ? 'Unfinished Business' : rnd(0);
+  const rnd = i => L[i] ? 'Round ' + (i + 1) + ': ' + esc(L[i].name) : roastDue() ? 'The Roast' : 'The final countdown', out = (where, now, next, how) => ({ where, now, next, how: how || YOU }), afterOpen = () => soloDue() ? 'Unfinished Business' : rnd(0);
   if (st === 'lobby') return doors() ? out('Before the show', n ? plural(n, 'player') + ' in the lobby' : 'Waiting for players', 'The opening act', n > 1 ? YOU : wait('When two have joined')) : out('Before the show', 'The doors are closed', 'Open the doors');
   if (st === 'welcome') {
     const w = WELCOME[s.step] || WELCOME[0], x = WELCOME[s.step + 1], wh = 'Opening act, ' + (s.step + 1) + ' of ' + WELCOME.length, after = x ? (x.k === 'host' ? 'Your big entrance' : x.t) : afterOpen();
@@ -929,6 +944,7 @@ function runSheet() {
     if (k === 'open' && !o.m) return out(wh, soloT, 'The mission appears', SELF);
     return out(wh, soloT, after, k === 'verdict' ? ['you', 'You decide'] : k === 'wit' && !o.w[id] ? ['you', 'You tap the answer'] : k === 'guess' && soloLeft() && soloIn().some(z => !soloSaid(z, id)) ? wait('When they\u2019ve all guessed') : YOU);
   }
+  if (st === 'roast') { const k = roastAt(); return out('The Roast, ' + (k + 1) + ' of ' + ROAST.length, ROAST[k][1], k + 1 < ROAST.length ? ROAST[k + 1][1] : 'The final countdown'); }
   if (st === 'half') return out('Between rounds', 'Half time', rnd(s.r + 1));
   if (st === 'final') { const k = s.fin || 0, rows = board(), x = rows[n - 1 - k], got = rows[n - k]; if (finWait()) return out('The finale', 'Building up to ' + ordinal(got.rank) + ' place', nm(got.id) + ' appears', SELF); return k >= n ? out('The finale', nm(rows[0].id) + ' wins!', 'Say goodbye') : out('The finale', k ? nm(got.id) + ' is in ' + ordinal(got.rank) + ' place' : 'The final countdown', k >= n - 1 ? 'Reveal the winner' : 'Reveal ' + ordinal(x.rank) + ' place'); }
   if (st === 'bye') { const x = byePart(); return out('The finale', x === 8 ? 'Game over' : x === 7 ? 'The End' : x === 6 ? 'His one-star review' : x === 5 ? 'He\u2019s moaning about his wages' : x > 1 ? 'The fake ending' : 'Saying goodbye', x === 8 ? 'Nothing. That\u2019s the show!' : x === 7 ? 'One last snowball' : x === 6 ? 'The End' : x === 5 ? 'His one-star review' : x > 1 ? 'He comes back to moan' : 'The TV goes dark', x === 8 ? ['', ''] : SELF); }
@@ -979,7 +995,7 @@ function hostView() { headNote = '';
     b = '<div class="card"><h2>Your cue</h2><p class="big">' + (solo ? 'Get ' + esc(pname(ids[i - 1])) + ' to stand up and take a bow. Press the button when the voice has finished and the cheering stops.' : i ? 'A big cheer for everybody!' : 'The voice introduces everyone, one at a time. You press the button for each.') + '</p><h2>The voice says</h2><ol class="how">' + introSay().map((x, k) => '<li><b>' + (k + 1) + '</b><span>' + esc(x) + '</span></li>').join('') + '</ol></div>';
     bar = btn('welNext', next ? 'Introduce ' + esc(pname(next)) : i <= ids.length ? 'Everyone together' : 'Next: how to play', 'go') + btn('welBack', 'Back', 'alt') + (soloDue() ? skip('toSolo', 'Skip to Unfinished Business') : skip('begin', 'Skip to round 1'));
   } else if (st === 'welcome') { const w = WELCOME[s.step] || WELCOME[0], vs = order().filter(id => privOf(id).vote).length; b = '<div class="card"><h2>Your cue</h2><p class="big">' + w.say + '</p><h2>On the TV</h2><ol class="how">' + w.l.map((x, i) => '<li><b>' + (i + 1) + '</b><span>' + esc(hn(x)) + '</span></li>').join('') + '</ol>' + '' + (w.k === 'vote' ? '<p>' + vs + ' of ' + n + ' have voted.</p>' : '') + '</div>' + (w.k === 'ask' ? readyCard() : ''); bar = (w.k === 'ask' ? gate('welNext', 'Next') : btn('welNext', s.step + 1 < WELCOME.length ? 'Next' : soloDue() ? 'Next: Unfinished Business' : 'Go to round 1', 'go')) + (s.step ? btn('welBack', 'Back', 'alt') : '') + (s.step + 1 < WELCOME.length ? (soloDue() ? skip('toSolo', 'Skip to Unfinished Business') : skip('begin', 'Skip to round 1')) : ''); }
-  else if (st === 'solo') [b, bar, soloT] = soloHost();
+  else if (st === 'solo') [b, bar, soloT] = soloHost(); else if (st === 'roast') [b, bar] = roastHost();
   else if (st === 'warn') { b = hostHead('') + '<div class="card"><h2>The voice says</h2><p class="big">' + perRound(CHEAT_SAY) + '</p><p>Wag your finger. If you catch anyone, press <b>Caught cheating</b> at the bottom of this page while a question is on.</p></div>'; bar = btn('warnNext', 'Skip to the first question', 'alt'); }
   else if (st === 'intro' && s.chk) { b = hostHead('Get everyone to open their secret, place a bet and think about their joker.') + '<div class="card"><p>' + order().filter(id => (privOf(id).bet || {})[s.r]).length + ' of ' + n + ' have placed a bet. ' + (order().filter(id => privOf(id).joker === s.r).map(id => esc(pname(id))).join(' and ') || 'Nobody') + (order().filter(id => privOf(id).joker === s.r).length > 1 ? ' have' : ' has') + ' played a joker.</p></div>'; bar = gate('toRules', 'Show how to play') + skip('nextRound', 'Skip this round'); }
   else if (st === 'intro') { b = hostHead(S.config.mute ? 'Read out how the round works.' : 'The TV voice explains the round. Start when it has finished, or whenever you like.') + '<div class="card"><ol class="how">' + TYPES[s.rd.type].how.map((x, i) => '<li><b>' + (i + 1) + '</b><span>' + x + '</span></li>').join('') + '</ol></div>'; bar = gate('startRound', 'Start round ' + (s.r + 1)) + skip('nextRound', 'Skip this round'); }
@@ -1023,7 +1039,7 @@ function nowPanel() {
     if (vote) return y('Voted', 'Not voted', privOf(id).vote); if (gated()) return y('Ready', 'Not ready', isReady(id)); if (s.status === 'court') { if (id === s.who) return '<em>On trial</em>'; const v = (privOf(id).court || {})[s.r + '_' + s.ci]; return y(v === 'y' ? 'Yes' : 'No', 'Thinking', v); } if (s.status === 'accuse') return (secOf(id) || {}).elf ? '<em>Secret Elf</em>' : y('Accused', 'Deciding', (privOf(id).acc || {})[s.r]);
     if (!c || !['open', 'write', 'closed'].includes(s.status) || st === 'count' || st === 'reading' || st === 'hearing') return ''; if (c.drawer === id) return '<em>Drawing</em>'; if (isAuthor(id, c)) return '<em>' + (c.type === 'naughty' ? 'Did it!' : 'In the photo') + '</em>';
     return y('Locked in', st === 'closed' || st === 'wrote' ? 'Too slow' : 'Thinking', s.status === 'write' ? a.fib : c.type === 'lightning' ? (a.v || []).length >= c.items.length : a.v !== undefined); };
-  const at = s.status === 'bye' ? secs.length + 1 : s.status === 'final' ? secs.length : w || s.status === 'solo' ? -1 : s.r;
+  const at = s.status === 'bye' ? secs.length + 1 : s.status === 'final' || s.status === 'roast' ? secs.length : w || s.status === 'solo' ? -1 : s.r;
   return '<div class="card"><h2>' + (scored ? 'Scores' : 'Who\u2019s playing') + '</h2><ol class="now">' + rows.map(r => '<li>' + (scored ? '<b class="rk">' + r.rank + '</b>' : '') + '<span class="nm' + (S.players[r.id] && S.players[r.id].bot ? ' bot' : '') + '">' + who(r.id) + '</span>' + chip(r.id) + (scored ? '<b class="t">' + fmt(r.t) + '</b>' : '') + '</li>').join('') + '</ol></div>' +
     '<div class="card"><h2>The whole show</h2><ol class="runs">' + secs.map((r, i) => '<li class="' + (i === at ? 'on' : i < at ? 'done' : '') + '">' + icon(r.type) + '<span>' + esc(r.name) + '</span><em>' + (i < at ? 'Done' : i === at ? 'Now' : mins(r) + ' min') + '</em></li>' + (r.half ? '<li class="' + (i < at ? 'done' : '') + '"><span>&nbsp;Half-time</span></li>' : '')).join('') + '<li class="' + (at === secs.length ? 'on' : '') + '"><span>&nbsp;The final countdown</span></li></ol></div>';
 }
@@ -1038,7 +1054,7 @@ const claimAt = id => { const c = claimOf(id); return c ? c.t || 1 : 0; };
 const claimed = id => { const c = claimOf(id), at = c && c.t ? new Date(c.t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : ''; return [c && c.q ? 'question ' + c.q : '', at].filter(Boolean).join(', '); };
 const noteOn = id => { const n = ((S.gen || {}).saw || {})[st0().r + '_' + id]; return n && n.t === claimAt(id) ? n.v : ''; };
 const sawBtns = id => { const v = noteOn(id), b = (k, t) => btn('saw', (v === k ? '\u2713 ' : '') + t, 'sm ' + (v === k ? 'pick' : 'alt'), ' data-id="' + esc(id) + '" data-v="' + k + '" aria-pressed="' + (v === k) + '"'); return '<div class="row">' + b('y', 'I saw it') + b('n', 'Didn\u2019t see it') + '</div>'; };
-const watching = () => !['lobby', 'welcome', 'solo', 'court', 'secrets', 'elfsoon', 'board', 'half', 'final', 'bye'].includes(st0().status) && order().some(id => secOf(id));
+const watching = () => !['lobby', 'welcome', 'solo', 'court', 'secrets', 'elfsoon', 'board', 'half', 'roast', 'final', 'bye'].includes(st0().status) && order().some(id => secOf(id));
 function secretsCard() {
   const s = st0(), wait = id => claimAt(id) && !noteOn(id) ? 1 : 0, ids = order().sort((a, b) => wait(b) - wait(a)), todo = ids.filter(wait).length; // claims waiting for a note come first
   return '<div class="card watch"><div class="wh"><h2>Secrets to watch</h2><p class="' + (todo ? 'todo' : '') + '">' + (todo ? plural(todo, 'claim') + ' to check' : ids.some(claimAt) ? 'All claims checked' : 'Nobody has claimed yet') + '</p></div><table><thead><tr><th scope="col">Player</th><th scope="col">Secret</th><th scope="col">Have they done it?</th></tr></thead><tbody>' +
@@ -1207,9 +1223,9 @@ function uploadPic(el) { const f = el.files && el.files[0]; if (!f) return; cons
 function ideas() { const o = {}; (S.quiz.rounds || []).filter(r => r.type === 'fib').forEach(r => r.qs.forEach(q => { o[q.id] = q.decoys; })); if (JSON.stringify(S.config.ideas) !== JSON.stringify(o)) { S.config = Object.assign({}, S.config, { ideas: o }); store.set('game/config', S.config).catch(() => {}); } }
 
 /* ---------- drawing the page ---------- */
-const placeNow = () => { const s = st0(); return ['lobby', 'final', 'bye', 'welcome', 'solo'].includes(s.status) || !s.rd ? 'home' : PLACES[s.rd.type] ? s.rd.type : 'home'; };
+const placeNow = () => { const s = st0(); return ['lobby', 'roast', 'final', 'bye', 'welcome', 'solo'].includes(s.status) || !s.rd ? 'home' : PLACES[s.rd.type] ? s.rd.type : 'home'; };
 const mode0 = () => document.body.dataset.mode;
-const screenKey = () => { const s = st0(); return [s.status, s.epoch, s.r, s.q, s.step, meeting() ? s.who || 0 : '', s.fin, finShown(), finTease() ? 1 : 0, s.ci, s.verdict, s.chk, eff(), finDone() ? 1 : 0, byePart(), bonusPart(), rolling() ? 1 : 0, reading(), Object.values(dashing() || {}).join(), frozen() ? 1 : 0, mode0() === 'play' ? prankOn() : '', counting(), soloKey()].join(':'); };
+const screenKey = () => { const s = st0(); return [s.status, s.epoch, s.r, s.q, s.step, s.status === 'roast' ? s.rk : '', meeting() ? s.who || 0 : '', s.fin, finShown(), finTease() ? 1 : 0, s.ci, s.verdict, s.chk, eff(), finDone() ? 1 : 0, byePart(), bonusPart(), rolling() ? 1 : 0, reading(), Object.values(dashing() || {}).join(), frozen() ? 1 : 0, mode0() === 'play' ? prankOn() : '', counting(), soloKey()].join(':'); };
 const tickKey = () => screenKey() + ':' + (frozen() ? Math.ceil(remaining() / 1000) : '') + (soloAt()[0] === 'guess' && !soloLeft() ? 'z' : '') + (st0().status === 'accuse' && remaining() <= 0 ? 'z' : '');
 function view() {
   if (ui.failed) return '<div class="card"><h1>Can\'t reach the show</h1><p>' + esc(ui.failed) + '</p></div>';
@@ -1259,7 +1275,7 @@ function cue() { // sound effects, big screen only
   const s = st0(), st = eff(), k = screenKey(); if (!ui.tvOn || cueKey === k) return; cueKey = k; const rv = s.reveal, tail = st === 'burst' && clip && !clip.ended && !clip.paused ? clip : null; if (!tail) hush(); const sh = $('#snowhit'); if (sh && !(st === 'bye' && byePart() === 8)) sh.remove();
   if (st === 'welcome' && meeting()) { const i = s.who || 0, all = i > introIds().length; Sound.play(all ? 'tada' : i ? 'horn' : 'roll'); if (all) confetti(); else if (i) [0, 300].forEach(t => setTimeout(() => Burst.fire('nice', innerWidth * .24, innerHeight * .5, 60), t)); return narrate(introSay(), null, i ? 1500 : 2700); }
   if (st === 'welcome') { const w = WELCOME[s.step] || WELCOME[0]; Sound.play(w.k === 'host' ? 'roll' : w.k === 'hello' ? 'intro' : 'bells'); return setTimeout(() => { if (screenKey() === k) narrate(w.l.map(x => SPOKEN[x] || hn(x)), w.open || w.k === 'secret' ? w.open : w.k === 'ask' && order().some(id => spokenName(id) === 'Grace') ? ASK_GRACE : w.k === 'host' ? w.t + ', ' + hostName() + '!' : w.k === 'hello' ? 'Merry Christmas, everybody! And welcome! If anyone is already asleep on the sofa, give them a poke!' : w.t, 700, w.k === 'power' ? snowHit : undefined); }, w.k === 'host' ? 2700 : 600); }
-  if (st === 'solo') return soloCue(); if (st === 'warn') { Sound.play('gavel'); return narrate([], perRound(CHEAT_SAY), 700); }
+  if (st === 'solo') return soloCue(); if (st === 'roast') return roastCue(); if (st === 'warn') { Sound.play('gavel'); return narrate([], perRound(CHEAT_SAY), 700); }
   if (st === 'count' && goldLead()) { Sound.play('win'); narrate([], s.cur.gl, 900); } else if (st === 'count') Sound.play('beep'); else if (st === 'mystery') { Sound.play('horn'); setTimeout(() => { if (screenKey() === k) narrate([], mysterySay()); }, 1000); } else if (st === 'half') { Sound.play('tada'); setTimeout(() => { if (screenKey() === k) narrate(HALF_SAY); }, 900); } else if (st === 'dash') { const d = dashing(); if (d.i < 0) { Sound.play('intro'); narrate([], DASH_IN, 900); } else if (d.i >= d.n) { Sound.play('bells'); narrate([], DASH_OUT, 600); } else if (d.out) { Sound.play('gavel'); narrate([], dashZing(d.i), 150); } else { narrate([], s.cur.items[d.i], 300); [900, 500, 100].forEach(x => setTimeout(() => { if (screenKey() === k) Sound.play('tick'); }, s.dash.t[d.i][1] - now() - x)); } } else if (st === 'hearing') narrate([FIB_GO[s.q % FIB_GO.length]], s.cur.prompt);
   else if (st === 'elfsoon') { if (rolling()) { narrate([], perRound(ELF_WAS), 200); setTimeout(() => { if (screenKey() === k) Sound.play('roll'); }, Math.max(0, s.roll - now() - 2800)); } else { Sound.play('secret'); const l = perRound(ELF_SOON); narrate(l.slice(1), l[0], 1100); } }
   else if (st === 'secrets' && s.step === 2) { const got = elfCaught(), nm = spokenName(s.sec.elf); [0, 350, 700].forEach((t, i) => setTimeout(() => Burst.fire(got ? 'nice' : 'naughty', innerWidth * (.4 + (i - 1) * .2), innerHeight * .4, 90), t)); if (got) confetti(); const did = (s.sec.hits || []).length && ELF_DID[s.sec.pw] ? [s.sec.again ? ELF_AGAIN : ELF_DID[s.sec.pw]] : []; if (nm) narrate([elfSays()].concat(did), nm + '!', 900); else narrate(did, elfSays(), 900); }
@@ -1335,7 +1351,7 @@ function onClick(ev) {
   if (a === 'soloWit') return H.soloWit(d.k); if (a === 'soloRight' || a === 'soloWrong') return H.soloJudge(d.id, a === 'soloRight'); if (a === 'soloPass' || a === 'soloFail') return H.soloVerdict(a === 'soloPass' ? 'pass' : 'fail'); if (['soloFix', 'soloBlabbed', 'cheat', 'uncheat'].includes(a)) return H[a](d.id);
   if (a === 'secrets0') return H.court(0); if (a === 'adj') return H.adj(d.id, Number(d.d)); if (a === 'saw') return H.saw(d.id, d.v); if (a === 'up') return H.moveRound(d.id, -1); if (a === 'swapDare') return H.swapDare(d.k); if (['strike', 'remove', 'toggleRound', 'won'].includes(a)) return H[a](d.id); if (H[a]) H[a]();
 }
-function onInput(ev) { const el = ev.target; if (!el.dataset) return; if (el.dataset.solo) { if (ev.type === 'change' && me.isHost) { if (el.tagName === 'SELECT') el.blur(); H.soloSave(); } return; } if (el.dataset.selfie) return ev.type === 'change' && uploadSelfie(el); if ((el.dataset.pic || el.dataset.hostpic) && ev.type === 'change') return uploadPic(el); if (!el.dataset.bind || !ui.draft) return; const k = el.dataset.kind; let v = el.value; if (k === 'num') v = Number(v) || 0; if (k === 'lines') v = v.split('\n').map(x => x.trim()).filter(Boolean); const ks = el.dataset.bind.split('.'); let o = ui.draft; ks.slice(0, -1).forEach(x => { o = o[x]; }); o[ks[ks.length - 1]] = v; ui.dirty = true; const b = $('#savebar'); if (b) b.classList.remove('hide'); }
+function onInput(ev) { const el = ev.target; if (!el.dataset) return; if (el.id === 'jname') { ui.jname = el.value; const b = $('#jshow'); if (b) b.textContent = el.value.trim() || 'Your name'; return; } if (el.dataset.solo) { if (ev.type === 'change' && me.isHost) { if (el.tagName === 'SELECT') el.blur(); H.soloSave(); } return; } if (el.dataset.selfie) return ev.type === 'change' && uploadSelfie(el); if ((el.dataset.pic || el.dataset.hostpic) && ev.type === 'change') return uploadPic(el); if (!el.dataset.bind || !ui.draft) return; const k = el.dataset.kind; let v = el.value; if (k === 'num') v = Number(v) || 0; if (k === 'lines') v = v.split('\n').map(x => x.trim()).filter(Boolean); const ks = el.dataset.bind.split('.'); let o = ui.draft; ks.slice(0, -1).forEach(x => { o = o[x]; }); o[ks[ks.length - 1]] = v; ui.dirty = true; const b = $('#savebar'); if (b) b.classList.remove('hide'); }
 
 async function pinIn() {
   const v = ($('#pin').value || '').replace(/\s/g, ''); if (!v) return toast('Type the PIN first.');
