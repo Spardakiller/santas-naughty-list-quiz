@@ -17,6 +17,7 @@ const BOTS = [['Test Holly', 'elf', 'Pickled onion crisps', 'A single sock', 'Da
 const FAMILY = [['Michelle', 'cat', 'Cheese straight from the fridge', 'A novelty oven glove', 'Dancing Queen', 'Has anyone seen my tea?', 'Have a bath in peace', false], ['Grace', 'penguin', 'Pickled onion crisps', 'A single sock', 'Last Christmas', 'What are we doing?', 'Eat everyone\u2019s chips', false], ['Lila', 'star', 'Jelly babies, heads first', 'A calendar for last year', 'Baby Shark', 'Actually...', 'Sneak on stage at a big show', true], ['Amber', 'reindeer', 'Cold pizza', 'Bath salts', 'Bohemian Rhapsody', 'Watch this!', 'Score a goal at Wembley', true]];
 const EVIDENCE = { snack: ['Crumbs found at the scene', 'Crumbs'], present: ['Motive: still cross about once being given', 'Worst present'], song: ['The suspect was heard singing', 'Heard singing'], ghost: ['The suspect once said: if I were invisible, I would', 'If invisible, they would'] };
 const ASKS = [['snack', 'Your favourite snack', 'Such as: cheese puffs'], ['present', 'The worst present you have ever been given', 'Such as: one sock'], ['song', 'The song you sing when nobody is listening', 'Such as: Dancing Queen'], ['ghost', 'If you were invisible for a day, what would you do first?', 'Such as: eat everyone\u2019s chips'], ['phrase', 'Something you say far too often', 'Such as: in a minute!']];
+const NEED = { snack: 'Santa needs to know your favourite snack.', present: 'Tell Santa about your worst present. Stuck? Make one up.', song: 'Name that song! Stuck? Make one up.', ghost: 'What would you do if you were invisible? Stuck? Make one up.', phrase: 'What do you say far too often? Stuck? Ask your family. They know.' };
 const QUIPS = {
   host: ['Everybody clap! Louder!', 'He paid me to say that.'],
   meet: ['I know what you did in July.', 'What a line-up. Hide the biscuits.'],
@@ -145,7 +146,7 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 const saveErr = () => toast("That didn't save. Check the Wi-Fi and try again.");
 
 /* ---------- reading the game ---------- */
-const VERSION = '1.2'; // shown at the bottom of the Admin page. Put it up by one with every live push
+const VERSION = '1.3'; // shown at the bottom of the Admin page. Put it up by one with every live push
 const st0 = () => S.state || { status: 'lobby', epoch: 0 };
 const live = () => (S.quiz ? S.quiz.rounds : []).filter(r => r.on);
 const getRound = i => { const rd = live()[i]; if (!rd) return null; return TYPES[rd.type].gen ? Object.assign({}, rd, { qs: S.gen && S.gen.rid === rd.id && S.gen.e === st0().epoch ? S.gen.qs : [] }) : rd; };
@@ -634,13 +635,12 @@ const P = {
   quip() { ui.quip = (ui.quip || 0) + 1; Fx.play('boing'); render(); },
   jav(d) { ui.join.av = d.k; render(); }, jkid(d) { ui.join.kid = d.k === '1'; render(); },
   join() {
-    const name = ($('#jname').value || '').trim().replace(/\s+/g, ' ').slice(0, 12).replace(/^./, x => x.toUpperCase()), info = {}; ASKS.forEach(a => { info[a[0]] = ($('#j' + a[0]).value || '').trim().slice(0, 60); }); const { snack, present } = info;
+    const name = ($('#jname').value || '').trim().replace(/\s+/g, ' ').slice(0, 12).replace(/^./, x => x.toUpperCase()), info = {}; ASKS.forEach(a => { info[a[0]] = ($('#j' + a[0]).value || '').trim().slice(0, 60); });
     if (!name) { $('#jname').focus(); return toast('Type your first name.'); }
     if (!/^[\p{L}][\p{L}\p{M}'\u2019. -]*$/u.test(name) || !/\p{L}{2}/u.test(name)) { $('#jname').focus(); return toast('Just your real first name, please. Letters only.'); }
     if (Object.keys(S.players).some(id => id !== me.id && !S.players[id].bot && S.players[id].name.toLowerCase() === name.toLowerCase())) return toast('Someone already has that name. Add the first letter of your surname.');
     if (!ui.join.av) return toast('Pick a character.');
-    if (!snack) { $('#jsnack').focus(); return toast('Santa needs to know your favourite snack.'); }
-    if (!present) { $('#jpresent').focus(); return toast('Tell Santa about your worst present. If you are stuck, make one up.'); }
+    const gap = ASKS.find(q => !info[q[0]]); if (gap) { $('#j' + gap[0]).focus(); return toast(NEED[gap[0]]); } // every answer is used in the show, so nobody gets in without all five
     if (!S.players[me.id] && order().length >= MAX_PLAYERS) return toast('The show is full: ' + MAX_PLAYERS + ' players are in.');
     const old = S.players[me.id]; ui.edit = false;
     store.set('players/' + me.id, { name, av: ui.join.av, kid: !!ui.join.kid, at: old ? old.at : now() }).then(() => store.set('signup/' + me.id, info)).then(() => { if (ui.join.pic) { const d = ui.join.pic; ui.join.pic = null; return store.set('pics/' + me.id, { d }); } }).catch(() => toast("You couldn't join just then. Check your Wi-Fi and try again.")); window.scrollTo(0, 0);
@@ -760,7 +760,7 @@ function joinForm() {
     '<div class="selfie">' + (ui.join.pic || photo(me.id) ? '<span class="av snap"><img src="' + (ui.join.pic || photo(me.id)) + '" alt="Your selfie">' + HAT + '</span>' : '<span class="av snap none">' + HAT + '</span>') + '<div><b>Your selfie</b><p class="hint">Pull your best face. It goes on the TV, in a hat.</p><label class="filebtn" for="jselfie">' + (ui.join.pic || photo(me.id) ? 'Take another' : 'Take a selfie') + '<input id="jselfie" type="file" accept="image/*" capture="user" data-selfie="1"></label></div></div>' +
     '<fieldset><legend>Pick a character too</legend><div class="chars">' + Object.keys(CHARS).map(k => '<button data-act="jav" data-k="' + k + '" class="ch' + (ui.join.av === k ? ' on' : '') + '" aria-pressed="' + (ui.join.av === k) + '" aria-label="' + CHARS[k][0] + (taken.has(k) ? ', taken' : '') + '"' + (taken.has(k) ? ' disabled' : '') + ' style="background:' + CHARS[k][1] + '"><svg viewBox="0 0 100 100" aria-hidden="true">' + CHARS[k][2] + '</svg></button>').join('') + '</div></fieldset>' +
     '<fieldset><legend>Who are you?</legend><div class="seg"><button data-act="jkid" data-k="0" class="' + (ui.join.kid ? '' : 'on') + '" aria-pressed="' + !ui.join.kid + '">Grown-up</button><button data-act="jkid" data-k="1" class="' + (ui.join.kid ? 'on' : '') + '" aria-pressed="' + !!ui.join.kid + '">Child</button></div><p class="hint">Children get the easier secret missions. Everything else is the same for everyone.</p></fieldset></div>' +
-    '<div class="card secret"><h2>Top secret</h2><p>Don\'t show anyone. This will be used against you later.</p>' + ASKS.map((q, i) => '<label for="j' + q[0] + '">' + q[1] + (i > 1 ? ' <small>(skip it if you are stuck)</small>' : '') + '<input id="j' + q[0] + '" maxlength="60" autocomplete="off" placeholder="' + q[2] + '" value="' + esc(g[q[0]] || '') + '"></label>').join('') + '</div><button class="go" data-act="join">' + (p.name ? 'Save' : 'Join the show') + '</button>';
+    '<div class="card secret"><h2>Top secret</h2><p>Don\'t show anyone. This will be used against you later. Answer all ' + howMany(ASKS.length, 'question').toLowerCase() + '. Stuck? Make one up.</p>' + ASKS.map((q, i) => '<label for="j' + q[0] + '">' + q[1] + '<input id="j' + q[0] + '" required maxlength="60" autocomplete="off" placeholder="' + q[2] + '" value="' + esc(g[q[0]] || '') + '"></label>').join('') + '</div><button class="go" data-act="join">' + (p.name ? 'Save' : 'Join the show') + '</button>';
 }
 // Mission court starts straight after the accusations, so anyone who hasn't claimed gets one more nudge.
 const lastChance = () => { const x = secOf(me.id); return x && !x.elf && x.mission && !(privOf(me.id).done || {})[st0().r] ? '<button class="alt claimnow" data-act="trick" data-k="secret"><span>Did you do your mission?<small>Last chance to claim it!</small></span></button>' : ''; };
