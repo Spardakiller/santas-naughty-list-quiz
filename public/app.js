@@ -1300,7 +1300,7 @@ function confetti() { const cols = ['#d3203a', '#ffc83d', '#0f7048', '#8ecbf5', 
 let lastSec = -1, lastBrew = 0;
 function tickDom() {
   const bw = brewing(); if (bw !== lastBrew) { lastBrew = bw; if (bw) { document.querySelectorAll('.bcount').forEach(e => { e.textContent = bw; e.classList.remove('hop'); void e.offsetWidth; e.classList.add('hop'); }); if (ui.view === 'tv' && bw <= 5) Sound.play(bw <= 3 ? 'beep' : 'tick'); } }
-  if (st0().status === 'roast') roastTick();
+  if (ui.view === 'tv' && (st0().r || 0) + 1 >= (st0().rn || 9)) roastLoad(); if (st0().status === 'roast') roastTick();
   if (st0().status === 'solo') { const t = String(soloLeft()); document.querySelectorAll('.soloclk').forEach(e => { if (e.textContent !== t) e.textContent = t; }); }
   if (st0().status === 'half' && ui.view === 'tv' && ui.tvOn) halfNag(); else if (ui.nag) ui.nag = '';
   if (st0().status === 'half') { const t = halfLeft(); document.querySelectorAll('.hclock').forEach(e => { if (e.textContent !== t) { e.textContent = t; if (t === '0:00' && ui.view === 'tv' && ui.tvOn) Sound.play('horn'); } }); document.querySelectorAll('.halfup').forEach(e => { e.hidden = t !== '0:00'; }); }

@@ -27,10 +27,14 @@ const ROAST_H = {
   roastHold() { if (st0().status === 'roast') setState({ rp: !st0().rp }); }, roastNext() { H.roastGo(1); }, roastBack() { H.roastGo(-1); }, roastSkip() { H.toFinal(); }
 };
 
-/* Four looks for the man himself: the royal portrait, his old staff pass, a football sticker and a wanted poster. */
-const ROAST_LOOK = ['', 'pass', 'pass', 'pass', 'pass', 'pass', 'pass', 'card', 'card', 'want', 'want'];
+/* What he looks like for each joke, in the same order as ROAST. The photos match the words: the desk, the fryer, and a snowman standing in for Keith. */
+const ROAST_LOOK = ['jumper', 'pass', 'desk', 'pass', 'keith', 'desk', '', 'card', 'card', 'want', 'fryer', 'jumper', 'desk', '', 'jumper'];
+const ROAST_PICS = { jumper: 'in a crown and a Christmas jumper', desk: 'at his desk in a Santa hat', keith: 'hugging a snowman', fryer: 'with a bandaged hand, holding a deep fat fryer' };
+// Fetched when the section before starts, so no picture arrives late.
+const roastLoad = () => { if (!roastLoad.done) { roastLoad.done = Object.keys(ROAST_PICS).map(x => 'sir-adam-' + x).concat('sir-adam-work', 'sir-adam-face').map(x => { const i = new Image(); i.src = 'assets/' + x + '.jpg'; return i; }); } };
 function roastPic(k) {
   const l = ROAST_LOOK[k], nm = 'Sir Adam';
+  if (ROAST_PICS[l]) return '<div class="marquee star"><img src="assets/sir-adam-' + l + '.jpg" alt="' + nm + ' ' + ROAST_PICS[l] + '"></div>';
   if (l === 'pass') return '<div class="spass"><i class="lany"></i><b class="shead">I.T. Department</b><img src="assets/sir-adam-work.jpg" alt="' + nm + ' in his work photo"><b class="sname">Adam</b><span>Turns it off. Turns it on.</span><i class="bars"></i></div>';
   if (l === 'card') return '<div class="fcard"><p class="frate"><b>43</b><span>Bench</span></p><img src="assets/sir-adam-work.jpg" alt="' + nm + ' as a football sticker"><b class="sname">Adam</b><dl><div><dt>Pace</dt><dd>4</dd></div><div><dt>Knees</dt><dd>2</dd></div><div><dt>Hair</dt><dd>1</dd></div><div><dt>Moaning</dt><dd>99</dd></div></dl></div>';
   if (l === 'want') return '<div class="wposter"><b class="wh">Wanted</b><img src="assets/sir-adam-face.jpg" alt="' + nm + ' on a wanted poster"><b class="sname">' + nm + '</b><span>' + (k === 9 ? 'For crimes against hallways' : 'By the deep fat fryer') + '</span><b class="wr">Reward: \u00a33.87</b></div>';
