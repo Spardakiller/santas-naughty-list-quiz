@@ -298,7 +298,6 @@
  "Got away with it. We’ll all be checking our messages.": "u-pass-2.mp3",
  "Passed! We may never trust you again.": "u-pass-3.mp3",
  "Oh dear. Minus one hundred, and we haven’t even started.": "u-fail-1.mp3",
- "Caught! You’d make a dreadful spy.": "u-fail-2.mp3",
  "Failed! That’s going to sting until New Year.": "u-fail-3.mp3",
  "So the children are winning, and they haven’t done anything yet.": "u-end-1.mp3",
  "They all got away with it. Trust nobody in this family.": "u-end-2.mp3",
@@ -387,5 +386,6 @@
  "By order of Santa!": "fair-15.mp3",
  "Santa’s feeling bossy!": "fair-16.mp3",
  "One final order from Santa!": "fair-17.mp3",
- "One of you is the Secret Elf. Small hat. Pointy ears. No proper job. The elf gets three goes at ruining somebody’s phone, and scores each time. Upside-down answers, snow, that sort of nonsense.": "fair-6.mp3"
+ "One of you is the Secret Elf. Small hat. Pointy ears. No proper job. The elf gets three goes at ruining somebody’s phone, and scores each time. Upside-down answers, snow, that sort of nonsense.": "fair-6.mp3",
+ "Failed. You’d make a dreadful spy.": "uf-fail-2b.mp3"
 }
