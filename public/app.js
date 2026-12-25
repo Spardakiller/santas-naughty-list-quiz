@@ -554,7 +554,7 @@ const H = {
   toBoard() { H.nabScore(); setState({ status: 'board', cur: null, nab: Object.assign({}, cheats()) }); },
   halfTime() { setState({ status: 'half', nextUp: (live()[st0().r + 1] || {}).name || '', cur: null, dur: HALF_MINS * 60000, endsAt: now() + HALF_MINS * 60000, paused: false }); },
   halfMore() { const s = st0(); if (s.status === 'half') setState({ endsAt: Math.max(now(), s.endsAt) + 60000 }); },
-  nextRound() { const s = st0(); if (s.r + 1 < live().length) H.intro(s.r + 1); else if (roastDue()) setState({ status: 'roast', rk: 0, cur: null }); else H.toFinal(); },
+  nextRound() { const s = st0(); if (s.r + 1 < live().length) H.intro(s.r + 1); else if (roastDue()) setState({ status: 'roast', rk: 0, rp: false, cur: null }); else H.toFinal(); },
   toFinal() { setState({ status: 'final', fin: 0, finAt: 0, winAt: 0, cur: null }); },
   goodbye() {
     const ms = l => l.reduce((t, x) => t + 1000 * (voiceSecs[x] || 1 + x.length * .065) + 550, 0), dark = now() + 1600 + ms(BYE_SAY) + 1500, cheek = dark + 3500, mic = cheek + 900 + ms(BYE_GONE) + 250, fee = mic + 2600 + ms(BYE_CHEEK) + 300, rev = fee + 1100 + ms([BYE_FEE].concat(BYE_OFF)) + 4600 + ms([BYE_LAST]) + 500;
@@ -954,7 +954,7 @@ function runSheet() {
     if (k === 'open' && !o.m) return out(wh, soloT, 'The mission appears', SELF);
     return out(wh, soloT, after, k === 'verdict' ? ['you', 'You decide'] : k === 'wit' && !o.w[id] ? ['you', 'You tap the answer'] : k === 'guess' && soloLeft() && soloIn().some(z => !soloSaid(z, id)) ? wait('When they\u2019ve all guessed') : YOU);
   }
-  if (st === 'roast') { const k = roastAt(); return out('The Roast, ' + (k + 1) + ' of ' + ROAST.length, ROAST[k][1], k + 1 < ROAST.length ? ROAST[k + 1][1] : 'The final countdown'); }
+  if (st === 'roast') { const k = roastAt(); return out('The Roast, ' + (k + 1) + ' of ' + ROAST.length, ROAST[k][1], k + 1 < ROAST.length ? ROAST[k + 1][1] : 'The final countdown', k + 1 === ROAST.length ? YOU : s.rp ? wait('On hold. You press Carry on') : SELF); }
   if (st === 'half') return out('Between rounds', 'Half time', rnd(s.r + 1));
   if (st === 'final') { const k = s.fin || 0, rows = board(), x = rows[n - 1 - k], got = rows[n - k]; if (finWait()) return out('The finale', 'Building up to ' + ordinal(got.rank) + ' place', nm(got.id) + ' appears', SELF); return k >= n ? out('The finale', nm(rows[0].id) + ' wins!', 'Say goodbye') : out('The finale', k ? nm(got.id) + ' is in ' + ordinal(got.rank) + ' place' : 'The final countdown', k >= n - 1 ? 'Reveal the winner' : 'Reveal ' + ordinal(x.rank) + ' place'); }
   if (st === 'bye') { const x = byePart(); return out('The finale', x === 8 ? 'Game over' : x === 7 ? 'The End' : x === 6 ? 'His one-star review' : x === 5 ? 'He\u2019s moaning about his wages' : x > 1 ? 'The fake ending' : 'Saying goodbye', x === 8 ? 'Nothing. That\u2019s the show!' : x === 7 ? 'One last snowball' : x === 6 ? 'The End' : x === 5 ? 'His one-star review' : x > 1 ? 'He comes back to moan' : 'The TV goes dark', x === 8 ? ['', ''] : SELF); }
@@ -1300,6 +1300,7 @@ function confetti() { const cols = ['#d3203a', '#ffc83d', '#0f7048', '#8ecbf5', 
 let lastSec = -1, lastBrew = 0;
 function tickDom() {
   const bw = brewing(); if (bw !== lastBrew) { lastBrew = bw; if (bw) { document.querySelectorAll('.bcount').forEach(e => { e.textContent = bw; e.classList.remove('hop'); void e.offsetWidth; e.classList.add('hop'); }); if (ui.view === 'tv' && bw <= 5) Sound.play(bw <= 3 ? 'beep' : 'tick'); } }
+  if (st0().status === 'roast') roastTick();
   if (st0().status === 'solo') { const t = String(soloLeft()); document.querySelectorAll('.soloclk').forEach(e => { if (e.textContent !== t) e.textContent = t; }); }
   if (st0().status === 'half' && ui.view === 'tv' && ui.tvOn) halfNag(); else if (ui.nag) ui.nag = '';
   if (st0().status === 'half') { const t = halfLeft(); document.querySelectorAll('.hclock').forEach(e => { if (e.textContent !== t) { e.textContent = t; if (t === '0:00' && ui.view === 'tv' && ui.tvOn) Sound.play('horn'); } }); document.querySelectorAll('.halfup').forEach(e => { e.hidden = t !== '0:00'; }); }

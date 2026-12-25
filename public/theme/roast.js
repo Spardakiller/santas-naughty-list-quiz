@@ -1,5 +1,5 @@
 /* The Roast of Sir Adam: just before the final countdown, the Voice makes everybody wait for the scores while he says what he thinks of his boss.
-   One press of Next for each joke, so the host can let the laughs finish. The stamp lands after the punchline, never before, so the TV doesn't spoil it.
+   The jokes play by themselves with two seconds between them, and the host can hold it there for a big laugh. The stamp lands after the punchline, never before, so the TV doesn't spoil it.
    Each entry: the icon, the heading, what the stamp says, then the spoken lines. Every line has its own recording. */
 const ROAST_RANT = 'Adam. You are a complete and utter (beep). And an absolute (beep). Your quiz is (beep). Your jokes are a load of old (beep). And you can take those mince pies, and shove them right up your (beep) chimney. Merry Christmas. I feel so much better.';
 const ROAST = [
@@ -23,8 +23,8 @@ const ROAST_HEAT = ['Room temperature', 'Lightly toasted', 'Golden brown', 'Cris
 const roastAt = () => Math.min(st0().rk || 0, ROAST.length - 1), roastDue = () => !NN.trying && (S.config || {}).roast !== false;
 const roastDone = () => ui.stamped === roastAt() + 1, roastHeat = () => (roastAt() + (roastDone() ? 1 : 0)) / ROAST.length;
 const ROAST_H = {
-  roastGo(d) { const k = roastAt() + d; if (st0().status !== 'roast' || k < 0) return; if (k >= ROAST.length) return H.toFinal(); setState({ rk: k }); },
-  roastNext() { H.roastGo(1); }, roastBack() { H.roastGo(-1); }, roastSkip() { H.toFinal(); }
+  roastGo(d) { const k = roastAt() + d; if (st0().status !== 'roast' || k < 0) return; if (k >= ROAST.length) return H.toFinal(); setState({ rk: k, rp: false }); },
+  roastHold() { if (st0().status === 'roast') setState({ rp: !st0().rp }); }, roastNext() { H.roastGo(1); }, roastBack() { H.roastGo(-1); }, roastSkip() { H.toFinal(); }
 };
 
 /* Four looks for the man himself: the royal portrait, his old staff pass, a football sticker and a wanted poster. */
@@ -44,16 +44,19 @@ function roastTv() {
     '<div class="rheat" style="--h:' + heat.toFixed(3) + '"><span>Roast level</span><i><u></u></i><b>' + ROAST_HEAT[Math.min(ROAST_HEAT.length - 1, Math.floor(heat * (ROAST_HEAT.length - .01)))] + '</b></div>' + (S.config.mute ? '<p class="halfsay">' + esc(x[Math.max(3, Math.min(x.length - 1, 3 + ui.line))]) + '</p>' : '') + (last && done ? '' : '') + '</div></section>';
 }
 function roastCue() {
-  const k = roastAt(), key = screenKey(), x = ROAST[k]; ui.stamped = 0; Sound.play(k ? 'secret' : 'drum');
-  narrate(x.slice(3), null, k ? 800 : 3000, () => { if (screenKey() !== key) return; ui.stamped = k + 1; render(); if (k === ROAST.length - 1) { Sound.play('cheer'); confetti(); } else { Sound.play('slam'); Burst.fire('naughty', innerWidth * .24, innerHeight * .55, 50); } });
+  const k = roastAt(), key = screenKey(), x = ROAST[k]; ui.stamped = 0; if (!k) Sound.play('drum');
+  narrate(x.slice(3), null, k ? 500 : 3000, () => { if (screenKey() !== key) return; ui.stamped = k + 1; ui.stampAt = now(); render(); if (k === ROAST.length - 1) { Sound.play('cheer'); confetti(); } else { Burst.fire('naughty', innerWidth * .24, innerHeight * .55, 50); } });
 }
+
+// The TV moves on by itself: about two seconds from the end of one joke to the start of the next. The last joke waits for the host.
+function roastTick() { const k = roastAt(); if (ui.view === 'tv' && ui.tvOn && me.isHost && !st0().rp && roastDone() && k < ROAST.length - 1 && now() - (ui.stampAt || 0) > 850) { ui.stamped = 0; H.roastGo(1); } }
 
 /* ---------- the phones: laugh along, but the TV does the talking ---------- */
 const roastPhone = h => page(h, '<div class="pph upn bd">' + ruleIcon('voice') + '<h1>The Roast of ' + esc(hostName().split(' ').slice(0, 2).join(' ')) + '</h1><p class="big">' + (roastAt() === ROAST.length - 1 ? 'Clap! Go on. He\u2019s earned it.' : 'Eyes on the TV. The scores can wait.') + '</p></div>' + rxBar(), '', { nodock: true, cls: 'howto' });
 
 /* ---------- the host ---------- */
 function roastHost() {
-  const k = roastAt(), x = ROAST[k];
-  return ['<div class="card"><h2>What to do</h2><p class="big">' + (k === ROAST.length - 1 ? 'Take a bow. A big one. Then start the final countdown.' : k ? 'Stand there and take it. Let the laugh finish, then press Next joke.' : 'Say you\u2019ll read out the scores. The voice will interrupt you.') + '</p></div><div class="card"><h2>The voice says</h2>' + x.slice(3).map(t => '<p>' + esc(t) + '</p>').join('') + '</div>',
-    btn('roastNext', k === ROAST.length - 1 ? 'Start the final countdown' : 'Next joke', 'go') + (k ? btn('roastBack', 'Back', 'alt') : '') + (k === ROAST.length - 1 ? '' : skip('roastSkip', 'Skip the roast'))];
+  const k = roastAt(), x = ROAST[k], last = k === ROAST.length - 1, held = !!st0().rp;
+  return ['<div class="card"><h2>What to do</h2><p class="big">' + (last ? 'Take a bow. A big one. Then start the final countdown.' : held ? 'It\u2019s waiting for you. Press Carry on when they\u2019ve stopped laughing.' : k ? 'Stand there and take it. The jokes play by themselves.' : 'Say you\u2019ll read out the scores. The voice will interrupt you.') + '</p>' + (last || held ? '' : '<p>Big laugh? Press Hold it there. He finishes the joke he\u2019s on, then waits.</p>') + '</div><div class="card"><h2>The voice says</h2>' + x.slice(3).map(t => '<p>' + esc(t) + '</p>').join('') + '</div>',
+    (last ? btn('roastNext', 'Start the final countdown', 'go') : btn('roastHold', held ? 'Carry on' : 'Hold it there', 'go') + btn('roastNext', 'Next joke', 'alt')) + (k ? btn('roastBack', 'Back', 'alt') : '') + (last ? '' : skip('roastSkip', 'Skip the roast'))];
 }
