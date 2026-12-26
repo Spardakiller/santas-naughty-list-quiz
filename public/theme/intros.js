@@ -32,6 +32,8 @@ const INTROS = {
       "Next, it’s Michelle! She works for the NHS, supporting children.",
       "So tonight should feel like a normal day at work, only the children are better behaved.",
       "She’s kind, she’s calm, and she married Russell.",
+      "She can’t watch a film in peace, though. The second a child comes on screen, she turns to Lila. Do they go to your acting class?",
+      "Michelle, it’s a Hollywood film. From nineteen thirty nine. No. They do not go to her acting class.",
       "They call her the One Drink Giggler. One sip, and she’s off. Two, and we’ll need to move the furniture."
     ]
   },
@@ -64,6 +66,7 @@ const INTROS = {
       "Now, a real star. It’s Lila! Actor, legend, and the cleverest person on her sofa.",
       "She may be quiet, but that’s what makes her dangerous.",
       "If she says she isn’t the Secret Elf, don’t believe a word. It’s called acting, darling.",
+      "We did invite her favourite actor, Tom Holland. He can’t come to the phone right now. He’s busy practising, in case Lila takes his job.",
       "Remember us when you’re famous!"
     ]
   },
@@ -78,8 +81,10 @@ const INTROS = {
     ],
     "say": [
       "And finally, on the pitch, it’s Amber! Footballer, brick wall, and proof that batteries are included.",
-      "Nothing gets past Amber. Not a ball, not a striker, and definitely not the last roast potato.",
+      "Nothing gets past Amber. Not a ball, not a striker, and definitely not the last carrot.",
       "She’s got more energy than all the grown-ups put together. Mind you, so has the sofa.",
+      "She can’t hold on to a jumper, though. She had a new Christmas one, and lost it before Christmas. So she got another. We’ve got a guard on it.",
+      "Her school jumper’s missing too. If you find one, it’s Amber’s. If you find six, they’re all Amber’s.",
       "Amber, if you win, please, no knee slides on the carpet!"
     ]
   }
