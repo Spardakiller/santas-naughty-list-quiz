@@ -215,3 +215,5 @@
 [data-mode=tv] .race .boost .gain{font-size:1.2em}
 [data-mode=tv] .race:has(.why):has(+.halfsay) li{font-size:.98em}[data-mode=tv] .race:has(.why)+.halfsay{font-size:1.25em;padding:.35em 1.1em}[data-mode=tv] .board:has(.halfsay)>h1{margin-bottom:0}
 [data-mode=tv] .race:has(+p) .why{font-size:calc(.82em*min(1,var(--f,1)*1.14))}
+/* The +100 line needs room, so the stamp goes beside the name when it shows */
+[data-mode=tv] .elfhero>div+div:has(.escpay){display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:0 1.4em}[data-mode=tv] .elfhero .escpay{grid-column:1/-1;justify-self:center;margin:0}
