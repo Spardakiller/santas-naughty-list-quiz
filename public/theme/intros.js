@@ -32,6 +32,8 @@ const INTROS = {
       "Next, it’s Michelle! She works for the NHS, supporting children.",
       "So tonight should feel like a normal day at work, only the children are better behaved.",
       "She’s kind, she’s calm, and she married Russell.",
+      "She can’t watch a film in peace, though. The second a child comes on screen, she turns to Lila. Do they go to your acting class?",
+      "Michelle, it’s a Hollywood film. From nineteen thirty nine. No. They do not go to her acting class.",
       "They call her the One Drink Giggler. One sip, and she’s off. Two, and we’ll need to move the furniture."
     ]
   },
