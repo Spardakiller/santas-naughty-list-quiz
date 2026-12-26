@@ -79,7 +79,7 @@ const INTROS = {
     ],
     "say": [
       "And finally, on the pitch, it’s Amber! Footballer, brick wall, and proof that batteries are included.",
-      "Nothing gets past Amber. Not a ball, not a striker, and definitely not the last roast potato.",
+      "Nothing gets past Amber. Not a ball, not a striker, and definitely not the last carrot.",
       "She’s got more energy than all the grown-ups put together. Mind you, so has the sofa.",
       "She can’t hold on to a jumper, though. She had a new Christmas one, and lost it before Christmas. So she got another. We’ve got a guard on it.",
       "Her school jumper’s missing too. If you find one, it’s Amber’s. If you find six, they’re all Amber’s.",
