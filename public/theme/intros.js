@@ -64,6 +64,7 @@ const INTROS = {
       "Now, a real star. It’s Lila! Actor, legend, and the cleverest person on her sofa.",
       "She may be quiet, but that’s what makes her dangerous.",
       "If she says she isn’t the Secret Elf, don’t believe a word. It’s called acting, darling.",
+      "We did invite her favourite actor, Tom Holland. He can’t come to the phone right now. He’s busy practising, in case Lila takes his job.",
       "Remember us when you’re famous!"
     ]
   },
