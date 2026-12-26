@@ -141,7 +141,6 @@
  "New Year's Day is exactly a week after Christmas Day.": "dash-ask-11.mp3",
  "In 'Frozen', the reindeer is called Kevin.": "dash-ask-12.mp3",
  "Ladies and gentlemen, your champion!": "end-win-1.mp3",
- "Literally minutes of quizzing, and all they’ve won is the right to be unbearable until New Year.": "end-win-2.mp3",
  "From Sir Adam Jinglebaubles, and from me, a voice with no body...": "end-bye-1.mp3",
  "Merry Christmas, and a very happy New Year!": "end-bye-2.mp3",
  "You’ve been wonderful. Mostly.": "end-bye-3.mp3",
@@ -221,7 +220,6 @@
  "Amber, if you win, please, no knee slides on the carpet!": "intro-amber-3.mp3",
  "Ooh, a mystery guest! We know nothing about them. They look suspicious.": "intro-guest-1.mp3",
  "Give them a cheer, and count the mince pies.": "intro-guest-2.mp3",
- "Five players, one trophy, and one very nervous host. Let’s play!": "intro-all-2.mp3",
  "There they are! Take a good look. One of them’s a winner. The rest are washing up.": "intro-some-1.mp3",
  "And me? I’m the Voice.": "n-voice-1.mp3",
  "Forty years in television. Tonight, I’m in a living room.": "n-voice-2.mp3",
@@ -420,5 +418,11 @@
  "No elves were harmed in the making of this show. One has handed in his notice.": "credit-10.mp3",
  "The voice. Oh, that’s me. It just says, some bloke.": "credit-11.mp3",
  "Special thanks to Adam. From Adam.": "credit-12.mp3",
- "Assistant to Adam... Adam. No. No, I can’t do it. I’m not reading out one more Adam.": "credit-13.mp3"
+ "Assistant to Adam... Adam. No. No, I can’t do it. I’m not reading out one more Adam.": "credit-13.mp3",
+ "Now. What you’re all playing for. Not money. Not a car. Not a holiday.": "prize-1.mp3",
+ "It’s a penguin. A chocolate penguin.": "prize-2.mp3",
+ "He’s cosy, he’s hollow, and he’s still the best dressed person in this room.": "prize-3.mp3",
+ "Literally minutes of quizzing, and you’ve won a penguin. Congratulations. Don’t get attached.": "end-win-2b.mp3",
+ "Five players, one mystery prize, and one very nervous host. Let’s play!": "intro-all-2b.mp3",
+ "The winner keeps him. Everyone else gets a couple of gingerbread men. One of them has already given up.": "prize-4b.mp3"
 }
