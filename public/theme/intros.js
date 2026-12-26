@@ -51,6 +51,7 @@ const INTROS = {
       "Then she goes home to Sir Adam Jinglebaubles.",
       "In a moment, we will explain the rules. Grace will nod. Grace will smile. And Grace will not hear a single word.",
       "Now. This show is running late. Do you know why? Lunch. Grace’s lunch was late. I have never been so offended.",
+      "I was ready. I’d warmed up my voice. And then I sat inside a laptop, for ages, listening to you all chew.",
       "So, I’m calling a vote. Grace loses one thousand points. Hands up if you agree.",
       "Fine. It’s a joke. She keeps her points. But I’m writing it down.",
       "Grace, we’ve had your application to win. We’ll keep it on file."
