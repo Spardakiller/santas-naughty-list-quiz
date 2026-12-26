@@ -146,3 +146,11 @@ html:has(body[data-mode=play]){overflow-x:hidden;overflow-x:clip}
 /* Thirteen screens need a slimmer row of dots, or there is no room left for the host's joke. */
 [data-mode=tv] .track:has(.dots>:nth-child(7)){gap:.45em}[data-mode=tv] .track:has(.dots>:nth-child(7)) .scroll{display:none}[data-mode=tv] .track:has(.dots>:nth-child(7)) .dots{gap:.26em}[data-mode=tv] .track:has(.dots>:nth-child(7)) .dots i{width:.5em;height:.5em}[data-mode=tv] .track:has(.dots>:nth-child(7)) .dots .on{width:.8em;height:.8em}
 [data-mode=play] .track:has(.dots>:nth-child(7)) .dots{gap:3px}[data-mode=play] .track:has(.dots>:nth-child(7)) .dots i{width:6px;height:6px}[data-mode=play] .track:has(.dots>:nth-child(7)) .dots .on{width:10px;height:10px}
+
+/* What you're playing for: a black outline and a question mark until the drum roll ends */
+.r-prize .ric img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain}[data-mode=tv] .rprize .vstage .ric{width:44vh;height:54vh}[data-mode=play] .r-prize .vstage .ric{width:170px;height:200px}[data-mode=tv] .rprize .payslip .gcard{padding:.7em 1.4em}
+.rprize:not(.out) .ric img{filter:brightness(0) drop-shadow(0 0 .5em #ffd45e)}.rprize:not(.out) .twk{display:none}.whatb{position:absolute;inset:0;display:grid;place-items:center;font:700 5.5em/1 var(--display);color:#ffd45e}
+.rprize .hid{opacity:.45}.rprize.out .vstage .ric{animation:prizepop .8s cubic-bezier(.2,1.6,.4,1) backwards}@keyframes prizepop{from{transform:scale(.5) rotate(-14deg)}}
+.wonp{height:150px;width:auto;display:block;margin:6px auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}[data-mode=tv] .winner>.wonp{position:absolute;left:3%;top:15%;height:34vh;margin:0;z-index:2;animation:prizepop .8s .4s cubic-bezier(.2,1.6,.4,1) backwards}
+@media(prefers-reduced-motion:reduce){.rprize.out .vstage .ric{animation:none}}
+.wonp.gin{height:120px}.r-prize .payslip .ric{width:6em!important;height:5em!important}

@@ -13,7 +13,7 @@ const RULE_ICONS = {
   peek: ['peek.webp', 'peek', '#ffc83d'], sulk: ['sulk.webp', 'swing', '#6f8dff'], trump: ['trump.webp', 'wiggle', '#a8dc6a'],
   voice: ['voice.webp', 'sway', '#ffc83d'], sherry: ['sherry.webp', 'sway', '#ff8a3c'],
   ask: ['ask.webp', 'bob', '#ff5a6e'], host: ['host.webp', 'swing', '#ffc83d'], ready: ['ready.webp', 'bob', '#3cc985'],
-  naughty: ['naughty.webp', 'wiggle', '#ff5a3c'], nice: ['nice.webp', 'bob', '#3cc985']
+  prize: ['prize.webp', 'sway', '#ffc83d'], ginger: ['ginger.webp', 'bob', '#ff8a3c'], naughty: ['naughty.webp', 'wiggle', '#ff5a3c'], nice: ['nice.webp', 'bob', '#3cc985']
 };
 const TWINKLE = '<svg class="twk" viewBox="0 0 20 20"><path d="M10 0 Q10.800 9.200 20 10 Q10.800 10.800 10 20 Q9.200 10.800 0 10 Q9.200 9.200 10 0Z" fill="#fff3b8"/></svg>';
 const ruleIcon = k => { const a = RULE_ICONS[k]; if (!a) return ''; return '<span class="ric m-' + a[1] + '" style="--g:' + a[2] + '" aria-hidden="true">' + (a[1] === 'spin' ? '<i class="spinner" style="background-image:url(' + RULE_ART + a[0] + ')"></i>' : '<img src="' + RULE_ART + a[0] + '" alt="">') + TWINKLE.repeat(4) + '</span>'; };
@@ -55,12 +55,13 @@ function tvRules(w, step) {
   if (w.k === 'hello') { name = 'The Naughty or Nice Show'; small = ['The', 'or', 'Show']; }
   if (w.k === 'host') mid = '<div class="rhost">' + hostStar() + '<div><h2 class="hname">' + esc(hostName()) + '</h2><ol class="gcards slim">' + ruleCards(w) + '</ol></div></div>';
   if (w.k === 'voice') mid = '<div class="rvoice"><div class="vstage">' + ruleIcon('voice') + '</div><ol class="gcards slim payslip">' + ruleCards(w) + '</ol></div>';
+  if (w.k === 'prize') { const out = ui.prize === screenKey(); mid = '<div class="rvoice rprize' + (out ? ' out' : '') + '"><div class="vstage">' + ruleIcon('prize') + (out ? '' : '<b class="whatb">?</b>') + '</div><ol class="gcards slim payslip">' + (out ? ruleCards(w) : w.c.map((c, n) => ruleCard({ title: '?' }, n, 'hid')).join('')) + '</ol></div>'; }
   if (w.k === 'tour') mid = '<div class="rtour"><ol class="gcards slim">' + w.c.slice(0, 2).map(stepCard).join('') + '</ol>' + mockPhone('tour') + '<ol class="gcards slim">' + w.c.slice(2).map((c, n) => stepCard(c, n + 2)).join('') + '</ol></div>';
   if (w.k === 'mission') mid = '<div class="rtour two"><ol class="gcards slim">' + w.c.map(stepCard).join('') + '</ol>' + mockPhone('mission') + '</div>';
   if (w.k === 'meet') mid = '<p class="rlead">' + w.l.join(' ') + '</p><ol class="gcards elfs n' + ids.length + '">' + ids.map((id, n) => ruleCard({ html: av(id) + '<b>' + esc(pname(id)) + '</b><span class="pill">' + esc(elfName(id)) + '</span>' }, n)).join('') + '</ol>';
   if (w.k === 'vote') mid = '<p class="rlead">' + w.l[0] + '</p><ol class="gcards n2 votes">' + [['naughty', 'Naughty'], ['nice', 'Nice']].map((x, n) => ruleCard({ icon: x[0], title: x[1], html: '<div class="voters">' + ids.filter(id => privOf(id).vote === x[0]).map(id => av(id)).join('') + '</div>' }, n)).join('') + '</ol>';
   if (w.k === 'ask') mid += readyRow();
-  const santa = ['hello', 'host', 'voice', 'meet', 'vote'].includes(w.k), say = w.k === 'voice' ? 'He gets like this every year.' : w.k === 'ask' ? 'Ask me anything. Except my age.' : w.k === 'rules' ? hostName() + ' will explain.' : santa ? steady(QUIPS[w.k === 'host' ? 'host' : w.k === 'hello' ? 'open' : 'meet'], w.k) : JOKES[(step * 7) % JOKES.length].replace(/\{h\}/g, hostName());
+  const santa = ['hello', 'host', 'voice', 'meet', 'prize', 'vote'].includes(w.k), say = w.k === 'prize' ? 'I wanted the penguin.' : w.k === 'voice' ? 'He gets like this every year.' : w.k === 'ask' ? 'Ask me anything. Except my age.' : w.k === 'rules' ? hostName() + ' will explain.' : santa ? steady(QUIPS[w.k === 'host' ? 'host' : w.k === 'hello' ? 'open' : 'meet'], w.k) : JOKES[(step * 7) % JOKES.length].replace(/\{h\}/g, hostName());
   return '<section class="opening r-' + w.k + (w.foot ? ' hasfoot' : '') + '">' + ruleTitle(name, small) + '<div class="rbody">' + mid + '</div><footer class="rdeck"><div class="chat"><div class="face3">' + (santa ? SANTA : hostArt()) + '</div><p class="' + (w.c ? 'joke' : '') + '">' + esc(say) + '</p></div>' + ruleTracker(step, WELCOME.length) + '</footer></section>';
 }
 
@@ -69,6 +70,7 @@ function phoneRules(w, at, live, h) {
   const now2 = at === live, v = privOf(me.id).vote;
   let mid = '<ol class="gcards">' + ruleCards(w) + '</ol>' + ruleFoot(w), after = '<p class="stuck">Got a question? Ask ' + esc(hostName()) + '.</p>' + rxBar();
   if (w.k === 'host') mid = hostStar() + mid; if (w.k === 'voice') mid = '<div class="vstage">' + ruleIcon('voice') + '</div>' + mid;
+  if (w.k === 'prize') mid = now2 ? '<ol class="gcards">' + ruleCard({ icon: 'tv', title: 'Eyes on the TV', text: 'You\u2019re about to see the prize. Try to look impressed.' }, 0, 'mid') + '</ol>' : '<div class="vstage">' + ruleIcon('prize') + '</div>' + mid;
   if (w.k === 'tour' || w.k === 'mission') mid = mockPhone(w.k) + '<ol class="gcards">' + w.c.map(stepCard).join('') + '</ol>';
   if (w.k === 'meet') mid = '<ol class="gcards">' + ruleCard({ html: '<h2>Your elf name is</h2><p class="mission">' + esc(elfName(me.id)) + '</p><p>Stand up and give everyone a wave.</p>' }, 0, 'mid') + '</ol>';
   if (w.k === 'vote') { mid = '<div class="gcards ballots">' + [['naughty', 'Naughty'], ['nice', 'Nice']].map((x, n) => '<button class="gcard ballotb' + (v === x[0] ? ' sel' : '') + '" style="--i:' + n + '" data-act="vote" data-k="' + x[0] + '" aria-pressed="' + (v === x[0]) + '">' + snowCap(n) + ruleIcon(x[0]) + '<b>' + x[1] + '</b><em>' + (v === x[0] ? '\u2713 Your vote' : 'Tap to vote') + '</em></button>').join('') + '</div>'; after = rxBar(); }
