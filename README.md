@@ -131,3 +131,6 @@ Work goes on `dev`, with a commit message that tells Netlify to skip it. `main` 
 - **Catching the elf:** `SPOT_PAY` is what each right guess pays, by how many got it (100, 75, 50, 25). They count as caught when at least half of the other players got it (`elfCaught`).
 - **Meet the players** (`theme/intros.js`): each player's nickname, stats and speech, matched by first name. Anyone else is a mystery guest. Selfies are saved at 540 pixels so they stay sharp on the TV.
 - **Test players** on the host page stand in for the family (`FAMILY`). A real player with the same name replaces their stand-in. The practice page still uses `BOTS`.
+
+## Packed away after Christmas 2026
+The show ran on 26 December 2026. Afterwards the website and its database were taken down, and all players' photos, answers and scores were deleted. Everything needed to build it again is in this repository: the game in `public`, the test tools in `tools`, and the database setup in `supabase/setup.sql` (the steps are at the top of that file).
